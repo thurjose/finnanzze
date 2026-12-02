@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Finnanzze.Api.Common;
 
 [ApiController]
-[Produces("application/json")]
 public abstract class ApiController : ControllerBase
 {
     /// <summary>Turns an expected error into a ProblemDetails response with its code.</summary>
