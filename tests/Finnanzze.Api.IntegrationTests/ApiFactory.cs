@@ -1,4 +1,5 @@
 using Finnanzze.Api.Data;
+using Finnanzze.Api.IntegrationTests.Logging;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Respawn;
+using Serilog.Core;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -20,6 +22,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     /// <summary>Who the API believes is signed in. Tests change it to act as someone else.</summary>
     public TestUser User { get; } = new();
+
+    public LogCapture Logs { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -52,7 +56,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _database.GetConnectionString());
-        builder.ConfigureTestServices(services => services.AddSingleton<ICurrentUser>(User));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ICurrentUser>(User);
+            services.AddSingleton<ILogEventSink>(Logs);
+        });
     }
 
     private async Task<NpgsqlConnection> OpenConnectionAsync()

@@ -134,6 +134,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-101: Execução contínua, com paradas só no que importa](#d-101-execução-contínua-com-paradas-só-no-que-importa)
 - [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
 - [D-103: Modelo de lançamentos e transferências](#d-103-modelo-de-lançamentos-e-transferências)
+- [D-104: Comportamento da API](#d-104-comportamento-da-api)
 
 ---
 
@@ -1279,3 +1280,18 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Cada origem de dados é convertida para o sinal do app na importação (a Pluggy usa outro no cartão, D-061).
   - Os relatórios ignoram lançamentos que fazem parte de uma transferência.
   - Decidido por recomendação: a conta guarda um **saldo inicial**, porque o histórico importado não começa do zero; e a categoria é de **gasto ou de receita**.
+
+### D-104: Comportamento da API
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **Dono dos dados:** toda consulta tem um filtro pelo usuário atual. Até a autenticação existir, um usuário fixo é usado **só em desenvolvimento**; fora dele, a API recusa.
+  - **Conta com lançamentos** não pode ser excluída.
+  - **Excluir uma categoria** deixa os lançamentos dela sem categoria, para revisão.
+  - **Lançamento de uma transferência** não pode mudar de valor. Excluir um dos lados desfaz a transferência.
+  - **Tipo e moeda da conta**, e o tipo da categoria, não mudam depois da criação.
+  - **Lista de lançamentos** por período, conta e categoria, com até 100 por página.
+  - **Campos desconhecidos** no JSON são recusados.
+- **Alternativas consideradas:** excluir a conta com os lançamentos; impedir a exclusão de categoria em uso; fazer a autenticação antes da API.
+- **Motivo:** nenhuma exclusão apaga histórico em silêncio, e os dois lados de uma transferência nunca divergem.
+- **Consequências:** a etapa 5 troca o usuário fixo pelo usuário autenticado sem mudar os services. Pacotes adicionados, com a licença conferida no NuGet: FluentValidation 12.2 (Apache-2.0), Microsoft.AspNetCore.OpenApi 10.0.15 (MIT), Scalar 3.4 (MIT), Serilog.AspNetCore 10.0 e Serilog.Formatting.Compact 3.0 (Apache-2.0).

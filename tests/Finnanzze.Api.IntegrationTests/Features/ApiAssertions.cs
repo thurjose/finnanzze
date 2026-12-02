@@ -31,6 +31,7 @@ internal static class ApiAssertions
     {
         var problem = await response.ReadAsync<JsonElement>(HttpStatusCode.BadRequest);
         problem.GetProperty("code").GetString().Should().Be("request.validation_failed");
+        problem.GetProperty("traceId").GetString().Should().NotBeNullOrEmpty();
         problem.GetProperty("errors").GetProperty(field)[0].GetString().Should().Be(code);
     }
 }

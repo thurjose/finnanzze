@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace Finnanzze.Api.Common;
 
@@ -21,12 +22,15 @@ public static class ApiServiceCollectionExtensions
         // The OpenAPI document reads these options, and not the ones of the controllers
         services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 
-        services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = _ =>
-            new BadRequestObjectResult(new ProblemDetails
-            {
-                Status = StatusCodes.Status400BadRequest,
-                Extensions = { [ProblemCodes.Extension] = ProblemCodes.Malformed },
-            }));
+        services.Configure<ApiBehaviorOptions>(options => options.InvalidModelStateResponseFactory = context =>
+        {
+            // The original messages are dropped, because they may repeat what was sent
+            var problem = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>()
+                .CreateProblemDetails(context.HttpContext, StatusCodes.Status400BadRequest);
+            problem.Extensions[ProblemCodes.Extension] = ProblemCodes.Malformed;
+
+            return new BadRequestObjectResult(problem);
+        });
 
         services.AddValidatorsFromAssemblyContaining<Program>();
         services.AddProblemDetails();

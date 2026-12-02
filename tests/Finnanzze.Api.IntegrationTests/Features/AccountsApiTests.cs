@@ -92,9 +92,9 @@ public sealed class AccountsApiTests(ApiFactory factory) : IntegrationTest(facto
 
         using var response = await Client.PostAsync(Url, content, CancellationToken);
 
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        await response.ShouldFailAsync(HttpStatusCode.BadRequest, "request.malformed");
         (await response.Content.ReadAsStringAsync(CancellationToken))
-            .Should().Contain("request.malformed").And.NotContain("Wallet");
+            .Should().NotContain("Wallet");
     }
 
     private async Task<AccountResponse> CreateAsync()
