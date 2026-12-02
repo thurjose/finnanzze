@@ -132,6 +132,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-099: Identidade dos commits e arquivos versionados](#d-099-identidade-dos-commits-e-arquivos-versionados)
 - [D-100: Estrutura da solution e versões](#d-100-estrutura-da-solution-e-versões)
 - [D-101: Execução contínua, com paradas só no que importa](#d-101-execução-contínua-com-paradas-só-no-que-importa)
+- [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
 
 ---
 
@@ -1249,3 +1250,16 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** plano e ok a cada parte (D-097).
 - **Motivo:** escolha do autor, para avançar mais rápido.
 - **Consequências:** muda a D-097 e a D-096 no que diz respeito à aprovação antes do commit. Os commits continuam pequenos e explicados, e a revisão do autor acontece no PR. **Push, publicação e criação de contas continuam exigindo pedido.**
+
+### D-102: Escolhas técnicas da etapa 1
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **PostgreSQL 18.7** no ambiente local, aceitando conexões só da própria máquina.
+  - **TypeScript 6.0** no front, e não o 7.
+  - **ESLint e Prettier** no lugar do oxlint, que agora vem no modelo do Vite (mantém a D-078).
+  - **Portas locais:** API em 5080, front em 5173, banco em 5432. A API usa o prefixo `/api`, e o Vite encaminha `/api` e `/health` para ela.
+  - **Teste de arquitetura:** falha se o Domain depender de algo além da biblioteca base do .NET (D-032).
+- **Alternativas consideradas:** PostgreSQL 19 (lançado em 19/11/2026); TypeScript 7 com oxlint.
+- **Motivo:** o PostgreSQL 18 é mais maduro e tem suporte até 14/11/2030. O `typescript-eslint` 8.74 só aceita TypeScript abaixo da 6.1.
+- **Consequências:** migrar para o TypeScript 7 quando o `typescript-eslint` der suporte. O compose local só pode ser testado depois de instalar o Docker.
