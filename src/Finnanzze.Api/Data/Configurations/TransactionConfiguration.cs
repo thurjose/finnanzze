@@ -1,0 +1,26 @@
+using Finnanzze.Domain.Accounts;
+using Finnanzze.Domain.Categories;
+using Finnanzze.Domain.Transactions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Finnanzze.Api.Data.Configurations;
+
+public sealed class TransactionConfiguration : EntityConfiguration<Transaction>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<Transaction> builder)
+    {
+        builder.Property(transaction => transaction.Description).HasMaxLength(Transaction.DescriptionMaxLength);
+
+        builder.HasOne<Account>().WithMany()
+            .HasForeignKey(transaction => transaction.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Category>().WithMany()
+            .HasForeignKey(transaction => transaction.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // The most common query: the transactions of a user in a month
+        builder.HasIndex(transaction => new { transaction.UserId, transaction.Date });
+    }
+}
