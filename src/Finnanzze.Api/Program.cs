@@ -3,6 +3,8 @@ using Finnanzze.Api.Data;
 using Finnanzze.Api.Demo;
 using Finnanzze.Api.Features.Accounts;
 using Finnanzze.Api.Features.Categories;
+using Finnanzze.Api.Features.Transactions;
+using Finnanzze.Api.Features.Transfers;
 using Finnanzze.Api.Users;
 using Scalar.AspNetCore;
 using Serilog;
@@ -21,6 +23,8 @@ builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddScoped<ICurrentUser, DevelopmentUser>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<TransactionService>();
+builder.Services.AddScoped<TransferService>();
 builder.Services.AddHealthChecks().AddDbContextCheck<FinnanzzeDbContext>();
 
 var app = builder.Build();
