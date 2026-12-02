@@ -4,7 +4,6 @@ namespace Finnanzze.Domain.Installments;
 
 public static class InstallmentSplitter
 {
-    private const int CentsDecimals = 2;
     private const decimal OneCent = 0.01m;
 
     /// <summary>
@@ -18,12 +17,12 @@ public static class InstallmentSplitter
             return Result.Failure<IReadOnlyList<decimal>>(InstallmentErrors.InvalidCount);
         }
 
-        if (total <= 0 || total != TruncateToCents(total))
+        if (total <= 0 || !Money.IsWholeCents(total))
         {
             return Result.Failure<IReadOnlyList<decimal>>(InstallmentErrors.InvalidTotal);
         }
 
-        var amount = TruncateToCents(total / count);
+        var amount = Money.TruncateToCents(total / count);
 
         if (amount < OneCent)
         {
@@ -36,7 +35,4 @@ public static class InstallmentSplitter
 
         return Result.Success<IReadOnlyList<decimal>>(installments);
     }
-
-    private static decimal TruncateToCents(decimal value) =>
-        decimal.Round(value, CentsDecimals, MidpointRounding.ToZero);
 }

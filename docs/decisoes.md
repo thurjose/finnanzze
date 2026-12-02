@@ -133,6 +133,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-100: Estrutura da solution e versões](#d-100-estrutura-da-solution-e-versões)
 - [D-101: Execução contínua, com paradas só no que importa](#d-101-execução-contínua-com-paradas-só-no-que-importa)
 - [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
+- [D-103: Modelo de lançamentos e transferências](#d-103-modelo-de-lançamentos-e-transferências)
 
 ---
 
@@ -1263,3 +1264,18 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** PostgreSQL 19 (lançado em 19/11/2026); TypeScript 7 com oxlint.
 - **Motivo:** o PostgreSQL 18 é mais maduro e tem suporte até 14/11/2030. O `typescript-eslint` 8.74 só aceita TypeScript abaixo da 6.1.
 - **Consequências:** migrar para o TypeScript 7 quando o `typescript-eslint` der suporte. O compose local foi testado em 2026-12-02: o banco sobe, os dados sobrevivem a um reinício e a porta não fica acessível pela rede.
+
+### D-103: Modelo de lançamentos e transferências
+- **Data:** 2026-12-02
+- **Status:** decidida
+- **Decisão:**
+  - **Sinal:** o valor do lançamento tem sinal. Entrada é positiva e saída é negativa.
+  - **Transferência:** dois lançamentos, um em cada conta, unidos por um registro de transferência.
+  - **Categorias:** um nível no MVP. Subcategorias ficam no plano futuro.
+  - **Tags:** v2.
+- **Alternativas consideradas:** valor positivo com tipo; transferência num registro só; dois níveis de categoria já no MVP; tags no MVP; não ter tags.
+- **Motivo:** o saldo vira uma soma simples, e detectar uma transferência (D-011) só cria a ligação, sem mexer nos dados do banco.
+- **Consequências:**
+  - Cada origem de dados é convertida para o sinal do app na importação (a Pluggy usa outro no cartão, D-061).
+  - Os relatórios ignoram lançamentos que fazem parte de uma transferência.
+  - Decidido por recomendação: a conta guarda um **saldo inicial**, porque o histórico importado não começa do zero; e a categoria é de **gasto ou de receita**.
