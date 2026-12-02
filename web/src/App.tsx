@@ -7,6 +7,7 @@ import { AccountsPage } from './features/accounts/AccountsPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
+import { CardsPage } from './features/cards/CardsPage'
 import { CategoriesPage } from './features/categories/CategoriesPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
@@ -43,6 +44,7 @@ export function App() {
       <Route element={<AppShell />}>
         <Route index element={<TransactionsPage />} />
         <Route path="accounts" element={<AccountsPage />} />
+        <Route path="cards" element={<CardsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />

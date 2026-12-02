@@ -13,6 +13,9 @@ const transaction = {
   date: '2026-12-02',
   description: 'iFood',
   transferId: null,
+  installmentPurchaseId: null,
+  installmentNumber: null,
+  installmentCount: null,
 }
 const category = (id: string, name: string, kind: string) => ({
   id,

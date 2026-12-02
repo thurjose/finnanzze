@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useCategories } from '@/features/categories/queries'
 import { formatMoney } from '@/lib/format'
+import { InstallmentBox } from './InstallmentBox'
 import { KindPicker } from './KindPicker'
 import {
   useDeleteTransaction,
@@ -41,7 +42,7 @@ export function TransactionPanel({
   const [description, setDescription] = useState(transaction.description)
   const [date, setDate] = useState(transaction.date)
 
-  const { transferId } = transaction
+  const { transferId, installmentPurchaseId } = transaction
   const options = categories.data?.filter(
     ({ kind }) => kind === (isIncome ? 'income' : 'expense'),
   )
@@ -61,11 +62,22 @@ export function TransactionPanel({
           { onSuccess: onClose },
         )
       }
-      onDelete={() => remove.mutate(undefined, { onSuccess: onClose })}
+      onDelete={
+        installmentPurchaseId
+          ? undefined
+          : () => remove.mutate(undefined, { onSuccess: onClose })
+      }
       deleteHint={transferId ? t('transactions.deleteTransferHint') : undefined}
       isPending={update.isPending || remove.isPending || undoTransfer.isPending}
       error={remove.error ?? undoTransfer.error ?? update.error}
     >
+      {installmentPurchaseId && (
+        <InstallmentBox
+          transaction={transaction}
+          account={account}
+          onDeleted={onClose}
+        />
+      )}
       {transferId ? (
         <div className="bg-muted grid justify-items-center gap-2 rounded-xl p-4 text-center">
           <p className="font-display text-2xl font-bold tabular-nums">
@@ -88,28 +100,32 @@ export function TransactionPanel({
         </div>
       ) : (
         <>
-          <KindPicker
-            isIncome={isIncome}
-            onChange={(income) => {
-              setIsIncome(income)
-              setCategoryId(null)
-            }}
-          />
-          <div>
-            <Label
-              htmlFor="amount"
-              className="text-muted-foreground justify-center"
-            >
-              {t('quick.amount')}
-            </Label>
-            <MoneyInput
-              id="amount"
-              className={`font-display w-full bg-transparent py-1 text-center text-3xl font-bold tabular-nums outline-none ${isIncome ? 'text-income' : ''}`}
-              cents={cents}
-              onCentsChange={setCents}
-              currency={account?.currencyCode}
-            />
-          </div>
+          {!installmentPurchaseId && (
+            <>
+              <KindPicker
+                isIncome={isIncome}
+                onChange={(income) => {
+                  setIsIncome(income)
+                  setCategoryId(null)
+                }}
+              />
+              <div>
+                <Label
+                  htmlFor="amount"
+                  className="text-muted-foreground justify-center"
+                >
+                  {t('quick.amount')}
+                </Label>
+                <MoneyInput
+                  id="amount"
+                  className={`font-display w-full bg-transparent py-1 text-center text-3xl font-bold tabular-nums outline-none ${isIncome ? 'text-income' : ''}`}
+                  cents={cents}
+                  onCentsChange={setCents}
+                  currency={account?.currencyCode}
+                />
+              </div>
+            </>
+          )}
           <div className="grid gap-2">
             <Label htmlFor="category">{t('quick.category')}</Label>
             <NativeSelect
@@ -146,6 +162,7 @@ export function TransactionPanel({
           id="date"
           type="date"
           required
+          disabled={installmentPurchaseId !== null}
           value={date}
           onChange={(event) => setDate(event.target.value)}
         />
