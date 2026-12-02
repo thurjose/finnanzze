@@ -1,22 +1,19 @@
 using System.Net;
 using AwesomeAssertions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Finnanzze.Api.IntegrationTests;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthEndpointTests(ApiFactory factory) : IntegrationTest(factory)
 {
     [Fact]
-    public async Task GetHealth_WhenApiIsRunning_ReturnsHealthy()
+    public async Task GetHealth_WhenApiAndDatabaseAreRunning_ReturnsHealthy()
     {
-        var cancellationToken = TestContext.Current.CancellationToken;
-        using var client = factory.CreateClient();
+        using var client = Factory.CreateClient();
 
-        using var response = await client.GetAsync(new Uri("/health", UriKind.Relative), cancellationToken);
+        using var response = await client.GetAsync(new Uri("/health", UriKind.Relative), CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        (await response.Content.ReadAsStringAsync(cancellationToken)).Should().Be("Healthy");
+        (await response.Content.ReadAsStringAsync(CancellationToken)).Should().Be("Healthy");
     }
 }

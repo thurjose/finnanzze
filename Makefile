@@ -1,10 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db-up db-down api web dev build test format check
+.PHONY: help setup db-up db-down api web dev build test format check migration migrate
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
 
 setup: ## Install the dependencies
+	dotnet tool restore
 	dotnet restore
 	npm --prefix web ci
 
@@ -22,6 +23,12 @@ web: ## Run the front-end with hot reload on http://localhost:5173
 
 dev: db-up ## Start the database, the API and the front-end together
 	$(MAKE) -j2 api web
+
+migration: ## Create a migration: make migration name=AddBills
+	dotnet ef migrations add $(name) --project src/Finnanzze.Api --output-dir Data/Migrations
+
+migrate: db-up ## Apply the pending migrations to the local database
+	dotnet ef database update --project src/Finnanzze.Api
 
 build: ## Build the API and the front-end
 	dotnet build

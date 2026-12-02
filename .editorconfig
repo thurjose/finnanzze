@@ -57,3 +57,7 @@ dotnet_naming_rule.private_fields_underscore.severity = warning
 # Test names read as sentences: Method_Scenario_ExpectedResult
 [tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
+
+# Written by dotnet ef
+[**/Migrations/*.cs]
+generated_code = true
