@@ -1,4 +1,11 @@
-import { List, Plus, Settings, type LucideIcon } from 'lucide-react'
+import {
+  List,
+  Plus,
+  Settings,
+  Tags,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet } from 'react-router'
@@ -30,6 +37,19 @@ export function AppShell() {
           <Plus className="size-6 md:size-4" />
           <span className="sr-only md:not-sr-only">{t('quick.title')}</span>
         </Button>
+        {/* On the phone these two are inside the settings page, as the bar has no room for everything */}
+        <NavItem
+          to="/accounts"
+          icon={Wallet}
+          label={t('accounts.title')}
+          desktopOnly
+        />
+        <NavItem
+          to="/categories"
+          icon={Tags}
+          label={t('categories.title')}
+          desktopOnly
+        />
         <NavItem to="/settings" icon={Settings} label={t('settings.title')} />
       </nav>
       <main className="mx-auto w-full max-w-3xl p-4 pb-28 md:p-8">
@@ -42,20 +62,19 @@ export function AppShell() {
   )
 }
 
-function NavItem({
-  to,
-  icon: Icon,
-  label,
-}: {
+interface NavItemProps {
   to: string
   icon: LucideIcon
   label: string
-}) {
+  desktopOnly?: boolean
+}
+
+function NavItem({ to, icon: Icon, label, desktopOnly }: NavItemProps) {
   return (
     <NavLink
       to={to}
       end
-      className="text-muted-foreground aria-[current=page]:text-accent-foreground md:aria-[current=page]:bg-accent flex flex-col items-center gap-0.5 rounded-lg py-2 text-xs font-medium md:flex-row md:gap-3 md:px-3 md:text-sm"
+      className={`text-muted-foreground aria-[current=page]:text-accent-foreground md:aria-[current=page]:bg-accent flex-col items-center gap-0.5 rounded-lg py-2 text-xs font-medium md:flex md:flex-row md:gap-3 md:px-3 md:text-sm ${desktopOnly ? 'hidden' : 'flex'}`}
     >
       <Icon className="size-5 md:size-4" />
       {label}

@@ -1,6 +1,7 @@
-import { Check, LogOut } from 'lucide-react'
+import { Check, LogOut, Tags, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { errorKey } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -52,6 +53,20 @@ export function SettingsPage() {
     <>
       <h1 className="mb-4 text-2xl">{t('settings.title')}</h1>
       <div className="grid gap-4">
+        <div className="grid grid-cols-2 gap-3 md:hidden">
+          <Button asChild variant="outline" size="lg">
+            <Link to="/accounts">
+              <Wallet />
+              {t('accounts.title')}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link to="/categories">
+              <Tags />
+              {t('categories.title')}
+            </Link>
+          </Button>
+        </div>
         {saveError && (
           <p role="alert" className="text-destructive text-sm">
             {t(errorKey(saveError))}

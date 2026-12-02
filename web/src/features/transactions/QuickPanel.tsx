@@ -1,23 +1,24 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { api, errorKey, read } from '@/api/client'
+import { MoneyInput } from '@/components/MoneyInput'
 import { Panel } from '@/components/Panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
-import { currentDate, formatMoney } from '@/lib/format'
-import { CategoryIcon } from './CategoryIcon'
+import { useAccounts } from '@/features/accounts/queries'
+import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import {
-  useAccounts,
   useCategories,
-  useCreateTransaction,
   useFrequentCategories,
-} from './queries'
+} from '@/features/categories/queries'
+import { currentDate } from '@/lib/format'
+import { useCreateTransaction } from './queries'
 
 const lastAccountKey = 'finnanzze.lastAccount'
-const maxDigits = 13
 const visibleCategories = 6
 
 /** Amount first, then category, then save. Account and date are already filled in (D-028). */
@@ -28,7 +29,6 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
   const frequent = useFrequentCategories()
   const create = useCreateTransaction()
 
-  // Whole cents, so the amount never goes through a fraction while it is typed
   const [cents, setCents] = useState(0)
   const [isIncome, setIsIncome] = useState(false)
   const [categoryId, setCategoryId] = useState<string | null>(null)
@@ -88,7 +88,14 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
   return (
     <Panel title={t('quick.title')} onClose={onClose}>
       {accounts.data?.length === 0 ? (
-        <p className="text-muted-foreground">{t('quick.noAccount')}</p>
+        <div className="grid gap-4">
+          <p className="text-muted-foreground">{t('quick.noAccount')}</p>
+          <Button asChild size="lg">
+            <Link to="/accounts" onClick={onClose}>
+              {t('accounts.new')}
+            </Link>
+          </Button>
+        </div>
       ) : showText ? (
         <QuickText
           onBack={() => setShowText(false)}
@@ -137,20 +144,13 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
             >
               {t('quick.amount')}
             </Label>
-            <input
+            <MoneyInput
               id="amount"
               data-autofocus
-              inputMode="numeric"
-              autoComplete="off"
               className={`font-display w-full bg-transparent py-1 text-center text-4xl font-bold tabular-nums outline-none ${isIncome ? 'text-income' : ''}`}
-              value={formatMoney(cents / 100, account?.currencyCode)}
-              onChange={(event) =>
-                setCents(
-                  Number(
-                    event.target.value.replace(/\D/g, '').slice(0, maxDigits),
-                  ),
-                )
-              }
+              cents={cents}
+              onCentsChange={setCents}
+              currency={account?.currencyCode}
             />
           </div>
 

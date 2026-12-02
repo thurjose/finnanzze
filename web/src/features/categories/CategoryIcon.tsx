@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { Schemas } from '@/api/client'
 
 interface CategoryIconProps {
-  category?: Schemas['CategoryResponse']
+  category?: Pick<Schemas['CategoryResponse'], 'icon' | 'color'>
   /** Shown when there is no category. */
   children?: ReactNode
 }

@@ -3,9 +3,11 @@ import { Navigate, Route, Routes } from 'react-router'
 import { errorKey } from './api/client'
 import { AppShell } from './components/AppShell'
 import { Button } from './components/ui/button'
+import { AccountsPage } from './features/accounts/AccountsPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
+import { CategoriesPage } from './features/categories/CategoriesPage'
 import { SettingsPage } from './features/settings/SettingsPage'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 
@@ -40,6 +42,8 @@ export function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<TransactionsPage />} />
+        <Route path="accounts" element={<AccountsPage />} />
+        <Route path="categories" element={<CategoriesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -18,8 +18,9 @@ import {
   monthName,
   monthRange,
 } from '@/lib/format'
-import { CategoryIcon } from './CategoryIcon'
-import { useAccounts, useCategories } from './queries'
+import { useAccounts } from '@/features/accounts/queries'
+import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { useCategories } from '@/features/categories/queries'
 
 export function TransactionsPage() {
   const { t, i18n } = useTranslation()

@@ -1,26 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, read, type Schemas } from '@/api/client'
-
-export function useAccounts() {
-  return useQuery({
-    queryKey: ['accounts'],
-    queryFn: () => read(api.GET('/api/accounts')),
-  })
-}
-
-export function useCategories() {
-  return useQuery({
-    queryKey: ['categories'],
-    queryFn: () => read(api.GET('/api/categories')),
-  })
-}
-
-export function useFrequentCategories() {
-  return useQuery({
-    queryKey: ['categories', 'frequent'],
-    queryFn: () => read(api.GET('/api/categories/frequent')),
-  })
-}
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { api, type Schemas } from '@/api/client'
 
 export function useCreateTransaction() {
   const queryClient = useQueryClient()

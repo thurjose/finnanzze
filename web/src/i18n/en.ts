@@ -51,8 +51,7 @@ export const en: Record<keyof typeof pt, string> = {
   'quick.textHint':
     'Description and amount. For income, use + on the amount: pix from Ana +35.',
   'quick.textRead': 'Fill in',
-  'quick.noAccount':
-    'You need an account to add a transaction. The accounts page does not exist yet.',
+  'quick.noAccount': 'You need an account to add a transaction.',
   'error.quick_text.no_amount':
     'No amount found in the text. Example: ifood 48,90',
   'error.quick_text.no_description':
@@ -81,6 +80,40 @@ export const en: Record<keyof typeof pt, string> = {
   'settings.language.auto': 'Automatic',
   'settings.language.portuguese': 'Português',
   'settings.language.english': 'English',
+  'common.name': 'Name',
+  'common.delete': 'Delete',
+  'common.confirmDelete': 'Confirm deletion',
+  'accounts.title': 'Accounts',
+  'accounts.new': 'New account',
+  'accounts.edit': 'Edit account',
+  'accounts.empty':
+    'No accounts yet. Create the first one to start adding transactions.',
+  'accounts.type': 'Type',
+  'accounts.type.checking': 'Checking account',
+  'accounts.type.savings': 'Savings',
+  'accounts.type.cash': 'Cash',
+  'accounts.type.creditCard': 'Credit card',
+  'accounts.currency': 'Currency',
+  'accounts.openingBalance': 'Opening balance',
+  'accounts.openingBalanceHint':
+    'How much the account had before the first transaction.',
+  'accounts.negative': 'The balance is negative',
+  'accounts.deleteHint': 'Only an account without transactions can be deleted.',
+  'categories.title': 'Categories',
+  'categories.new': 'New category',
+  'categories.edit': 'Edit category',
+  'categories.kind': 'Type',
+  'categories.kind.expense': 'Expenses',
+  'categories.kind.income': 'Income',
+  'categories.color': 'Color',
+  'categories.icon': 'Icon',
+  'categories.deleteHint': 'Its transactions are left without a category.',
+  'error.account.invalid_name': 'Enter a name with up to 80 characters.',
+  'error.account.has_transactions':
+    'This account has transactions and cannot be deleted.',
+  'error.account.not_found': 'This account no longer exists.',
+  'error.category.invalid_name': 'Enter a name with up to 60 characters.',
+  'error.category.not_found': 'This category no longer exists.',
   'error.unknown': 'Something went wrong. Try again.',
   'error.network':
     'The server did not answer. Check the connection and try again.',
