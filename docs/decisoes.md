@@ -1240,7 +1240,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - **Executor de testes:** VSTest.
 - **Alternativas consideradas:** SDK 10.0.301; `backend/` e `frontend/`; tudo na raiz; versão em cada projeto; Microsoft.Testing.Platform.
 - **Motivo:** começa com as correções mais recentes, segue um formato comum em projetos .NET e deixa a revisão de licenças num lugar só.
-- **Consequências:** substitui a versão do SDK citada na D-080. Para o .NET 10, os pacotes do ASP.NET Core ficam na linha 10.0.x, mesmo havendo a 11.
+- **Consequências:** substitui a versão do SDK citada na D-080. Para o .NET 10, os pacotes do ASP.NET Core ficam na linha 10.0.x, mesmo havendo a 11. O pacote `xunit.v3` 4.x ativa o Microsoft.Testing.Platform, que o SDK do .NET 10 não aceita junto com o VSTest; por isso o projeto usa a variante oficial `xunit.v3.mtp-off` (Apache-2.0).
 
 ### D-101: Execução contínua, com paradas só no que importa
 - **Data:** 2026-12-02

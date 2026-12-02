@@ -1,2 +1,10 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Finnanzze.Api/Finnanzze.Api.csproj" />
+    <Project Path="src/Finnanzze.Domain/Finnanzze.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Finnanzze.Api.IntegrationTests/Finnanzze.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Finnanzze.Domain.Tests/Finnanzze.Domain.Tests.csproj" />
+  </Folder>
 </Solution>
