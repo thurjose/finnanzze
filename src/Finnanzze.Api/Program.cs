@@ -62,6 +62,7 @@ else
     app.UseHsts();
 }
 
+app.UseFrontEndFiles();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -69,6 +70,7 @@ app.UseAuthorization();
 // Every endpoint requires a session, except the ones marked with AllowAnonymous
 app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
+app.MapFrontEndPages();
 
 await app.RunAsync();
 

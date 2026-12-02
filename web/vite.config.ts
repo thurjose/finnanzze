@@ -10,6 +10,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // The content security policy refuses files embedded in the code
+  build: { assetsInlineLimit: 0 },
   server: {
     port: 5173,
     strictPort: true,

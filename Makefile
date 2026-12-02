@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types
+.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types preview
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -39,6 +39,10 @@ reset-access: ## Create a new password and turn off the 2FA of the local account
 types: ## Update the API types of the front-end after changing an endpoint
 	UPDATE_OPENAPI=true dotnet test tests/Finnanzze.Api.IntegrationTests --filter OpenApiFileTests
 	npm --prefix web run types
+
+preview: db-up ## Run the built app at one address, as in production: http://localhost:5080
+	npm --prefix web run build
+	dotnet run --project src/Finnanzze.Api -- --webroot $(CURDIR)/web/dist
 
 build: ## Build the API and the front-end
 	dotnet build

@@ -1,6 +1,7 @@
-import { DynamicIcon, type IconName } from 'lucide-react/dynamic'
+import { Tag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Schemas } from '@/api/client'
+import { categoryIcons } from './icons'
 
 interface CategoryIconProps {
   category?: Pick<Schemas['CategoryResponse'], 'icon' | 'color'>
@@ -9,6 +10,8 @@ interface CategoryIconProps {
 }
 
 export function CategoryIcon({ category, children }: CategoryIconProps) {
+  const Icon = category && (categoryIcons[category.icon] ?? Tag)
+
   return (
     <span
       className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-4"
@@ -19,7 +22,7 @@ export function CategoryIcon({ category, children }: CategoryIconProps) {
         }
       }
     >
-      {category ? <DynamicIcon name={category.icon as IconName} /> : children}
+      {Icon ? <Icon /> : children}
     </span>
   )
 }

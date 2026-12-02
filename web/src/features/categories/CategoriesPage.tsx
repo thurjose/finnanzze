@@ -6,20 +6,12 @@ import { ListPage, ListRow } from '@/components/ListPage'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { CategoryIcon } from './CategoryIcon'
+import { categoryIcons } from './icons'
 import { useCategories, useDeleteCategory, useSaveCategory } from './queries'
 
 type Category = Schemas['CategoryResponse']
 
 const kinds = ['expense', 'income'] as const
-
-// Names of Lucide icons, starting with the ones of the default categories
-const icons = [
-  'utensils shopping-cart house plug car heart-pulse graduation-cap gamepad-2 repeat shopping-bag',
-  'receipt ellipsis briefcase arrow-down-left coins coffee bus fuel plane dumbbell',
-  'paw-print baby gift shirt scissors book-open music smartphone laptop wrench',
-]
-  .join(' ')
-  .split(' ')
 
 const colors =
   '#D98A1C #B7791F #C0653A #D9487A #9B4DBA #4C6FD1 #2D8CD6 #4A7A8C #1AA39A #2F8F6B #6B8F3A #5A6B85'.split(
@@ -169,7 +161,7 @@ function CategoryPanel({
         aria-label={t('categories.icon')}
         className="grid grid-cols-6 gap-2"
       >
-        {icons.map((option) => (
+        {Object.keys(categoryIcons).map((option) => (
           <label
             key={option}
             className="has-checked:border-primary has-focus-visible:ring-ring mx-auto rounded-xl border-2 border-transparent p-0.5 has-focus-visible:ring-2"
