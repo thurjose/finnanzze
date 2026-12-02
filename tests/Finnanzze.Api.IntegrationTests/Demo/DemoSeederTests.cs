@@ -25,6 +25,27 @@ public sealed class DemoSeederTests(ApiFactory factory) : IntegrationTest(factor
     }
 
     [Fact]
+    public async Task Seed_NamesTheCategoriesInPortuguese_LikeTheDescriptions()
+    {
+        await SeedAsync();
+
+        var names = await WithDbAsync(db => db.Categories.Select(item => item.Name).ToListAsync(CancellationToken));
+        names.Should().Contain("Alimentação");
+    }
+
+    [Fact]
+    public async Task Seed_OnTheFirstDayOfTheMonth_AlreadyHasAnExpenseToShow()
+    {
+        var firstDay = new DateOnly(2026, 12, 1);
+
+        await WithDbAsync(db => DemoSeeder.SeedAsync(db, firstDay, CancellationToken));
+
+        (await WithDbAsync(db => db.Transactions.CountAsync(
+            item => item.Date == firstDay && item.CategoryId != null && item.Amount < 0, CancellationToken)))
+            .Should().BePositive();
+    }
+
+    [Fact]
     public async Task Seed_WhenTheDatabaseAlreadyHasData_ChangesNothing()
     {
         await SaveAsync(Account.Create(Guid.CreateVersion7(), "Real", AccountType.Checking, "BRL", 0m).Value);
@@ -49,5 +70,5 @@ public sealed class DemoSeederTests(ApiFactory factory) : IntegrationTest(factor
         (await SeedAsync()).Should().BeFalse();
     }
 
-    private Task<bool> SeedAsync() => WithDbAsync(db => DemoSeeder.SeedAsync(db, Today, "pt-BR", CancellationToken));
+    private Task<bool> SeedAsync() => WithDbAsync(db => DemoSeeder.SeedAsync(db, Today, CancellationToken));
 }

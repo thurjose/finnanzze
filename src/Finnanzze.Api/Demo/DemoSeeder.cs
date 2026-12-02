@@ -11,9 +11,13 @@ public static class DemoSeeder
 {
     private const int Months = 6;
 
+    // The invented descriptions are in Portuguese, so the categories are too
+    private const string Culture = "pt-BR";
+
     // Icons identify the default categories in any language
     private static readonly MonthlyItem[] MonthlyItems =
     [
+        new(1, -18.50m, "Padaria", "utensils", IsCard: true),
         new(5, 2400.00m, "Salário", "briefcase", IsCard: false),
         new(6, -650.00m, "Aluguel", "house", IsCard: false),
         new(8, -89.90m, "Internet", "plug", IsCard: false),
@@ -29,7 +33,7 @@ public static class DemoSeeder
 
     /// <returns>False, without changing anything, when the database already has any data.</returns>
     public static async Task<bool> SeedAsync(
-        FinnanzzeDbContext db, DateOnly today, string culture, CancellationToken cancellationToken)
+        FinnanzzeDbContext db, DateOnly today, CancellationToken cancellationToken)
     {
         if (await HasAnyDataAsync(db, cancellationToken))
         {
@@ -37,7 +41,7 @@ public static class DemoSeeder
         }
 
         var userId = Guid.CreateVersion7();
-        var categories = DefaultCategories.CreateFor(userId, culture);
+        var categories = DefaultCategories.CreateFor(userId, Culture);
         var bankA = Account.Create(userId, "Banco A", AccountType.Checking, "BRL", 820.00m).Value;
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
         var card = Account.Create(userId, "Cartão Banco B", AccountType.CreditCard, "BRL", 0m).Value;

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Finnanzze.Api.Data;
 
 namespace Finnanzze.Api.Demo;
@@ -16,7 +15,7 @@ public static class SeedDemoCommand
         var now = TimeZoneInfo.ConvertTime(scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow(), saoPaulo);
 
         var seeded = await DemoSeeder.SeedAsync(
-            db, DateOnly.FromDateTime(now.DateTime), CultureInfo.CurrentUICulture.Name, CancellationToken.None);
+            db, DateOnly.FromDateTime(now.DateTime), CancellationToken.None);
 
         await Console.Out.WriteLineAsync(seeded
             ? "Demo data created."
