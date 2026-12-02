@@ -618,7 +618,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Consequências:**
   - Moedas com 3 casas decimais (raras) não são suportadas.
   - Quantidades de investimento (cotas, v3) terão colunas próprias, com mais casas.
-  - O arredondamento usa `MidpointRounding.AwayFromZero`, coberto por testes.
+  - Na divisão em parcelas, os centavos são **truncados** e a sobra vai para a primeira. Arredondar cada parcela com `AwayFromZero`, como previsto antes, poderia deixar a primeira negativa (ajuste de 2026-12-02, decidido por recomendação). Nos outros cálculos, vale `MidpointRounding.AwayFromZero`.
 
 ### D-044: Datas: DateOnly para competência, timestamptz em UTC para instantes
 - **Data:** 2026-12-02
