@@ -6,8 +6,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finnanzze.Api.Features.Categories;
 
-public sealed class CategoryService(FinnanzzeDbContext db, ICurrentUser currentUser)
+public sealed class CategoryService(FinnanzzeDbContext db, ICurrentUser currentUser, TimeProvider timeProvider)
 {
+    private const int FrequentCount = 6;
+    private const int FrequentPeriodInDays = 90;
+
     public async Task<IReadOnlyList<CategoryResponse>> ListAsync(CancellationToken cancellationToken)
     {
         var categories = await db.Categories.AsNoTracking()
@@ -15,6 +18,20 @@ public sealed class CategoryService(FinnanzzeDbContext db, ICurrentUser currentU
             .ToListAsync(cancellationToken);
 
         return [.. categories.Select(category => category.ToResponse())];
+    }
+
+    /// <summary>The categories most used lately, to appear first in the quick panel.</summary>
+    public async Task<IReadOnlyList<Guid>> ListFrequentAsync(CancellationToken cancellationToken)
+    {
+        var since = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime).AddDays(-FrequentPeriodInDays);
+
+        return await db.Transactions
+            .Where(transaction => transaction.CategoryId != null && transaction.Date >= since)
+            .GroupBy(transaction => transaction.CategoryId!.Value)
+            .OrderByDescending(group => group.Count()).ThenBy(group => group.Key)
+            .Select(group => group.Key)
+            .Take(FrequentCount)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Result<CategoryResponse>> GetAsync(Guid id, CancellationToken cancellationToken) =>

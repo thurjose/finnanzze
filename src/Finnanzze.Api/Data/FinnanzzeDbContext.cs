@@ -2,6 +2,7 @@ using Finnanzze.Api.Users;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
 using Finnanzze.Domain.Common;
+using Finnanzze.Domain.Preferences;
 using Finnanzze.Domain.Transactions;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,8 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
 
     public DbSet<Transfer> Transfers => Set<Transfer>();
 
+    public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
+
     // Read at each query, because the context is created before the user is needed
     private Guid CurrentUserId => currentUser.Id;
 
@@ -33,6 +36,7 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
         FilterByOwner<Category>(builder);
         FilterByOwner<Transaction>(builder);
         FilterByOwner<Transfer>(builder);
+        FilterByOwner<UserPreferences>(builder);
     }
 
     // Every decimal is money unless a column says otherwise

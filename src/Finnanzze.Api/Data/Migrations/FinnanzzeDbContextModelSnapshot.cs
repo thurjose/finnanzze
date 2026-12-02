@@ -170,6 +170,40 @@ namespace Finnanzze.Api.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Finnanzze.Domain.Preferences.UserPreferences", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Color")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Language")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Theme")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("Finnanzze.Domain.Transactions.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -328,6 +362,15 @@ namespace Finnanzze.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("Finnanzze.Domain.Categories.Category", b =>
+                {
+                    b.HasOne("Finnanzze.Api.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Finnanzze.Domain.Preferences.UserPreferences", b =>
                 {
                     b.HasOne("Finnanzze.Api.Users.User", null)
                         .WithMany()

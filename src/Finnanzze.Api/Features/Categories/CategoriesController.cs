@@ -10,6 +10,10 @@ public sealed class CategoriesController(CategoryService service) : ApiControlle
     public async Task<IReadOnlyList<CategoryResponse>> List(CancellationToken cancellationToken) =>
         await service.ListAsync(cancellationToken);
 
+    [HttpGet("frequent")]
+    public async Task<IReadOnlyList<Guid>> ListFrequent(CancellationToken cancellationToken) =>
+        await service.ListFrequentAsync(cancellationToken);
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<CategoryResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
