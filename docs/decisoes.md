@@ -1262,4 +1262,4 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - **Teste de arquitetura:** falha se o Domain depender de algo além da biblioteca base do .NET (D-032).
 - **Alternativas consideradas:** PostgreSQL 19 (lançado em 19/11/2026); TypeScript 7 com oxlint.
 - **Motivo:** o PostgreSQL 18 é mais maduro e tem suporte até 14/11/2030. O `typescript-eslint` 8.74 só aceita TypeScript abaixo da 6.1.
-- **Consequências:** migrar para o TypeScript 7 quando o `typescript-eslint` der suporte. O compose local só pode ser testado depois de instalar o Docker.
+- **Consequências:** migrar para o TypeScript 7 quando o `typescript-eslint` der suporte. O compose local foi testado em 2026-12-02: o banco sobe, os dados sobrevivem a um reinício e a porta não fica acessível pela rede.
