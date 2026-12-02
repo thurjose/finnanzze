@@ -32,6 +32,32 @@ export const en: Record<keyof typeof pt, string> = {
   'transactions.noCategory': 'No category',
   'transactions.transfer': 'Transfer',
   'transactions.loadMore': 'Load more',
+  'common.close': 'Close',
+  'common.save': 'Save',
+  'common.back': 'Back',
+  'quick.title': 'New transaction',
+  'quick.kind': 'Type',
+  'quick.expense': 'Expense',
+  'quick.income': 'Income',
+  'quick.amount': 'Amount',
+  'quick.category': 'Category',
+  'quick.allCategories': 'See all categories',
+  'quick.moreFields': 'More fields',
+  'quick.description': 'Description',
+  'quick.account': 'Account',
+  'quick.date': 'Date',
+  'quick.text': 'Write as text',
+  'quick.textLabel': 'Write the transaction',
+  'quick.textHint':
+    'Description and amount. For income, use + on the amount: pix from Ana +35.',
+  'quick.textRead': 'Fill in',
+  'quick.noAccount':
+    'You need an account to add a transaction. The accounts page does not exist yet.',
+  'error.quick_text.no_amount':
+    'No amount found in the text. Example: ifood 48,90',
+  'error.quick_text.no_description':
+    'The description is missing. Example: ifood 48,90',
+  'error.transaction.invalid_amount': 'Enter an amount greater than zero.',
   'error.unknown': 'Something went wrong. Try again.',
   'error.network':
     'The server did not answer. Check the connection and try again.',

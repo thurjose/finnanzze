@@ -1,16 +1,19 @@
-import { LogOut } from 'lucide-react'
+import { LogOut, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKey } from './api/client'
 import { Button } from './components/ui/button'
 import { LoginPage } from './features/auth/LoginPage'
 import { useLogout, useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
+import { QuickPanel } from './features/transactions/QuickPanel'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 
 export function App() {
   const { t } = useTranslation()
   const session = useSession()
   const logout = useLogout()
+  const [isQuickPanelOpen, setIsQuickPanelOpen] = useState(false)
 
   if (session.isPending) {
     return <div role="status" aria-label={t('common.loading')} />
@@ -51,9 +54,19 @@ export function App() {
           {t('logout.submit')}
         </Button>
       </header>
-      <main>
+      <main className="pb-20">
         <TransactionsPage />
       </main>
+      <Button
+        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] size-14 rounded-2xl shadow-lg sm:right-8 sm:bottom-8 [&_svg]:size-6!"
+        aria-label={t('quick.title')}
+        onClick={() => setIsQuickPanelOpen(true)}
+      >
+        <Plus />
+      </Button>
+      {isQuickPanelOpen && (
+        <QuickPanel onClose={() => setIsQuickPanelOpen(false)} />
+      )}
     </div>
   )
 }

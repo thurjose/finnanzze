@@ -1,11 +1,10 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 import {
   ArrowLeftRight,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
 } from 'lucide-react'
-import { DynamicIcon, type IconName } from 'lucide-react/dynamic'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorKey, read, type Schemas } from '@/api/client'
@@ -19,20 +18,16 @@ import {
   monthName,
   monthRange,
 } from '@/lib/format'
+import { CategoryIcon } from './CategoryIcon'
+import { useAccounts, useCategories } from './queries'
 
 export function TransactionsPage() {
   const { t, i18n } = useTranslation()
   const [month, setMonth] = useState(currentMonth)
   const { from, to } = monthRange(month)
 
-  const accounts = useQuery({
-    queryKey: ['accounts'],
-    queryFn: () => read(api.GET('/api/accounts')),
-  })
-  const categories = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => read(api.GET('/api/categories')),
-  })
+  const accounts = useAccounts()
+  const categories = useCategories()
   const transactions = useInfiniteQuery({
     queryKey: ['transactions', from],
     queryFn: ({ pageParam }) =>
@@ -149,31 +144,14 @@ function TransactionRow({
 
   return (
     <li className="flex items-center gap-3 py-3">
-      <span
-        className="bg-muted text-muted-foreground grid size-9 shrink-0 place-items-center rounded-lg [&_svg]:size-4"
-        style={
-          category && !isTransfer
-            ? {
-                color: category.color,
-                backgroundColor: `color-mix(in srgb, ${category.color} 16%, transparent)`,
-              }
-            : undefined
-        }
-      >
-        {isTransfer ? (
-          <ArrowLeftRight />
-        ) : category ? (
-          <DynamicIcon name={category.icon as IconName} />
-        ) : (
-          <CircleHelp />
-        )}
-      </span>
+      <CategoryIcon category={isTransfer ? undefined : category}>
+        {isTransfer ? <ArrowLeftRight /> : <CircleHelp />}
+      </CategoryIcon>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">
           {transaction.description}
         </p>
         <p className="text-muted-foreground truncate text-xs">
-          {formatDate(transaction.date)} · {account?.name} ·{' '}
           {isTransfer ? (
             t('transactions.transfer')
           ) : category ? (
@@ -183,6 +161,7 @@ function TransactionRow({
               {t('transactions.noCategory')}
             </span>
           )}
+          {` · ${formatDate(transaction.date)} · ${account?.name}`}
         </p>
       </div>
       <p

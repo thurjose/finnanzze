@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { i18n } from './i18n'
+import { mockApi, renderWithApi } from './test/api'
 
 const signedOut = {
   needsSetup: false,
@@ -12,37 +12,12 @@ const signedOut = {
   twoFactorEnabled: false,
 }
 
-/** Answers each request with the JSON registered for its path. */
-function mockApi(responses: Record<string, [status: number, body: unknown]>) {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((request: Request) => {
-      const [status, body] = responses[new URL(request.url).pathname] ?? [
-        404,
-        {},
-      ]
-      return Promise.resolve(Response.json(body, { status }))
-    }),
-  )
-}
-
-function renderApp() {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  render(
-    <QueryClientProvider client={client}>
-      <App />
-    </QueryClientProvider>,
-  )
-}
-
 beforeEach(() => i18n.changeLanguage('pt'))
 afterEach(() => vi.unstubAllGlobals())
 
 test('asks for the setup code while the instance has no account', async () => {
   mockApi({ '/api/auth/session': [200, { ...signedOut, needsSetup: true }] })
-  renderApp()
+  renderWithApi(<App />)
 
   expect(
     await screen.findByRole('heading', { name: 'Criar sua conta' }),
@@ -54,7 +29,7 @@ test('translates the error code when the password is wrong', async () => {
     '/api/auth/session': [200, signedOut],
     '/api/auth/login': [401, { code: 'auth.invalid_credentials' }],
   })
-  renderApp()
+  renderWithApi(<App />)
 
   await userEvent.type(
     await screen.findByLabelText('E-mail'),
@@ -73,7 +48,7 @@ test('asks for the code when the account has two-factor login', async () => {
     '/api/auth/session': [200, signedOut],
     '/api/auth/login': [200, { status: 'twoFactorRequired' }],
   })
-  renderApp()
+  renderWithApi(<App />)
 
   await userEvent.type(
     await screen.findByLabelText('E-mail'),
@@ -110,7 +85,7 @@ test('shows the transactions in the Brazilian format', async () => {
       },
     ],
   })
-  renderApp()
+  renderWithApi(<App />)
 
   expect(await screen.findByText('Notebook')).toBeInTheDocument()
   expect(screen.getByText(/1\.234,50/)).toHaveTextContent('−R$ 1.234,50')

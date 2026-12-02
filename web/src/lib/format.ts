@@ -44,12 +44,14 @@ export function monthName({ year, month }: Month, language: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${year}`
 }
 
-export function currentMonth(): Month {
-  const [year, month] = new Intl.DateTimeFormat('en-CA', {
+/** Today in São Paulo as "2026-12-02", whatever the time zone of the device. */
+export function currentDate(): string {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo',
-  })
-    .format(new Date())
-    .split('-')
-    .map(Number)
-  return { year: year ?? 2026, month: month ?? 1 }
+  }).format(new Date())
+}
+
+export function currentMonth(): Month {
+  const [year, month] = currentDate().split('-')
+  return { year: Number(year), month: Number(month) }
 }
