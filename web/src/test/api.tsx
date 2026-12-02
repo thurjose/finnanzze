@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 
 /** Answers each request with the JSON registered for its path, and keeps what was sent. */
@@ -23,9 +24,13 @@ export function mockApi(
   return sent
 }
 
-export function renderWithApi(ui: ReactNode) {
+export function renderWithApi(ui: ReactNode, path = '/') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  )
 }

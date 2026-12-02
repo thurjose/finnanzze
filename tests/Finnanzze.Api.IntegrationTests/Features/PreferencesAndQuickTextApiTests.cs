@@ -7,6 +7,7 @@ using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
 using Finnanzze.Domain.Preferences;
 using Finnanzze.Domain.Transactions;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 namespace Finnanzze.Api.IntegrationTests.Features;
@@ -28,6 +29,17 @@ public sealed class PreferencesAndQuickTextApiTests(ApiFactory factory) : Integr
         using var other = Factory.CreateBrowser();
         await SignInAsync(other, "other@finnanzze.example");
         (await GetAsync(other)).Color.Should().Be(BrandColor.Indigo);
+    }
+
+    [Fact]
+    public async Task Preferences_SavedForTheFirstTimeBySimultaneousRequests_NeverFail()
+    {
+        var responses = await Task.WhenAll(Enumerable.Range(1, 8).Select(_ => Client.PutAsJsonAsync(
+            "/api/preferences", new { theme = "dark", color = "plum", language = "english" }, CancellationToken)));
+
+        responses.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.OK);
+        (await WithDbAsync(db => db.UserPreferences.CountAsync(CancellationToken))).Should().Be(1);
+        Array.ForEach(responses, response => response.Dispose());
     }
 
     [Fact]

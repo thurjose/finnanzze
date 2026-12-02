@@ -2,6 +2,7 @@ using Finnanzze.Api.Data;
 using Finnanzze.Api.Users;
 using Finnanzze.Domain.Preferences;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Finnanzze.Api.Features.Preferences;
 
@@ -17,7 +18,21 @@ public sealed class PreferencesService(FinnanzzeDbContext db, ICurrentUser curre
         if (preferences is null)
         {
             preferences = new UserPreferences(currentUser.Id);
+            preferences.Update(request.Theme, request.Color, request.Language);
             db.Add(preferences);
+
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+                return ToDto(preferences);
+            }
+            catch (DbUpdateException exception)
+                when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+            {
+                // Another request created the row first, so this one updates it
+                db.ChangeTracker.Clear();
+                preferences = await db.UserPreferences.SingleAsync(cancellationToken);
+            }
         }
 
         preferences.Update(request.Theme, request.Color, request.Language);

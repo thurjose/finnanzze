@@ -1,19 +1,17 @@
-import { LogOut, Plus } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Navigate, Route, Routes } from 'react-router'
 import { errorKey } from './api/client'
+import { AppShell } from './components/AppShell'
 import { Button } from './components/ui/button'
 import { LoginPage } from './features/auth/LoginPage'
-import { useLogout, useSession } from './features/auth/session'
+import { useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
-import { QuickPanel } from './features/transactions/QuickPanel'
+import { SettingsPage } from './features/settings/SettingsPage'
 import { TransactionsPage } from './features/transactions/TransactionsPage'
 
 export function App() {
   const { t } = useTranslation()
   const session = useSession()
-  const logout = useLogout()
-  const [isQuickPanelOpen, setIsQuickPanelOpen] = useState(false)
 
   if (session.isPending) {
     return <div role="status" aria-label={t('common.loading')} />
@@ -39,34 +37,12 @@ export function App() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-4">
-      <header className="mb-6 flex items-center justify-between">
-        <p className="font-display flex items-center gap-2 text-xl font-bold tracking-tight">
-          <img src="/favicon.svg" alt="" className="size-7" />
-          Finnanzze
-        </p>
-        <Button
-          variant="ghost"
-          disabled={logout.isPending}
-          onClick={() => logout.mutate()}
-        >
-          <LogOut />
-          {t('logout.submit')}
-        </Button>
-      </header>
-      <main className="pb-20">
-        <TransactionsPage />
-      </main>
-      <Button
-        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] size-14 rounded-2xl shadow-lg sm:right-8 sm:bottom-8 [&_svg]:size-6!"
-        aria-label={t('quick.title')}
-        onClick={() => setIsQuickPanelOpen(true)}
-      >
-        <Plus />
-      </Button>
-      {isQuickPanelOpen && (
-        <QuickPanel onClose={() => setIsQuickPanelOpen(false)} />
-      )}
-    </div>
+    <Routes>
+      <Route element={<AppShell />}>
+        <Route index element={<TransactionsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
