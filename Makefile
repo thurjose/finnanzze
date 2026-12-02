@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db-up db-down api web dev build test format check migration migrate
+.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
@@ -29,6 +29,9 @@ migration: ## Create a migration: make migration name=AddBills
 
 migrate: db-up ## Apply the pending migrations to the local database
 	dotnet ef database update --project src/Finnanzze.Api
+
+demo: migrate ## Fill an empty local database with invented data
+	dotnet run --project src/Finnanzze.Api -- seed-demo
 
 build: ## Build the API and the front-end
 	dotnet build
