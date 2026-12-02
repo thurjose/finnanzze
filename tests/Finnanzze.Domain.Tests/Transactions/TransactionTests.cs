@@ -39,6 +39,19 @@ public class TransactionTests
     }
 
     [Fact]
+    public void Update_ChangesTheData_OnlyWhenItIsValid()
+    {
+        var transaction = Transaction.Create(UserId, AccountId, 10m, Today, "Pix").Value;
+
+        transaction.Update(0m, Today, "Other").Should().Be(TransactionErrors.InvalidAmount);
+        transaction.Description.Should().Be("Pix");
+
+        transaction.Update(-20m, Today.AddDays(-1), " Market ").Should().BeNull();
+        (transaction.Amount, transaction.Date, transaction.Description)
+            .Should().Be((-20m, Today.AddDays(-1), "Market"));
+    }
+
+    [Fact]
     public void Categorize_ChangesTheCategory()
     {
         var categoryId = Guid.CreateVersion7();

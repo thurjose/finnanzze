@@ -1,6 +1,8 @@
 using Finnanzze.Api.Data;
+using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -15,6 +17,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18.7").Build();
     private Respawner? _respawner;
+
+    /// <summary>Who the API believes is signed in. Tests change it to act as someone else.</summary>
+    public TestUser User { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -44,8 +49,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await _database.DisposeAsync();
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
         builder.UseSetting("ConnectionStrings:Database", _database.GetConnectionString());
+        builder.ConfigureTestServices(services => services.AddSingleton<ICurrentUser>(User));
+    }
 
     private async Task<NpgsqlConnection> OpenConnectionAsync()
     {

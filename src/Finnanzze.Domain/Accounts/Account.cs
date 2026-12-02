@@ -25,31 +25,37 @@ public sealed class Account : Entity
     public static Result<Account> Create(
         Guid userId, string name, AccountType type, string currencyCode, decimal openingBalance)
     {
-        name = name.Trim();
         currencyCode = currencyCode.ToUpperInvariant();
-
-        if (name.Length is 0 or > NameMaxLength)
-        {
-            return Result.Failure<Account>(AccountErrors.InvalidName);
-        }
 
         if (currencyCode.Length != CurrencyCodeLength || !currencyCode.All(char.IsAsciiLetterUpper))
         {
             return Result.Failure<Account>(AccountErrors.InvalidCurrency);
         }
 
-        if (!Money.IsWholeCents(openingBalance))
+        var account = new Account { UserId = userId, Type = type, CurrencyCode = currencyCode };
+
+        return account.Update(name, openingBalance) is { } error
+            ? Result.Failure<Account>(error)
+            : Result.Success(account);
+    }
+
+    /// <returns>The error that kept the account unchanged, or null when it was updated.</returns>
+    public DomainError? Update(string name, decimal openingBalance)
+    {
+        name = name.Trim();
+
+        if (name.Length is 0 or > NameMaxLength)
         {
-            return Result.Failure<Account>(AccountErrors.InvalidOpeningBalance);
+            return AccountErrors.InvalidName;
         }
 
-        return Result.Success(new Account
+        if (!Money.IsWholeCents(openingBalance))
         {
-            UserId = userId,
-            Name = name,
-            Type = type,
-            CurrencyCode = currencyCode,
-            OpeningBalance = openingBalance,
-        });
+            return AccountErrors.InvalidOpeningBalance;
+        }
+
+        Name = name;
+        OpeningBalance = openingBalance;
+        return null;
     }
 }

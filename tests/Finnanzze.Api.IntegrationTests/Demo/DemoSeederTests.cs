@@ -38,7 +38,7 @@ public sealed class DemoSeederTests(ApiFactory factory) : IntegrationTest(factor
     {
         var firstDay = new DateOnly(2026, 12, 1);
 
-        await WithDbAsync(db => DemoSeeder.SeedAsync(db, firstDay, CancellationToken));
+        await WithDbAsync(db => DemoSeeder.SeedAsync(db, UserId, firstDay, CancellationToken));
 
         (await WithDbAsync(db => db.Transactions.CountAsync(
             item => item.Date == firstDay && item.CategoryId != null && item.Amount < 0, CancellationToken)))
@@ -46,21 +46,21 @@ public sealed class DemoSeederTests(ApiFactory factory) : IntegrationTest(factor
     }
 
     [Fact]
-    public async Task Seed_WhenTheDatabaseAlreadyHasData_ChangesNothing()
+    public async Task Seed_WhenTheDatabaseHasDataOfAnyUser_ChangesNothing()
     {
         await SaveAsync(Account.Create(Guid.CreateVersion7(), "Real", AccountType.Checking, "BRL", 0m).Value);
 
         var seeded = await SeedAsync();
 
         seeded.Should().BeFalse();
-        (await WithDbAsync(db => db.Accounts.CountAsync(CancellationToken))).Should().Be(1);
+        (await WithDbAsync(db => db.Accounts.IgnoreQueryFilters().CountAsync(CancellationToken))).Should().Be(1);
         (await WithDbAsync(db => db.Transactions.CountAsync(CancellationToken))).Should().Be(0);
     }
 
     [Fact]
     public async Task Seed_WhenTheOnlyDataIsSoftDeleted_StillChangesNothing()
     {
-        await SaveAsync(Account.Create(Guid.CreateVersion7(), "Real", AccountType.Checking, "BRL", 0m).Value);
+        await SaveAsync(Account.Create(UserId, "Real", AccountType.Checking, "BRL", 0m).Value);
         await WithDbAsync(async db =>
         {
             db.Remove(await db.Accounts.SingleAsync(CancellationToken));
@@ -70,5 +70,5 @@ public sealed class DemoSeederTests(ApiFactory factory) : IntegrationTest(factor
         (await SeedAsync()).Should().BeFalse();
     }
 
-    private Task<bool> SeedAsync() => WithDbAsync(db => DemoSeeder.SeedAsync(db, Today, CancellationToken));
+    private Task<bool> SeedAsync() => WithDbAsync(db => DemoSeeder.SeedAsync(db, UserId, Today, CancellationToken));
 }
