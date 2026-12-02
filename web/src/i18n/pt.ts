@@ -111,6 +111,17 @@ export const pt = {
   'error.account.not_found': 'Esta conta não existe mais.',
   'error.category.invalid_name': 'Digite um nome com até 60 caracteres.',
   'error.category.not_found': 'Esta categoria não existe mais.',
+  'transactions.edit': 'Editar lançamento',
+  'transactions.transferHint':
+    'O valor não muda enquanto os dois lados estiverem ligados.',
+  'transactions.undoTransfer': 'Desfazer transferência',
+  'transactions.deleteTransferHint': 'O outro lado vira um lançamento comum.',
+  'error.transaction.not_found': 'Este lançamento não existe mais.',
+  'error.transaction.in_transfer':
+    'Desfaça a transferência antes de mudar o valor.',
+  'error.transaction.invalid_description':
+    'Digite uma descrição com até 200 caracteres.',
+  'error.transfer.not_found': 'Esta transferência já foi desfeita.',
   'error.unknown': 'Algo deu errado. Tente de novo.',
   'error.network':
     'Sem resposta do servidor. Confira a conexão e tente de novo.',

@@ -8,6 +8,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorKey, read, type Schemas } from '@/api/client'
+import { ListRow } from '@/components/ListPage'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -21,10 +22,14 @@ import {
 import { useAccounts } from '@/features/accounts/queries'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { useCategories } from '@/features/categories/queries'
+import { TransactionPanel } from './TransactionPanel'
 
 export function TransactionsPage() {
   const { t, i18n } = useTranslation()
   const [month, setMonth] = useState(currentMonth)
+  const [editing, setEditing] = useState<Schemas['TransactionResponse'] | null>(
+    null,
+  )
   const { from, to } = monthRange(month)
 
   const accounts = useAccounts()
@@ -101,6 +106,7 @@ export function TransactionsPage() {
             <TransactionRow
               key={item.id}
               transaction={item}
+              onClick={() => setEditing(item)}
               account={accounts.data?.find(({ id }) => id === item.accountId)}
               category={categories.data?.find(
                 ({ id }) => id === item.categoryId,
@@ -120,18 +126,28 @@ export function TransactionsPage() {
           {t('transactions.loadMore')}
         </Button>
       )}
+
+      {editing && (
+        <TransactionPanel
+          transaction={editing}
+          account={accounts.data?.find(({ id }) => id === editing.accountId)}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   )
 }
 
 interface TransactionRowProps {
   transaction: Schemas['TransactionResponse']
+  onClick: () => void
   account?: Schemas['AccountResponse']
   category?: Schemas['CategoryResponse']
 }
 
 function TransactionRow({
   transaction,
+  onClick,
   account,
   category,
 }: TransactionRowProps) {
@@ -144,15 +160,15 @@ function TransactionRow({
   )
 
   return (
-    <li className="flex items-center gap-3 py-3">
+    <ListRow onClick={onClick}>
       <CategoryIcon category={isTransfer ? undefined : category}>
         {isTransfer ? <ArrowLeftRight /> : <CircleHelp />}
       </CategoryIcon>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">
           {transaction.description}
-        </p>
-        <p className="text-muted-foreground truncate text-xs">
+        </span>
+        <span className="text-muted-foreground block truncate text-xs">
           {isTransfer ? (
             t('transactions.transfer')
           ) : category ? (
@@ -163,14 +179,14 @@ function TransactionRow({
             </span>
           )}
           {` · ${formatDate(transaction.date)} · ${account?.name}`}
-        </p>
-      </div>
-      <p
+        </span>
+      </span>
+      <span
         className={`text-sm font-semibold whitespace-nowrap tabular-nums ${isIncome ? 'text-income' : isTransfer ? 'text-muted-foreground' : ''}`}
       >
         {transaction.amount > 0 ? '+' : '−'}
         {amount}
-      </p>
-    </li>
+      </span>
+    </ListRow>
   )
 }

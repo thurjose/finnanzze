@@ -16,6 +16,7 @@ import {
   useFrequentCategories,
 } from '@/features/categories/queries'
 import { currentDate } from '@/lib/format'
+import { KindPicker } from './KindPicker'
 import { useCreateTransaction } from './queries'
 
 const lastAccountKey = 'finnanzze.lastAccount'
@@ -115,27 +116,7 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
             save()
           }}
         >
-          <div
-            role="radiogroup"
-            aria-label={t('quick.kind')}
-            className="bg-muted grid grid-cols-2 gap-1 rounded-lg p-1"
-          >
-            {[false, true].map((income) => (
-              <label
-                key={String(income)}
-                className="has-checked:bg-card has-focus-visible:ring-ring rounded-md py-2 text-center text-sm font-medium has-checked:shadow-sm has-focus-visible:ring-2"
-              >
-                <input
-                  type="radio"
-                  name="kind"
-                  className="sr-only"
-                  checked={isIncome === income}
-                  onChange={() => changeKind(income)}
-                />
-                {t(income ? 'quick.income' : 'quick.expense')}
-              </label>
-            ))}
-          </div>
+          <KindPicker isIncome={isIncome} onChange={changeKind} />
 
           <div>
             <Label

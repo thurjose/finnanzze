@@ -114,6 +114,18 @@ export const en: Record<keyof typeof pt, string> = {
   'error.account.not_found': 'This account no longer exists.',
   'error.category.invalid_name': 'Enter a name with up to 60 characters.',
   'error.category.not_found': 'This category no longer exists.',
+  'transactions.edit': 'Edit transaction',
+  'transactions.transferHint':
+    'The amount does not change while the two sides are linked.',
+  'transactions.undoTransfer': 'Undo transfer',
+  'transactions.deleteTransferHint':
+    'The other side becomes a common transaction.',
+  'error.transaction.not_found': 'This transaction no longer exists.',
+  'error.transaction.in_transfer':
+    'Undo the transfer before changing the amount.',
+  'error.transaction.invalid_description':
+    'Enter a description with up to 200 characters.',
+  'error.transfer.not_found': 'This transfer was already undone.',
   'error.unknown': 'Something went wrong. Try again.',
   'error.network':
     'The server did not answer. Check the connection and try again.',
