@@ -23,6 +23,13 @@ public sealed class Transaction : Entity
 
     public string Description { get; private set; } = string.Empty;
 
+    /// <summary>Bill in which the purchase is charged, only for credit cards.</summary>
+    public Guid? BillId { get; private set; }
+
+    public Guid? InstallmentPurchaseId { get; private set; }
+
+    public int? InstallmentNumber { get; private set; }
+
     public static Result<Transaction> Create(
         Guid userId, Guid accountId, decimal amount, DateOnly date, string description)
     {
@@ -48,6 +55,12 @@ public sealed class Transaction : Entity
             return TransactionErrors.InvalidDescription;
         }
 
+        // One installment alone cannot change, or the purchase would no longer add up
+        if (InstallmentPurchaseId is not null && (amount != Amount || date != Date))
+        {
+            return TransactionErrors.InInstallments;
+        }
+
         Amount = amount;
         Date = date;
         Description = description;
@@ -55,4 +68,12 @@ public sealed class Transaction : Entity
     }
 
     public void Categorize(Guid? categoryId) => CategoryId = categoryId;
+
+    public void AssignToBill(Guid? billId) => BillId = billId;
+
+    internal void LinkToInstallments(Guid purchaseId, int number)
+    {
+        InstallmentPurchaseId = purchaseId;
+        InstallmentNumber = number;
+    }
 }

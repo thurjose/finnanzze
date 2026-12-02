@@ -137,6 +137,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-104: Comportamento da API](#d-104-comportamento-da-api)
 - [D-105: Detalhes da autenticação](#d-105-detalhes-da-autenticação)
 - [D-106: Bibliotecas e padrões do front](#d-106-bibliotecas-e-padrões-do-front)
+- [D-107: Cartões, faturas e parcelas](#d-107-cartões-faturas-e-parcelas)
 
 ---
 
@@ -1332,3 +1333,21 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** vite-plugin-pwa; tipos escritos à mão; salvar direto do texto rápido.
 - **Motivo:** menos dependências, e o compilador acusa quando o front e a API divergem.
 - **Consequências:** licenças conferidas no npm em 2026-12-02: Tailwind, shadcn/ui, `cn` (do autor do shadcn), Radix, TanStack Query, i18next, react-i18next, openapi-fetch, openapi-typescript e React Router (MIT); Lucide e qrcode.react (ISC); class-variance-authority (Apache-2.0); fontes (OFL-1.1).
+
+### D-107: Cartões, faturas e parcelas
+- **Data:** 2026-12-02
+- **Status:** decidida
+- **Decisão:**
+  - **Fechamento:** a compra feita no dia do fechamento entra na **próxima** fatura.
+  - **Faturas:** um registro por fatura, com o próprio fechamento e vencimento.
+  - **Saldo do cartão:** soma até hoje. O **limite usado** inclui as parcelas que ainda vão cair.
+  - **Excluir compra parcelada:** o app pergunta se é a compra inteira ou só as parcelas futuras.
+- **Alternativas consideradas:** compra na fatura que fecha; regra configurável por cartão; faturas calculadas na hora; saldo com tudo o que se deve; excluir sempre a compra inteira ou só a parcela tocada.
+- **Motivo:** os bancos mudam datas de um mês para outro, e o registro permite ajustar, marcar pagamento e ligar à fatura oficial da Pluggy.
+- **Consequências** (decididas por recomendação):
+  - Mudar o dia de fechamento só muda as faturas que ainda não fecharam.
+  - A parcela conta como **cobrada** quando a fatura dela fecha, mesmo sem pagamento registrado.
+  - Uma compra que já começou é lançada com a data original, e as parcelas passadas entram nas faturas passadas.
+  - Valor e data de uma parcela não mudam sozinhos. Categoria e descrição mudam.
+  - O pagamento da fatura é uma transferência ligada a ela (D-008), e pode ser parcial.
+  - A regra do dia do fechamento não foi confirmada com o banco do autor. Conferir com os dados da Pluggy (etapa 2).
