@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finnanzze.Api.Features.Transfers;
 
-public sealed class TransferService(FinnanzzeDbContext db)
+public sealed class TransferService(FinnanzzeDbContext db, TransferUndoer transferUndoer)
 {
     /// <summary>Marks two existing transactions as the two sides of a transfer.</summary>
     public async Task<Result<TransferResponse>> CreateAsync(
@@ -37,6 +37,8 @@ public sealed class TransferService(FinnanzzeDbContext db)
             return Result.Failure<TransferResponse>(transfer.Error);
         }
 
+        // Money that enters the card by transfer pays a bill, and is not part of the purchases of one
+        incoming.AssignToBill(null);
         db.Add(transfer.Value);
         await db.SaveChangesAsync(cancellationToken);
         return Result.Success(new TransferResponse(transfer.Value.Id, outgoing.Id, incoming.Id));
@@ -51,7 +53,7 @@ public sealed class TransferService(FinnanzzeDbContext db)
             return TransferErrors.NotFound;
         }
 
-        db.Remove(transfer);
+        await transferUndoer.UndoAsync(transfer, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return null;
     }

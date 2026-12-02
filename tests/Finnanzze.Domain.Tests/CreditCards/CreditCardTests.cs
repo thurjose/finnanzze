@@ -21,6 +21,36 @@ public class CreditCardTests
     }
 
     [Fact]
+    public void FindOrAddBill_NeverLeavesAMonthWithoutABill()
+    {
+        var card = CreditCard.Create(UserId, AccountId, 1000m, 25, 5).Value;
+        var bills = new List<Bill>();
+
+        card.FindOrAddBill(bills, new(2026, 11, 10)).ClosingDate.Should().Be(new(2026, 11, 25));
+        card.FindOrAddBill(bills, new(2027, 2, 1)).ClosingDate.Should().Be(new(2027, 2, 25));
+        card.FindOrAddBill(bills, new(2026, 9, 25)).ClosingDate.Should().Be(new(2026, 10, 25));
+        card.FindOrAddBill(bills, new(2026, 12, 1)).ClosingDate.Should().Be(new(2026, 12, 25));
+
+        bills.Select(bill => bill.ClosingDate).Order().Should().Equal(
+            Enumerable.Range(0, 5).Select(index => new DateOnly(2026, 10, 25).AddMonths(index)));
+    }
+
+    [Fact]
+    public void FindOrAddBill_AfterTheClosingDayChanged_KeepsTheLongBill()
+    {
+        var card = CreditCard.Create(UserId, AccountId, 1000m, 25, 5).Value;
+        var bills = new List<Bill>();
+        card.FindOrAddBill(bills, new(2026, 11, 1));
+        card.FindOrAddBill(bills, new(2026, 12, 1));
+        card.Update(1000m, 5, 12);
+        card.RescheduleOpenBills(bills, Today);
+
+        card.FindOrAddBill(bills, new(2026, 12, 2)).ClosingDate.Should().Be(new(2027, 1, 5));
+
+        bills.Should().HaveCount(2);
+    }
+
+    [Fact]
     public void RescheduleOpenBills_MovesOnlyTheBillsThatDidNotClose_InOrder()
     {
         var card = CreditCard.Create(UserId, AccountId, 1000m, 25, 5).Value;

@@ -6,6 +6,10 @@ public sealed class Transaction : Entity
 {
     public const int DescriptionMaxLength = 200;
 
+    // Keeps a typing mistake, such as the year 0202, from creating centuries of bills
+    public static readonly DateOnly MinDate = new(2000, 1, 1);
+    public static readonly DateOnly MaxDate = new(2099, 12, 31);
+
     // Used by EF Core when it loads a transaction from the database
     private Transaction()
     {
@@ -53,6 +57,11 @@ public sealed class Transaction : Entity
         if (description.Length is 0 or > DescriptionMaxLength)
         {
             return TransactionErrors.InvalidDescription;
+        }
+
+        if (date < MinDate || date > MaxDate)
+        {
+            return TransactionErrors.InvalidDate;
         }
 
         // One installment alone cannot change, or the purchase would no longer add up

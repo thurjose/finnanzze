@@ -53,6 +53,33 @@ public sealed class CreditCard : Entity
         return null;
     }
 
+    /// <summary>
+    /// Finds the bill of a purchase. When it is missing, adds it and every month up to the existing ones,
+    /// so the first bill that closes after the purchase is always the right one.
+    /// </summary>
+    /// <param name="bills">All the bills of the card. The new ones are added to it.</param>
+    /// <param name="purchaseDate">Day of the purchase.</param>
+    public Bill FindOrAddBill(ICollection<Bill> bills, DateOnly purchaseDate)
+    {
+        if (bills.Count == 0)
+        {
+            bills.Add(NewBill(BillCycle.ClosingDateFor(purchaseDate, ClosingDay)));
+        }
+
+        while (bills.Max(bill => bill.ClosingDate) is var last && last <= purchaseDate)
+        {
+            bills.Add(NewBill(BillCycle.ClosingDateAfter(last, 1, ClosingDay)));
+        }
+
+        while (BillCycle.ClosingDateAfter(bills.Min(bill => bill.ClosingDate), -1, ClosingDay) is var previous
+            && previous > purchaseDate)
+        {
+            bills.Add(NewBill(previous));
+        }
+
+        return bills.Where(bill => bill.ClosingDate > purchaseDate).MinBy(bill => bill.ClosingDate)!;
+    }
+
     public Bill NewBill(DateOnly closingDate) =>
         new(UserId, AccountId, closingDate, BillCycle.DueDateFor(closingDate, DueDay));
 

@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Finnanzze.Api.Common;
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Users;
 using Finnanzze.Domain.Accounts;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finnanzze.Api.Features.Accounts;
 
-public sealed class AccountService(FinnanzzeDbContext db, ICurrentUser currentUser)
+public sealed class AccountService(FinnanzzeDbContext db, ICurrentUser currentUser, TimeProvider timeProvider)
 {
     public async Task<IReadOnlyList<AccountResponse>> ListAsync(CancellationToken cancellationToken) =>
         await db.Accounts.OrderBy(account => account.Name).Select(ToResponse()).ToListAsync(cancellationToken);
@@ -76,14 +77,20 @@ public sealed class AccountService(FinnanzzeDbContext db, ICurrentUser currentUs
         return null;
     }
 
-    // The database adds up the balance, so listing accounts never loads their transactions
-    private Expression<Func<Account, AccountResponse>> ToResponse() => account => new AccountResponse(
-        account.Id,
-        account.Name,
-        account.Type,
-        account.CurrencyCode,
-        account.OpeningBalance,
-        account.OpeningBalance + db.Transactions
-            .Where(transaction => transaction.AccountId == account.Id)
-            .Sum(transaction => transaction.Amount));
+    // The database adds up the balance, so listing accounts never loads their transactions.
+    // Future installments are left out: they count in the used limit of the card (D-107).
+    private Expression<Func<Account, AccountResponse>> ToResponse()
+    {
+        var today = timeProvider.Today();
+
+        return account => new AccountResponse(
+            account.Id,
+            account.Name,
+            account.Type,
+            account.CurrencyCode,
+            account.OpeningBalance,
+            account.OpeningBalance + db.Transactions
+                .Where(transaction => transaction.AccountId == account.Id && transaction.Date <= today)
+                .Sum(transaction => transaction.Amount));
+    }
 }
