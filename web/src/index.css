@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+
+@custom-variant dark (&:is([data-mode='dark'] *));
+
+/* Brand colors (D-020). The first value is for the light mode, and the second for the dark one. */
+:root,
+[data-brand='indigo'] {
+  --brand-light: #3f3cbb;
+  --brand-dark: #9896f5;
+}
+[data-brand='blue'] {
+  --brand-light: #1f5fd6;
+  --brand-dark: #7fa8f5;
+}
+[data-brand='teal'] {
+  --brand-light: #0f6e7a;
+  --brand-dark: #5cc3cf;
+}
+[data-brand='slate'] {
+  --brand-light: #3b5b86;
+  --brand-dark: #93b1da;
+}
+[data-brand='violet'] {
+  --brand-light: #6d3fd1;
+  --brand-dark: #b497f7;
+}
+[data-brand='plum'] {
+  --brand-light: #8b3a7e;
+  --brand-dark: #e08bd0;
+}
+[data-brand='graphite'] {
+  --brand-light: #1f2430;
+  --brand-dark: #d9dde5;
+}
+
+:root {
+  --background: #f4f5f8;
+  --foreground: #12151c;
+  --card: #ffffff;
+  --card-foreground: #12151c;
+  --popover: #ffffff;
+  --popover-foreground: #12151c;
+  --primary: var(--brand-light);
+  --primary-foreground: #ffffff;
+  --secondary: #eceef2;
+  --secondary-foreground: #12151c;
+  --muted: #eceef2;
+  --muted-foreground: #5c6372;
+  --accent: color-mix(in srgb, var(--brand-light) 10%, #ffffff);
+  --accent-foreground: var(--brand-light);
+  --destructive: #c93636;
+  --border: #e3e6ec;
+  --input: #858b99;
+  --ring: var(--brand-light);
+  --income: #117a58;
+  --expense: #c93636;
+  --warning: #8f5600;
+  --warning-soft: #fdf1dd;
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+[data-mode='dark'] {
+  --background: #0d1015;
+  --foreground: #e9ecf1;
+  --card: #161a21;
+  --card-foreground: #e9ecf1;
+  --popover: #161a21;
+  --popover-foreground: #e9ecf1;
+  --primary: var(--brand-dark);
+  --primary-foreground: #0d1015;
+  --secondary: #222731;
+  --secondary-foreground: #e9ecf1;
+  --muted: #222731;
+  --muted-foreground: #9aa1af;
+  --accent: color-mix(in srgb, var(--brand-dark) 18%, #161a21);
+  --accent-foreground: var(--brand-dark);
+  --destructive: #ff7a7a;
+  --border: #272c35;
+  --input: #6b7280;
+  --ring: var(--brand-dark);
+  --income: #3ccb8f;
+  --expense: #ff7a7a;
+  --warning: #f2b451;
+  --warning-soft: #3a2d16;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-bold tracking-tight;
+  }
+  button:not(:disabled),
+  label:has(input) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

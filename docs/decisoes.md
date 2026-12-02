@@ -136,6 +136,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-103: Modelo de lançamentos e transferências](#d-103-modelo-de-lançamentos-e-transferências)
 - [D-104: Comportamento da API](#d-104-comportamento-da-api)
 - [D-105: Detalhes da autenticação](#d-105-detalhes-da-autenticação)
+- [D-106: Bibliotecas e padrões do front](#d-106-bibliotecas-e-padrões-do-front)
 
 ---
 
@@ -1317,3 +1318,17 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Atrás de um proxy, o IP de quem acessa precisa ser repassado, senão o limite vale para todos juntos (etapa 11).
   - Quem souber o e-mail consegue bloquear a conta por 15 minutos, e a resposta de bloqueio revela que ela existe.
   - Substitui o usuário fixo de desenvolvimento da D-104. Pacote novo: Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 (MIT).
+
+### D-106: Bibliotecas e padrões do front
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **Contrato da API:** `web/openapi.json` fica no repositório, e um teste falha se ele divergir da API. O `make types` atualiza o arquivo e os tipos.
+  - **openapi-typescript com TypeScript 6:** o pacote pede a versão 5, então um `overrides` no `package.json` aceita a 6. Testado.
+  - **PWA:** service worker escrito à mão, sem biblioteca.
+  - **Textos:** um arquivo por idioma, e o build falha se um texto existir em só um deles.
+  - **Texto rápido:** devolve uma sugestão para confirmar, e nada é salvo sem o toque do usuário. Sem sinal, é gasto; com "+", é entrada.
+  - **Categorias mais usadas:** as 6 mais usadas nos últimos 90 dias.
+- **Alternativas consideradas:** vite-plugin-pwa; tipos escritos à mão; salvar direto do texto rápido.
+- **Motivo:** menos dependências, e o compilador acusa quando o front e a API divergem.
+- **Consequências:** licenças conferidas no npm em 2026-12-02: Tailwind, shadcn/ui, `cn` (do autor do shadcn), Radix, TanStack Query, i18next, react-i18next, openapi-fetch, openapi-typescript e React Router (MIT); Lucide e qrcode.react (ISC); class-variance-authority (Apache-2.0); fontes (OFL-1.1).
