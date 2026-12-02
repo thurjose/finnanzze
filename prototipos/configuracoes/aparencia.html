@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-brand="indigo" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finnanzze · Configurações > Aparência (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do protótipo da tela inicial (D-019, D-020) */
+:root { --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-body: "IBM Plex Sans", -apple-system, system-ui, sans-serif; }
+[data-brand="indigo"]  { --brand-l:#3F3CBB; --brand-d:#9896F5; --soft-l:#ECEBFA; --soft-d:#25244A; }
+[data-brand="azul"]    { --brand-l:#1F5FD6; --brand-d:#7FA8F5; --soft-l:#E6EEFC; --soft-d:#1B2B4A; }
+[data-brand="petroleo"]{ --brand-l:#0F6E7A; --brand-d:#5CC3CF; --soft-l:#E3F2F3; --soft-d:#17363A; }
+[data-brand="ardosia"] { --brand-l:#3B5B86; --brand-d:#93B1DA; --soft-l:#E8EEF6; --soft-d:#1F2C3F; }
+[data-brand="violeta"] { --brand-l:#6D3FD1; --brand-d:#B497F7; --soft-l:#F0EAFC; --soft-d:#2E2347; }
+[data-brand="ameixa"]  { --brand-l:#8B3A7E; --brand-d:#E08BD0; --soft-l:#F6E8F3; --soft-d:#3A2036; }
+[data-brand="grafite"] { --brand-l:#1F2430; --brand-d:#D9DDE5; --soft-l:#ECEEF2; --soft-d:#262B34; }
+[data-mode="light"] { --bg:#F4F5F8; --surface:#FFFFFF; --surface-2:#F8F9FB; --ink:#12151C; --muted:#646B7A; --line:#E3E6EC; --brand:var(--brand-l); --brand-soft:var(--soft-l); --on-brand:#FFFFFF; }
+[data-mode="dark"]  { --bg:#0D1015; --surface:#161A21; --surface-2:#1B2028; --ink:#E9ECF1; --muted:#8E95A3; --line:#272C35; --brand:var(--brand-d); --brand-soft:var(--soft-d); --on-brand:#0D1015; }
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font-body); background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.page { max-width: 640px; margin: 0 auto; padding: 14px 16px 48px; }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--brand); text-decoration: none; font-size: 14px; font-weight: 500; }
+h1 { font-family: var(--font-display); font-size: 28px; letter-spacing: -.02em; margin: 8px 0 20px; }
+
+fieldset { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 16px; margin: 0 0 16px; }
+legend { font-weight: 600; font-size: 15px; padding: 0; float: left; width: 100%; margin-bottom: 4px; }
+.hint { clear: both; font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Tema: três cartões com miniatura, todos visíveis; clica no escolhido */
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-opt { display: grid; gap: 8px; justify-items: center; cursor: pointer; }
+.thumb { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; border: 2px solid var(--line); overflow: hidden; position: relative; transition: border-color .15s; }
+.thumb .half { position: absolute; inset: 0; padding: 8px; display: grid; align-content: start; gap: 5px; }
+.thumb .bar { height: 7px; border-radius: 4px; }
+.thumb .card { height: 22px; border-radius: 6px; background: var(--brand); }
+.t-light { background: #F4F5F8; } .t-light .bar { background: #D9DCE3; } .t-light .card { background: var(--brand-l); }
+.t-dark  { background: #0D1015; } .t-dark .bar { background: #2A303A; } .t-dark .card { background: var(--brand-d); }
+.t-auto-dark { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.theme-label { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.radio-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+input:checked + .theme-opt .thumb { border-color: var(--brand); }
+input:checked + .theme-opt .radio-dot { border-color: var(--brand); }
+input:checked + .theme-opt .radio-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+input:focus-visible + .theme-opt .thumb { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Cor da marca: amostras com nome */
+.colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.color-opt { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font-size: 13px; transition: border-color .15s, background .15s; }
+.color-opt .sw { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 0 1px var(--line); }
+.color-opt .sw svg { width: 18px; height: 18px; opacity: 0; }
+input:checked + .color-opt { border-color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+input:checked + .color-opt .sw svg { opacity: 1; }
+input:focus-visible + .color-opt { outline: 2px solid var(--brand); outline-offset: 2px; }
+.default-tag { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: -4px; }
+
+/* Idioma: mesmo padrão de opções visíveis, em formato de segmento */
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg { text-align: center; padding: 9px 6px; border-radius: 9px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--muted); transition: background .15s, color .15s; }
+input:checked + .seg { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); border: 1px solid var(--line); }
+input:focus-visible + .seg { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.preview { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.btn { height: 38px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--brand); color: var(--on-brand); font: inherit; font-weight: 600; }
+.chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); }
+.v2 { font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>Configurações</a>
+  <h1>Aparência</h1>
+
+  <fieldset>
+    <legend>Tema</legend>
+    <p class="hint">No automático, o Finnanzze acompanha o tema do seu iPhone ou computador.</p>
+    <div class="themes">
+      <label><input class="sr" type="radio" name="tema" value="auto" checked>
+        <span class="theme-opt">
+          <span class="thumb"><span class="half t-light"><span class="card"></span><span class="bar"></span><span class="bar" style="width:70%"></span></span><span class="half t-dark t-auto-dark"><span class="card"></span><span class="bar"></span><span class="bar" style="width:70%"></span></span></span>
+          <span class="theme-label"><span class="radio-dot"></span>Automático</span>
+        </span></label>
+      <label><input class="sr" type="radio" name="tema" value="light">
+        <span class="theme-opt">
+          <span class="thumb"><span class="half t-light"><span class="card"></span><span class="bar"></span><span class="bar" style="width:70%"></span></span></span>
+          <span class="theme-label"><span class="radio-dot"></span>Claro</span>
+        </span></label>
+      <label><input class="sr" type="radio" name="tema" value="dark">
+        <span class="theme-opt">
+          <span class="thumb"><span class="half t-dark"><span class="card"></span><span class="bar"></span><span class="bar" style="width:70%"></span></span></span>
+          <span class="theme-label"><span class="radio-dot"></span>Escuro</span>
+        </span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Cor do app</legend>
+    <p class="hint">Usada em botões, destaques e no resumo do mês. Verde e vermelho ficam reservados para entradas e saídas.</p>
+    <div class="colors" id="colors"></div>
+    <div class="preview" style="margin-top:14px"><button class="btn" type="button">Novo lançamento</button><span class="chip">Fatura aberta</span></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Idioma</legend>
+    <p class="hint">No automático, o Finnanzze usa o idioma do dispositivo. Valores e datas ficam sempre no formato brasileiro.</p>
+    <div class="segmented">
+      <label><input class="sr" type="radio" name="idioma" value="auto" checked><span class="seg">Automático</span></label>
+      <label><input class="sr" type="radio" name="idioma" value="pt"><span class="seg">Português</span></label>
+      <label><input class="sr" type="radio" name="idioma" value="en"><span class="seg">English</span></label>
+    </div>
+  </fieldset>
+
+  <p class="v2">Na v2, esta tela também vai ter o layout da tela inicial (Limpo, Destaque, Faixa) e os estilos de parcelas e de categorias.</p>
+</div>
+
+<script>
+const html = document.documentElement;
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const cores = [
+  ['indigo', 'Índigo', '#3F3CBB'], ['azul', 'Azul', '#1F5FD6'], ['petroleo', 'Petróleo', '#0F6E7A'],
+  ['ardosia', 'Ardósia', '#3B5B86'], ['violeta', 'Violeta', '#6D3FD1'], ['ameixa', 'Ameixa', '#8B3A7E'], ['grafite', 'Grafite', '#1F2430'],
+];
+document.getElementById('colors').innerHTML = cores.map(([id, nome, hex], i) => `
+  <label><input class="sr" type="radio" name="cor" value="${id}" ${i === 0 ? 'checked' : ''}>
+    <span class="color-opt"><span class="sw" style="background:${hex}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span>${nome}${i === 0 ? '<span class="default-tag">padrão</span>' : ''}</span>
+  </label>`).join('');
+
+// No app real, a escolha é salva no banco e num cache local (D-022). Aqui fica só no localStorage.
+const saved = JSON.parse(localStorage.getItem('finnanzze-aparencia') || '{}');
+for (const [name, value] of Object.entries(saved)) {
+  const input = document.querySelector(`input[name="${name}"][value="${value}"]`);
+  if (input) input.checked = true;
+}
+function apply() {
+  const tema = document.querySelector('input[name="tema"]:checked').value;
+  html.dataset.brand = document.querySelector('input[name="cor"]:checked').value;
+  html.dataset.mode = tema === 'dark' || (tema === 'auto' && mq.matches) ? 'dark' : 'light';
+}
+document.addEventListener('change', e => {
+  if (e.target.type !== 'radio') return;
+  saved[e.target.name] = e.target.value;
+  localStorage.setItem('finnanzze-aparencia', JSON.stringify(saved));
+  apply();
+});
+mq.addEventListener('change', apply);
+apply();
+</script>
+</body>
+</html>

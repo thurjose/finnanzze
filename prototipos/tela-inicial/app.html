@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-variant="C" data-brand="indigo" data-theme="auto" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Finnanzze · tela inicial (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", -apple-system, system-ui, sans-serif;
+  --radius: 14px;
+  --radius-sm: 9px;
+}
+/* Cor da marca: cada opção tem versão clara e escura */
+[data-brand="indigo"]  { --brand-l:#3F3CBB; --brand-d:#9896F5; --soft-l:#ECEBFA; --soft-d:#25244A; }
+[data-brand="petroleo"]{ --brand-l:#0F6E7A; --brand-d:#5CC3CF; --soft-l:#E3F2F3; --soft-d:#17363A; }
+[data-brand="violeta"] { --brand-l:#6D3FD1; --brand-d:#B497F7; --soft-l:#F0EAFC; --soft-d:#2E2347; }
+[data-brand="grafite"] { --brand-l:#1F2430; --brand-d:#D9DDE5; --soft-l:#ECEEF2; --soft-d:#262B34; }
+[data-brand="azul"]    { --brand-l:#1F5FD6; --brand-d:#7FA8F5; --soft-l:#E6EEFC; --soft-d:#1B2B4A; }
+[data-brand="ardosia"] { --brand-l:#3B5B86; --brand-d:#93B1DA; --soft-l:#E8EEF6; --soft-d:#1F2C3F; }
+[data-brand="ameixa"]  { --brand-l:#8B3A7E; --brand-d:#E08BD0; --soft-l:#F6E8F3; --soft-d:#3A2036; }
+
+[data-mode="light"] {
+  --bg:#F4F5F8; --surface:#FFFFFF; --surface-2:#F8F9FB; --ink:#12151C; --muted:#646B7A; --line:#E3E6EC;
+  --in:#12805C; --in-soft:#E3F4EC; --out:#C93636; --out-soft:#FBE9E9; --warn:#A8670A; --warn-soft:#FDF1DD;
+  --brand:var(--brand-l); --brand-soft:var(--soft-l); --on-brand:#FFFFFF;
+  --c-alim:#D98A1C; --c-mor:#5A6B85; --c-transp:#2D8CD6; --c-lazer:#9B4DBA; --c-assin:#1AA39A; --c-saude:#D9487A;
+  --shadow: 0 1px 2px rgba(18,21,28,.05), 0 4px 16px rgba(18,21,28,.05);
+}
+[data-mode="dark"] {
+  --bg:#0D1015; --surface:#161A21; --surface-2:#1B2028; --ink:#E9ECF1; --muted:#8E95A3; --line:#272C35;
+  --in:#3CCB8F; --in-soft:#14322A; --out:#FF7A7A; --out-soft:#3A1E21; --warn:#F2B451; --warn-soft:#3A2D16;
+  --brand:var(--brand-d); --brand-soft:var(--soft-d); --on-brand:#0D1015;
+  --c-alim:#F0A848; --c-mor:#8C9BB4; --c-transp:#5AAEEC; --c-lazer:#C083DC; --c-assin:#3CC7BD; --c-saude:#F07AA2;
+  --shadow: none;
+}
+[data-mode="dark"][data-brand="grafite"] { --on-brand:#12151C; }
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body { margin:0; }
+body {
+  font-family: var(--font-body); color: var(--ink); background: var(--bg);
+  font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Estrutura ---------- */
+.app { min-height: 100vh; display: grid; grid-template-columns: 1fr; }
+.sidebar { display: none; }
+.main { padding: 0 0 96px; min-width: 0; }
+.band { padding: 14px 16px 18px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.month { display: flex; align-items: center; gap: 4px; }
+.month h1 { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin: 0 4px; letter-spacing: -.01em; }
+.icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid transparent; background: transparent; display: grid; place-items: center; }
+.icon-btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.icon-btn svg { width: 18px; height: 18px; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.new-btn { display: none; }
+.content { padding: 0 16px; display: grid; gap: 14px; grid-template-columns: minmax(0,1fr); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.panel-head h2 { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin: 0; letter-spacing: -.01em; }
+.link { font-size: 13px; color: var(--brand); background: none; border: 0; padding: 0; font-weight: 500; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ---------- Herói: saldo + régua do mês ---------- */
+.hero { margin-top: 16px; }
+.hero-label { font-size: 13px; color: var(--muted); }
+.hero-amount { font-family: var(--font-display); font-weight: 700; font-size: 40px; letter-spacing: -.03em; line-height: 1.05; margin: 4px 0 12px; }
+.flows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.flow { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; }
+.flow b { grid-column: 1 / -1; }
+@media (min-width: 900px) { .flows { display: flex; } .flow { display: flex; gap: 8px; font-size: 13px; } }
+.month h1 { white-space: nowrap; }
+.flow b { font-weight: 600; font-size: 14px; }
+.flow .dot { width: 8px; height: 8px; border-radius: 50%; }
+.flow.in .dot { background: var(--in); } .flow.out .dot { background: var(--out); }
+.flow.in b { color: var(--in); } .flow.out b { color: var(--out); }
+
+/* Régua: quanto das entradas já saiu x quanto do mês já passou */
+.ruler { margin-top: 30px; }
+.ruler-track { position: relative; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--in) 18%, transparent); }
+.ruler-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--out); }
+.ruler-day { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); border-radius: 2px; }
+.ruler-day::after { content: attr(data-label); position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.ruler-caption { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.ruler-caption strong { color: var(--ink); font-weight: 600; }
+.compare { margin-top: 6px; font-size: 13px; color: var(--in); font-weight: 500; }
+
+/* ---------- Categorias ---------- */
+.cat-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.cat-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.cat-name { font-size: 14px; }
+.cat-val { font-size: 14px; font-weight: 500; }
+.cat-pct { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.cat-bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.cat-bar span { display: block; height: 100%; border-radius: 99px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; }
+.glyph { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.donut-wrap { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: center; }
+.donut { width: 132px; height: 132px; border-radius: 50%; position: relative; }
+.donut::after { content: ""; position: absolute; inset: 22px; border-radius: 50%; background: var(--surface); }
+.donut-center { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; z-index: 1; font-size: 11px; color: var(--muted); }
+.donut-center b { display: block; font-size: 14px; color: var(--ink); font-weight: 600; }
+
+/* ---------- Cartão e faturas ---------- */
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-name { font-weight: 600; font-size: 14px; }
+.badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+.bill-amount { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: -.02em; margin: 6px 0 2px; }
+.limit { margin-top: 12px; }
+.limit-track { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+.limit-track span { display: block; height: 100%; background: var(--brand); }
+.limit-caption { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+.bills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-items: end; margin-top: 16px; height: 92px; }
+.bill-col { display: grid; gap: 4px; justify-items: center; align-self: stretch; grid-template-rows: 1fr auto auto; }
+.bill-bar { width: 100%; max-width: 46px; border-radius: 6px 6px 3px 3px; align-self: end; background: var(--brand); }
+.bill-bar.proj { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--brand) 55%, transparent) 0 4px, color-mix(in srgb, var(--brand) 22%, transparent) 4px 8px); }
+.bill-col small { font-size: 11px; color: var(--muted); }
+.bill-col .num { font-size: 11px; font-weight: 500; }
+.legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--brand); }
+.legend i.proj { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--brand) 55%, transparent) 0 3px, color-mix(in srgb, var(--brand) 22%, transparent) 3px 6px); }
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
+.sub-h { font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+
+/* Parcelas: três estilos, um por variação */
+.inst { display: grid; gap: 14px; }
+.inst-item { display: grid; gap: 6px; }
+.inst-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.inst-top b { font-weight: 600; }
+.inst-sub { font-size: 12px; color: var(--muted); }
+.inst-bar { height: 6px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.inst-bar span { display: block; height: 100%; background: var(--brand); }
+.segs { display: flex; gap: 3px; }
+.segs span { flex: 1; height: 8px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); }
+.segs span.paid { background: var(--brand); border-color: var(--brand); }
+.segs span.now { background: var(--brand-soft); border-color: var(--brand); }
+.inst-ring { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; }
+.ring { width: 48px; height: 48px; position: relative; }
+.ring svg { width: 48px; height: 48px; transform: rotate(-90deg); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+
+/* ---------- Transações ---------- */
+.tx-group { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 4px; }
+.tx-group:first-of-type { margin-top: 0; }
+.tx { display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.tx:last-child { border-bottom: 0; }
+.tx-title { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tx-amt { font-size: 14px; font-weight: 600; text-align: right; }
+.tx-amt.in { color: var(--in); } .tx-amt.out { color: var(--ink); } .tx-amt.tr { color: var(--muted); font-weight: 500; }
+.chip-review { font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); border-radius: 99px; padding: 1px 7px; }
+.review-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--warn-soft); color: var(--warn); border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+
+/* ---------- Navegação ---------- */
+.bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 5; }
+.bottom-nav a { display: grid; justify-items: center; gap: 2px; font-size: 11px; color: var(--muted); text-decoration: none; padding: 4px 0; }
+.bottom-nav a.on { color: var(--brand); font-weight: 600; }
+.bottom-nav svg { width: 22px; height: 22px; }
+.fab { width: 48px; height: 48px; border-radius: 16px; background: var(--brand); color: var(--on-brand) !important; display: grid !important; place-items: center; margin: -14px auto 0; box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 40%, transparent); }
+
+/* ---------- Desktop ---------- */
+@media (min-width: 900px) {
+  .app { grid-template-columns: 236px minmax(0,1fr); }
+  .sidebar { display: flex; flex-direction: column; gap: 4px; padding: 20px 14px; border-right: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; height: 100vh; }
+  .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 22px; letter-spacing: -.03em; padding: 4px 10px 18px; display: flex; align-items: center; gap: 8px; }
+  .wordmark .mark { width: 26px; height: 26px; border-radius: 8px; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; font-size: 15px; }
+  .side-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  .side-link svg { width: 18px; height: 18px; }
+  .side-link.on { background: var(--brand-soft); color: var(--brand); }
+  .side-link .count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--warn); background: var(--warn-soft); padding: 1px 7px; border-radius: 99px; }
+  .side-foot { margin-top: auto; font-size: 12px; color: var(--muted); padding: 10px; }
+  .bottom-nav { display: none; }
+  .main { padding: 0 0 40px; }
+  .band { padding: 22px 32px 22px; }
+  .content { padding: 0 32px; gap: 18px; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-areas: "cat card" "tx card"; align-items: start; }
+  .p-cat { grid-area: cat; } .p-card { grid-area: card; } .p-tx { grid-area: tx; }
+  .new-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--brand); color: var(--on-brand); font-weight: 600; font-size: 14px; }
+  .hero-amount { font-size: 48px; }
+  .hero { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 28px; align-items: end; }
+  .ruler { margin-top: 0; }
+}
+
+/* ---------- Variação A: minimalista ---------- */
+[data-variant="A"] .hero { padding: 6px 0 4px; }
+
+/* ---------- Variação B: cara de banco (faixa de cor) ---------- */
+[data-variant="B"] .band { background: var(--brand); color: var(--on-brand); padding-bottom: 64px; }
+[data-variant="B"] .band .hero-label, [data-variant="B"] .band .ruler-caption, [data-variant="B"] .band .ruler-day::after { color: color-mix(in srgb, var(--on-brand) 75%, transparent); }
+[data-variant="B"] .band .ruler-caption strong { color: var(--on-brand); }
+[data-variant="B"] .band .ruler-day { background: var(--on-brand); }
+[data-variant="B"] .band .ruler-track { background: color-mix(in srgb, var(--on-brand) 25%, transparent); }
+[data-variant="B"] .band .ruler-fill { background: var(--on-brand); }
+[data-variant="B"] .band .flow { background: color-mix(in srgb, var(--on-brand) 14%, transparent); border-color: transparent; color: var(--on-brand); }
+[data-variant="B"] .band .flow b { color: var(--on-brand); }
+[data-variant="B"] .band .flow.in .dot { background: #4BE3A3; } [data-variant="B"] .band .flow.out .dot { background: #FF9C9C; }
+[data-variant="B"] .band .compare { color: var(--on-brand); }
+[data-variant="B"] .band .new-btn { background: var(--on-brand); color: var(--brand); }
+[data-variant="B"] .content { margin-top: -44px; }
+[data-variant="B"] .panel { border-radius: 18px; }
+
+/* ---------- Variação C: híbrida (cartão de destaque) ---------- */
+[data-variant="C"] .hero { background: var(--brand); color: var(--on-brand); border-radius: 20px; padding: 20px; }
+[data-variant="C"] .hero .hero-label, [data-variant="C"] .hero .ruler-caption, [data-variant="C"] .hero .ruler-day::after { color: color-mix(in srgb, var(--on-brand) 75%, transparent); }
+[data-variant="C"] .hero .ruler-caption strong, [data-variant="C"] .hero .compare { color: var(--on-brand); }
+[data-variant="C"] .hero .ruler-day { background: var(--on-brand); }
+[data-variant="C"] .hero .ruler-track { background: color-mix(in srgb, var(--on-brand) 25%, transparent); }
+[data-variant="C"] .hero .ruler-fill { background: var(--on-brand); }
+[data-variant="C"] .hero .flow { background: color-mix(in srgb, var(--on-brand) 14%, transparent); border-color: transparent; color: var(--on-brand); }
+[data-variant="C"] .hero .flow b { color: var(--on-brand); }
+[data-variant="C"] .hero .flow.in .dot { background: #4BE3A3; } [data-variant="C"] .hero .flow.out .dot { background: #FF9C9C; }
+@media (min-width: 900px) { [data-variant="C"] .hero { padding: 26px 28px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="wordmark"><span class="mark">F</span>Finnanzze</div>
+    <a class="side-link on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a class="side-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lançamentos</a>
+    <a class="side-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2"/></svg>Contas</a>
+    <a class="side-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Cartões</a>
+    <a class="side-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/></svg>Categorias</a>
+    <a class="side-link" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Revisão<span class="count">3</span></a>
+    <div class="side-foot">Sincronizado hoje, 06:12</div>
+  </aside>
+
+  <main class="main">
+    <div class="band">
+      <div class="topbar">
+        <div class="month">
+          <button class="icon-btn" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <h1>Novembro 2026</h1>
+          <button class="icon-btn" aria-label="Próximo mês"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="top-actions">
+          <button class="new-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Novo lançamento</button>
+        </div>
+      </div>
+      <section class="hero" aria-label="Resumo do mês" id="hero"></section>
+    </div>
+
+    <div class="content">
+      <section class="panel p-cat" aria-labelledby="h-cat">
+        <div class="panel-head"><h2 id="h-cat">Gastos por categoria</h2><button class="link">Ver todas</button></div>
+        <div id="cats"></div>
+      </section>
+
+      <section class="panel p-card" aria-labelledby="h-card">
+        <div class="panel-head"><h2 id="h-card">Cartões e faturas</h2><button class="link">Detalhes</button></div>
+        <div id="card"></div>
+      </section>
+
+      <section class="panel p-tx" aria-labelledby="h-tx">
+        <div class="panel-head"><h2 id="h-tx">Últimas transações</h2><button class="link">Ver todas</button></div>
+        <div id="txs"></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação">
+    <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Lançamentos</a>
+    <a href="#" class="fab" aria-label="Novo lançamento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Cartões</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</a>
+  </nav>
+</div>
+
+<script>
+// ---------- Parâmetros vindos da página de comparação ----------
+const params = new URLSearchParams(location.search);
+const html = document.documentElement;
+html.dataset.variant = params.get('v') || 'C';
+html.dataset.brand = params.get('b') || 'indigo';
+let theme = params.get('t') || 'auto';
+const mq = matchMedia('(prefers-color-scheme: dark)');
+
+function applyTheme() {
+  html.dataset.theme = theme;
+  html.dataset.mode = theme === 'dark' || (theme === 'auto' && mq.matches) ? 'dark' : 'light';
+}
+// O tema é escolhido em Configurações > Aparência (D-019); aqui só o aplicamos.
+mq.addEventListener('change', applyTheme);
+applyTheme();
+
+// ---------- Dados fictícios ----------
+const brl = v => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Math.abs(v));
+const entradas = 2750.00, saidas = 1938.47, saidasMesAnterior = 2104.10;
+const dia = 18, diasNoMes = 30;
+
+const cats = [
+  { nome: 'Alimentação', cor: '--c-alim',   v: 612.40 },
+  { nome: 'Moradia',     cor: '--c-mor',    v: 400.00 },
+  { nome: 'Transporte',  cor: '--c-transp', v: 318.90 },
+  { nome: 'Lazer',       cor: '--c-lazer',  v: 274.00 },
+  { nome: 'Assinaturas', cor: '--c-assin',  v: 189.70 },
+  { nome: 'Saúde',       cor: '--c-saude',  v: 143.47 },
+];
+const parcelas = [
+  { nome: 'Notebook', valor: 250.00, total: 12, pagas: 5 },
+  { nome: 'Tênis',    valor: 89.90,  total: 4,  pagas: 2 },
+];
+const faturas = [
+  { mes: 'dez', v: 1284.60, proj: false },
+  { mes: 'jan', v: 339.90,  proj: true },
+  { mes: 'fev', v: 250.00,  proj: true },
+  { mes: 'mar', v: 250.00,  proj: true },
+];
+const txs = [
+  { dia: 'Hoje', itens: [
+    { t: 'iFood', cat: 'Alimentação', cor: '--c-alim', conta: 'Cartão Banco B', v: -48.90 },
+    { t: 'Pix recebido · Lucas M.', cat: 'Receita', cor: '--in', conta: 'Banco A', v: 35.00, revisar: 'Reembolso?' },
+  ]},
+  { dia: 'Ontem', itens: [
+    { t: 'Uber', cat: 'Transporte', cor: '--c-transp', conta: 'Cartão Banco B', v: -23.40 },
+    { t: 'PAG*JOSEFARMA', cat: 'Sem categoria', cor: '--muted', conta: 'Banco B', v: -67.35, revisar: 'Categorizar' },
+  ]},
+  { dia: '16 de novembro', itens: [
+    { t: 'Banco A → Banco B', cat: 'Transferência', cor: '--muted', conta: 'Contas próprias', v: 300.00, tr: true, revisar: 'Confirmar' },
+    { t: 'Spotify', cat: 'Assinaturas', cor: '--c-assin', conta: 'Cartão Banco B', v: -21.90 },
+  ]},
+];
+
+const variant = html.dataset.variant;
+
+// ---------- Herói ----------
+const pctGasto = Math.round(saidas / entradas * 100);
+const pctMes = Math.round(dia / diasNoMes * 100);
+const pctComp = Math.round((1 - saidas / saidasMesAnterior) * 100);
+document.getElementById('hero').innerHTML = `
+  <div>
+    <div class="hero-label">Saldo de novembro</div>
+    <div class="hero-amount num">${brl(entradas - saidas)}</div>
+    <div class="flows">
+      <div class="flow in"><span class="dot"></span>Entradas <b class="num">${brl(entradas)}</b></div>
+      <div class="flow out"><span class="dot"></span>Saídas <b class="num">${brl(saidas)}</b></div>
+    </div>
+  </div>
+  <div class="ruler">
+    <div class="ruler-track" role="img" aria-label="Você já gastou ${pctGasto}% do que entrou, com ${pctMes}% do mês decorrido">
+      <div class="ruler-fill" style="width:${pctGasto}%"></div>
+      <div class="ruler-day" style="left:${pctMes}%" data-label="dia ${dia}"></div>
+    </div>
+    <div class="ruler-caption">Você já gastou <strong>${pctGasto}% do que entrou</strong>, e o mês está em ${pctMes}%.</div>
+    <div class="compare">${pctComp}% menos saídas que em outubro até aqui</div>
+  </div>`;
+
+// ---------- Categorias (um formato por variação) ----------
+const total = cats.reduce((s, c) => s + c.v, 0);
+const max = Math.max(...cats.map(c => c.v));
+const pct = v => Math.round(v / total * 100);
+let catHtml;
+if (variant === 'B') {
+  let acc = 0;
+  const stops = cats.map(c => { const a = acc; acc += c.v / total * 360; return `var(${c.cor}) ${a}deg ${acc}deg`; }).join(',');
+  catHtml = `<div class="donut-wrap">
+    <div class="donut" style="background:conic-gradient(${stops})" role="img" aria-label="Gráfico de rosca dos gastos por categoria"><div class="donut-center"><span>Total<b class="num">${brl(total)}</b></span></div></div>
+    <ul class="cat-list">${cats.map(c => `<li class="cat-row" style="grid-template-columns:auto 1fr auto"><span class="swatch" style="background:var(${c.cor})"></span><span class="cat-name">${c.nome}</span><span class="cat-val num">${brl(c.v)}</span></li>`).join('')}</ul>
+  </div>`;
+} else if (variant === 'C') {
+  catHtml = `<ul class="cat-list">${cats.map(c => `<li class="cat-row">
+      <span class="glyph" style="background:color-mix(in srgb, var(${c.cor}) 16%, transparent);color:var(${c.cor})">${c.nome[0]}</span>
+      <span class="cat-name">${c.nome}<span class="cat-pct">${pct(c.v)}%</span></span>
+      <span class="cat-val num">${brl(c.v)}</span>
+      <span class="cat-bar" style="grid-column:2 / -1"><span style="width:${c.v / max * 100}%;background:var(${c.cor})"></span></span>
+    </li>`).join('')}</ul>`;
+} else {
+  catHtml = `<ul class="cat-list">${cats.map(c => `<li class="cat-row">
+      <span class="swatch" style="background:var(${c.cor})"></span>
+      <span class="cat-name">${c.nome}<span class="cat-pct">${pct(c.v)}%</span></span>
+      <span class="cat-val num">${brl(c.v)}</span>
+      <span class="cat-bar"><span style="width:${c.v / max * 100}%;background:var(${c.cor})"></span></span>
+    </li>`).join('')}</ul>`;
+}
+document.getElementById('cats').innerHTML = catHtml;
+
+// ---------- Cartão, faturas e parcelas ----------
+const limite = 6000;
+const usado = 1284.60 + parcelas.reduce((s, p) => s + (p.total - p.pagas - 1) * p.valor, 0);
+const maxFat = Math.max(...faturas.map(f => f.v));
+
+function parcelaHtml(p) {
+  const faltam = p.total - p.pagas;
+  const head = `<div class="inst-top"><b>${p.nome}</b><span class="num">${p.total}x de ${brl(p.valor)}</span></div>`;
+  const sub = `<div class="inst-sub">Total ${brl(p.valor * p.total)} · ${p.pagas} de ${p.total} pagas · faltam ${faltam} (<span class="num">${brl(faltam * p.valor)}</span>)</div>`;
+  if (variant === 'B') {
+    const segs = Array.from({ length: p.total }, (_, i) => `<span class="${i < p.pagas ? 'paid' : i === p.pagas ? 'now' : ''}"></span>`).join('');
+    return `<div class="inst-item">${head}<div class="segs" role="img" aria-label="${p.pagas} de ${p.total} parcelas pagas">${segs}</div>${sub}</div>`;
+  }
+  if (variant === 'C') {
+    const r = 20, c = 2 * Math.PI * r, done = c * p.pagas / p.total;
+    return `<div class="inst-item inst-ring">
+      <div class="ring" role="img" aria-label="${p.pagas} de ${p.total} parcelas pagas"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${done} ${c}"/></svg><b>${p.pagas}/${p.total}</b></div>
+      <div>${head}${sub}</div></div>`;
+  }
+  return `<div class="inst-item">${head}<div class="inst-bar" role="img" aria-label="${p.pagas} de ${p.total} parcelas pagas"><span style="width:${p.pagas / p.total * 100}%"></span></div>${sub}</div>`;
+}
+
+document.getElementById('card').innerHTML = `
+  <div class="card-top">
+    <div><div class="card-name">Cartão Banco B</div><div class="small muted">Fecha em 25/11 · vence em 05/12</div></div>
+    <span class="badge">Fatura aberta</span>
+  </div>
+  <div class="bill-amount num">${brl(1284.60)}</div>
+  <div class="limit">
+    <div class="limit-track"><span style="width:${usado / limite * 100}%"></span></div>
+    <div class="limit-caption"><span>Limite usado <span class="num">${brl(usado)}</span></span><span>de <span class="num">${brl(limite)}</span></span></div>
+  </div>
+  <div class="bills" role="img" aria-label="Faturas: dezembro aberta e janeiro a março projetadas com as parcelas">
+    ${faturas.map(f => `<div class="bill-col"><div class="bill-bar ${f.proj ? 'proj' : ''}" style="height:${Math.max(8, f.v / maxFat * 52)}px"></div><span class="num">${brl(f.v).replace(/,\d\d$/, '')}</span><small>${f.mes}</small></div>`).join('')}
+  </div>
+  <div class="legend"><span><i></i>Fatura aberta</span><span><i class="proj"></i>Projeção com parcelas</span></div>
+  <div class="divider"></div>
+  <h3 class="sub-h">Parcelas em andamento</h3>
+  <div class="inst">${parcelas.map(parcelaHtml).join('')}</div>`;
+
+// ---------- Transações ----------
+const pend = txs.flatMap(g => g.itens).filter(i => i.revisar).length;
+document.getElementById('txs').innerHTML =
+  `<div class="review-banner"><span>${pend} lançamentos para revisar</span><button class="link" style="color:inherit">Revisar agora</button></div>` +
+  txs.map(g => `<div class="tx-group">${g.dia}</div>` + g.itens.map(i => `
+    <div class="tx">
+      <span class="glyph" style="background:color-mix(in srgb, var(${i.cor}) 16%, transparent);color:var(${i.cor})">${i.tr ? '⇄' : i.t[0]}</span>
+      <div style="min-width:0"><div class="tx-title">${i.t}</div><div class="tx-meta"><span>${i.cat} · ${i.conta}</span>${i.revisar ? `<span class="chip-review">${i.revisar}</span>` : ''}</div></div>
+      <div class="tx-amt num ${i.tr ? 'tr' : i.v > 0 ? 'in' : 'out'}">${i.tr ? '' : i.v > 0 ? '+' : '−'}${brl(i.v)}</div>
+    </div>`).join('')).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finnanzze · comparar tela inicial</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #E7E9EE; color: #12151C; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #D9DCE3; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; }
+  header h1 { font-size: 15px; margin: 0; }
+  .group { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .group > span { color: #646B7A; margin-right: 4px; }
+  .group button { border: 1px solid #D9DCE3; background: #fff; border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .group button[aria-pressed="true"] { background: #12151C; color: #fff; border-color: #12151C; }
+  .swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+  .note { font-size: 13px; color: #464C59; padding: 12px 20px 0; max-width: 1100px; line-height: 1.5; }
+  .stage { display: flex; gap: 24px; padding: 16px 20px 32px; align-items: flex-start; }
+  .frame { flex: none; }
+  .frame-label { font-size: 12px; color: #646B7A; margin-bottom: 6px; }
+  .viewport { overflow: hidden; border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.12); background: #fff; }
+  .viewport iframe { border: 0; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Finnanzze · tela inicial</h1>
+  <div class="group" id="g-v"><span>Variação</span>
+    <button data-v="A">A · Limpo</button>
+    <button data-v="B">B · Faixa</button>
+    <button data-v="C">C · Destaque (padrão)</button>
+  </div>
+  <div class="group" id="g-b"><span>Cor da marca</span>
+    <button data-b="indigo"><i class="swatch" style="background:#3F3CBB"></i>Índigo</button>
+    <button data-b="petroleo"><i class="swatch" style="background:#0F6E7A"></i>Petróleo</button>
+    <button data-b="violeta"><i class="swatch" style="background:#6D3FD1"></i>Violeta</button>
+    <button data-b="grafite"><i class="swatch" style="background:#1F2430"></i>Grafite</button>
+    <button data-b="azul"><i class="swatch" style="background:#1F5FD6"></i>Azul</button>
+    <button data-b="ardosia"><i class="swatch" style="background:#3B5B86"></i>Ardósia</button>
+    <button data-b="ameixa"><i class="swatch" style="background:#8B3A7E"></i>Ameixa</button>
+  </div>
+  <div class="group" id="g-t"><span>Tema</span>
+    <button data-t="auto">Automático</button>
+    <button data-t="light">Claro</button>
+    <button data-t="dark">Escuro</button>
+  </div>
+</header>
+<p class="note" id="note"></p>
+<div class="stage" id="stage">
+  <div class="frame"><div class="frame-label">Celular (390 × 844)</div><div class="viewport" id="vp-m"><iframe id="f-m" width="390" height="844" title="Celular"></iframe></div></div>
+  <div class="frame"><div class="frame-label">Desktop (1280 × 860)</div><div class="viewport" id="vp-d"><iframe id="f-d" width="1280" height="860" title="Desktop"></iframe></div></div>
+</div>
+<script>
+  const state = { v: 'C', b: 'indigo', t: 'auto' };
+  const notes = {
+    A: 'A · Limpo: fundo neutro e cor só nos dados. Categorias em barras; parcelas em barra de progresso fina.',
+    B: 'B · Faixa: faixa na cor da marca com o saldo, e os painéis sobem por cima dela. Categorias em gráfico de rosca; parcelas em segmentos (um por parcela).',
+    C: 'C · Destaque: corpo neutro, e só o resumo do mês ganha um cartão na cor da marca. Categorias com ícone e barra; parcelas em anel.',
+  };
+  function render() {
+    const q = `app.html?v=${state.v}&b=${state.b}&t=${state.t}`;
+    document.getElementById('f-m').src = q;
+    document.getElementById('f-d').src = q;
+    for (const k of ['v', 'b', 't'])
+      document.querySelectorAll(`#g-${k} button`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === state[k]));
+    document.getElementById('note').textContent = notes[state.v] +
+      ' A régua do mês (barra do resumo) compara quanto das entradas já saiu com quanto do mês já passou. Nas faturas, as barras listradas são a projeção das parcelas futuras.';
+    fit();
+  }
+  function fit() {
+    const avail = document.getElementById('stage').clientWidth - 40 - 24;
+    const sM = 0.8;
+    const sD = Math.min(1, (avail - 390 * sM) / 1280);
+    for (const [id, w, h, s] of [['m', 390, 844, sM], ['d', 1280, 860, sD]]) {
+      const vp = document.getElementById('vp-' + id), f = document.getElementById('f-' + id);
+      f.style.transform = `scale(${s})`;
+      vp.style.width = w * s + 'px'; vp.style.height = h * s + 'px';
+    }
+  }
+  document.querySelectorAll('header button').forEach(b => b.addEventListener('click', () => {
+    for (const k of ['v', 'b', 't']) if (b.dataset[k]) state[k] = b.dataset[k];
+    render();
+  }));
+  addEventListener('resize', fit);
+  render();
+</script>
+</body>
+</html>

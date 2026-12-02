@@ -1,0 +1,39 @@
+# Arquivos locais de planejamento e do Claude Code (D-081, D-099)
+.claude/
+docs/entrevista.md
+
+# Segredos e configuração local (D-054)
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.pem
+*.key
+
+# .NET
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+coverage/
+*.user
+*.suo
+.vs/
+
+# Node e Vite
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+npm-debug.log*
+
+# Dados locais: banco e dumps nunca vão para o repositório
+*.dump
+*.sql.gz
+backups/
+
+# macOS e editores
+.DS_Store
+.idea/
