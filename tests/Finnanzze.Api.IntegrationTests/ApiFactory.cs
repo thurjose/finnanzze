@@ -2,7 +2,10 @@ using Finnanzze.Api.Data;
 using Finnanzze.Api.IntegrationTests.Logging;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,11 +20,18 @@ namespace Finnanzze.Api.IntegrationTests;
 /// <summary>Runs the API in memory against a real PostgreSQL, started in Docker just for the tests.</summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string Email = "owner@finnanzze.example";
+    public const string Password = "correct horse battery";
+    public const string SetupCode = "TEST-SETUP-CODE";
+
+    /// <summary>Id of the user that most tests sign in with.</summary>
+    public static readonly Guid UserId = Guid.CreateVersion7();
+
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18.7").Build();
     private Respawner? _respawner;
 
-    /// <summary>Who the API believes is signed in. Tests change it to act as someone else.</summary>
-    public TestUser User { get; } = new();
+    /// <summary>When set, reading the current user throws it: the way to cause an unexpected error in any endpoint.</summary>
+    public Exception? UserFailure { get; set; }
 
     public LogCapture Logs { get; } = new();
 
@@ -47,6 +57,26 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await _respawner!.ResetAsync(connection);
     }
 
+    /// <summary>A client with its own cookies, like a separate browser.</summary>
+    public HttpClient CreateBrowser() => CreateDefaultClient(new AntiforgeryHandler(), new CookieContainerHandler());
+
+    /// <summary>Other devices notice that a session ended within a minute. Here they check on every request.</summary>
+    public WebApplicationFactory<Program> WithImmediateSessionCheck() =>
+        WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero)));
+
+    public async Task CreateUserAsync(Guid id, string email)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var result = await scope.ServiceProvider.GetRequiredService<UserManager<User>>()
+            .CreateAsync(new User { Id = id, UserName = email, Email = email }, Password);
+
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(result.ToString());
+        }
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
@@ -56,10 +86,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Database", _database.GetConnectionString());
+        builder.UseSetting("Setup:Code", SetupCode);
+        builder.UseSetting("RateLimiting:AuthAttemptsPerMinute", "100000");
         builder.ConfigureTestServices(services =>
         {
-            services.AddSingleton<ICurrentUser>(User);
+            services.AddScoped<ICurrentUser>(provider =>
+                new TestUser(this, provider.GetRequiredService<IHttpContextAccessor>()));
             services.AddSingleton<ILogEventSink>(Logs);
+
+            // The real cost of the hash would only make each test slower
+            services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);
         });
     }
 

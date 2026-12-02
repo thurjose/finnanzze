@@ -31,15 +31,9 @@ public static class DemoSeeder
         new(27, -59.00m, "Cinema", "gamepad-2", IsCard: true),
     ];
 
-    /// <returns>False, without changing anything, when the database already has any data.</returns>
-    public static async Task<bool> SeedAsync(
+    public static async Task SeedAsync(
         FinnanzzeDbContext db, Guid userId, DateOnly today, CancellationToken cancellationToken)
     {
-        if (await HasAnyDataAsync(db, cancellationToken))
-        {
-            return false;
-        }
-
         var categories = DefaultCategories.CreateFor(userId, Culture);
         var bankA = Account.Create(userId, "Banco A", AccountType.Checking, "BRL", 820.00m).Value;
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
@@ -74,7 +68,6 @@ public static class DemoSeeder
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        return true;
 
         void AddIfNotInTheFuture(Transaction transaction)
         {
@@ -89,9 +82,10 @@ public static class DemoSeeder
     private static decimal Vary(decimal amount, int monthsAgo) =>
         amount is < 0 and > -200 ? amount - (monthsAgo * 1.37m) : amount;
 
-    // Soft-deleted rows count as well: they prove that the database belongs to someone
-    private static async Task<bool> HasAnyDataAsync(FinnanzzeDbContext db, CancellationToken cancellationToken) =>
-        await db.Accounts.IgnoreQueryFilters().AnyAsync(cancellationToken)
+    /// <summary>Soft-deleted rows and accounts count as well: they prove that the database belongs to someone.</summary>
+    public static async Task<bool> HasAnyDataAsync(FinnanzzeDbContext db, CancellationToken cancellationToken) =>
+        await db.Users.AnyAsync(cancellationToken)
+        || await db.Accounts.IgnoreQueryFilters().AnyAsync(cancellationToken)
         || await db.Categories.IgnoreQueryFilters().AnyAsync(cancellationToken);
 
     private sealed record MonthlyItem(int Day, decimal Amount, string Description, string? Icon, bool IsCard);

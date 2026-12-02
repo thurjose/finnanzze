@@ -1,3 +1,4 @@
+using Finnanzze.Api.Users;
 using Finnanzze.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -14,6 +15,7 @@ public abstract class EntityConfiguration<TEntity> : IEntityTypeConfiguration<TE
     {
         builder.HasKey(entity => entity.Id);
         builder.Property(entity => entity.Id).ValueGeneratedNever();
+        builder.HasOne<User>().WithMany().HasForeignKey(entity => entity.UserId).OnDelete(DeleteBehavior.Restrict);
         builder.HasQueryFilter(SoftDeleteFilter, entity => entity.DeletedAt == null);
 
         ConfigureEntity(builder);

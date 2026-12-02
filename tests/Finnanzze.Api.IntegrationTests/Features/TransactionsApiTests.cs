@@ -13,8 +13,8 @@ public sealed class TransactionsApiTests(ApiFactory factory) : IntegrationTest(f
 {
     private const string Url = "/api/transactions";
 
-    private readonly Account _bankA = Account.Create(factory.User.Id, "Bank A", AccountType.Checking, "BRL", 0m).Value;
-    private readonly Account _bankB = Account.Create(factory.User.Id, "Bank B", AccountType.Checking, "BRL", 0m).Value;
+    private readonly Account _bankA = Account.Create(UserId, "Bank A", AccountType.Checking, "BRL", 0m).Value;
+    private readonly Account _bankB = Account.Create(UserId, "Bank B", AccountType.Checking, "BRL", 0m).Value;
 
     [Fact]
     public async Task Transaction_CanBeCreatedReadUpdatedAndDeleted()
@@ -37,7 +37,7 @@ public sealed class TransactionsApiTests(ApiFactory factory) : IntegrationTest(f
     [Fact]
     public async Task Create_InTheAccountOfAnotherUser_IsRefused()
     {
-        var foreign = Account.Create(Guid.CreateVersion7(), "Foreign", AccountType.Checking, "BRL", 0m).Value;
+        var foreign = Account.Create(await CreateOtherUserAsync(), "Foreign", AccountType.Checking, "BRL", 0m).Value;
         await SaveAsync(foreign);
 
         using var response = await Client.PostAsJsonAsync(Url, NewRequest(foreign.Id, 10m), CancellationToken);
@@ -125,6 +125,6 @@ public sealed class TransactionsApiTests(ApiFactory factory) : IntegrationTest(f
     private static object NewRequest(Guid accountId, decimal amount) =>
         new { accountId, categoryId = (Guid?)null, amount, date = "2026-12-02", description = "Lunch" };
 
-    private Transaction NewTransaction(Account account, decimal amount, DateOnly date) =>
+    private static Transaction NewTransaction(Account account, decimal amount, DateOnly date) =>
         Transaction.Create(UserId, account.Id, amount, date, "Test").Value;
 }

@@ -11,8 +11,8 @@ public sealed class PersistenceTests(ApiFactory factory) : IntegrationTest(facto
 {
     private static readonly DateOnly Date = new(2026, 11, 30);
 
-    private readonly Account _bankA = Account.Create(factory.User.Id, "Bank A", AccountType.Checking, "BRL", 10m).Value;
-    private readonly Account _bankB = Account.Create(factory.User.Id, "Bank B", AccountType.Checking, "BRL", 0m).Value;
+    private readonly Account _bankA = Account.Create(UserId, "Bank A", AccountType.Checking, "BRL", 10m).Value;
+    private readonly Account _bankB = Account.Create(UserId, "Bank B", AccountType.Checking, "BRL", 0m).Value;
 
     [Fact]
     public async Task Save_KeepsCentsAndDate_AndFillsInTheTimestamps()
@@ -85,6 +85,6 @@ public sealed class PersistenceTests(ApiFactory factory) : IntegrationTest(facto
         await repeat.Should().NotThrowAsync();
     }
 
-    private Transaction NewTransaction(Account account, decimal amount) =>
+    private static Transaction NewTransaction(Account account, decimal amount) =>
         Transaction.Create(UserId, account.Id, amount, Date, "Test").Value;
 }
