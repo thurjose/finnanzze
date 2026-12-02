@@ -130,6 +130,9 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-097: Ritmo e nível das explicações](#d-097-ritmo-e-nível-das-explicações)
 - [D-098: Sem exercícios nem perguntas ao fim das etapas](#d-098-sem-exercícios-nem-perguntas-ao-fim-das-etapas)
 - [D-099: Identidade dos commits e arquivos versionados](#d-099-identidade-dos-commits-e-arquivos-versionados)
+- [D-100: Estrutura da solution e versões](#d-100-estrutura-da-solution-e-versões)
+- [D-101: Execução contínua, com paradas só no que importa](#d-101-execução-contínua-com-paradas-só-no-que-importa)
+- [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
 
 ---
 
@@ -1227,3 +1230,36 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** e-mail pessoal; só o primeiro nome; usuário do GitHub; versionar também a entrevista; não versionar nenhum dos dois.
 - **Motivo:** liga o projeto ao autor sem expor o e-mail pessoal, que é difícil de apagar de um histórico público.
 - **Consequências:** `docs/entrevista.md` entra no `.gitignore`, junto com `.claude/`, e precisa de cópia de segurança fora do repositório.
+
+### D-100: Estrutura da solution e versões
+- **Data:** 2026-12-02
+- **Status:** decidida
+- **Decisão:**
+  - **SDK:** .NET **10.0.404**, fixado no `global.json`, aceitando versões 10.0.x mais novas.
+  - **Pastas:** `src/` (Finnanzze.Domain e Finnanzze.Api), `tests/` (testes .NET) e `web/` (React).
+  - **Pacotes:** versões centralizadas num `Directory.Packages.props`.
+  - **Executor de testes:** VSTest.
+- **Alternativas consideradas:** SDK 10.0.301; `backend/` e `frontend/`; tudo na raiz; versão em cada projeto; Microsoft.Testing.Platform.
+- **Motivo:** começa com as correções mais recentes, segue um formato comum em projetos .NET e deixa a revisão de licenças num lugar só.
+- **Consequências:** substitui a versão do SDK citada na D-080. Para o .NET 10, os pacotes do ASP.NET Core ficam na linha 10.0.x, mesmo havendo a 11. O pacote `xunit.v3` 4.x ativa o Microsoft.Testing.Platform, que o SDK do .NET 10 não aceita junto com o VSTest; por isso o projeto usa a variante oficial `xunit.v3.mtp-off` (Apache-2.0).
+
+### D-101: Execução contínua, com paradas só no que importa
+- **Data:** 2026-12-02
+- **Status:** decidida
+- **Decisão:** o Claude segue as partes do roadmap aprovado **sem pedir ok a cada uma**. Ele para quando houver uma decisão importante, um risco ou algo que só o autor possa fazer. Escolhas pequenas são tomadas e registradas como "decidida por recomendação".
+- **Alternativas consideradas:** plano e ok a cada parte (D-097).
+- **Motivo:** escolha do autor, para avançar mais rápido.
+- **Consequências:** muda a D-097 e a D-096 no que diz respeito à aprovação antes do commit. Os commits continuam pequenos e explicados, e a revisão do autor acontece no PR. **Push, publicação e criação de contas continuam exigindo pedido.**
+
+### D-102: Escolhas técnicas da etapa 1
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **PostgreSQL 18.7** no ambiente local, aceitando conexões só da própria máquina.
+  - **TypeScript 6.0** no front, e não o 7.
+  - **ESLint e Prettier** no lugar do oxlint, que agora vem no modelo do Vite (mantém a D-078).
+  - **Portas locais:** API em 5080, front em 5173, banco em 5432. A API usa o prefixo `/api`, e o Vite encaminha `/api` e `/health` para ela.
+  - **Teste de arquitetura:** falha se o Domain depender de algo além da biblioteca base do .NET (D-032).
+- **Alternativas consideradas:** PostgreSQL 19 (lançado em 19/11/2026); TypeScript 7 com oxlint.
+- **Motivo:** o PostgreSQL 18 é mais maduro e tem suporte até 14/11/2030. O `typescript-eslint` 8.74 só aceita TypeScript abaixo da 6.1.
+- **Consequências:** migrar para o TypeScript 7 quando o `typescript-eslint` der suporte. O compose local foi testado em 2026-12-02: o banco sobe, os dados sobrevivem a um reinício e a porta não fica acessível pela rede.

@@ -1,0 +1,24 @@
+# Local development only: the API and the front-end run outside Docker.
+name: finnanzze-dev
+
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: finnanzze
+      POSTGRES_USER: finnanzze
+      # Not a secret: this database only accepts connections from this machine.
+      POSTGRES_PASSWORD: finnanzze-dev
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Since PostgreSQL 18 the volume goes on the parent folder, not on /data.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finnanzze -d finnanzze"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:
