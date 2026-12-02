@@ -5,7 +5,8 @@ import { Button } from './ui/button'
 
 interface PanelProps {
   title: string
-  onClose: () => void
+  /** Without it, the panel only closes when its content decides, for something that cannot be lost. */
+  onClose?: () => void
   children: ReactNode
 }
 
@@ -29,11 +30,22 @@ export function Panel({ title, onClose, children }: PanelProps) {
       aria-labelledby="panel-title"
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        onClose?.()
+      }}
+      onClose={(event) => {
+        // Browsers close it by force on the second Esc, without asking
+        const element = event.currentTarget
+        if (element.isConnected && !element.open) {
+          if (onClose) {
+            onClose()
+          } else {
+            element.showModal()
+          }
+        }
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
-          onClose()
+          onClose?.()
         }
       }}
       className="bg-card text-card-foreground m-auto mb-0 max-h-[92dvh] w-full max-w-full overflow-y-auto rounded-t-2xl border p-0 transition-transform duration-200 backdrop:bg-black/50 sm:mb-auto sm:max-w-md sm:rounded-2xl starting:translate-y-8"
@@ -43,14 +55,16 @@ export function Panel({ title, onClose, children }: PanelProps) {
           <h2 id="panel-title" className="text-lg">
             {title}
           </h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('common.close')}
-            onClick={onClose}
-          >
-            <X />
-          </Button>
+          {onClose && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('common.close')}
+              onClick={onClose}
+            >
+              <X />
+            </Button>
+          )}
         </div>
         {children}
       </div>

@@ -126,6 +126,37 @@ export const en: Record<keyof typeof pt, string> = {
   'error.transaction.invalid_description':
     'Enter a description with up to 200 characters.',
   'error.transfer.not_found': 'This transfer was already undone.',
+  'security.title': 'Security',
+  'security.twoFactorOn': 'Two-step verification is on.',
+  'security.twoFactorOff':
+    'Two-step verification is off. With it, the password alone does not open your account.',
+  'security.enable': 'Turn on two-step',
+  'security.enableHint':
+    'Scan the QR code with an authenticator app and enter the code it shows.',
+  'security.qrCode': 'QR code for the authenticator app',
+  'security.manualKey': 'Cannot scan it? Enter this key in the app:',
+  'security.disable': 'Turn off two-step',
+  'security.disableHint':
+    'Confirm with your password. After that, it alone protects the account.',
+  'security.newCodes': 'Create new codes',
+  'security.newCodesHint': 'The old recovery codes stop working.',
+  'security.changePassword': 'Change password',
+  'security.changePasswordHint':
+    'The other devices are signed out within a minute.',
+  'security.currentPassword': 'Current password',
+  'security.newPassword': 'New password',
+  'security.logoutEverywhere': 'Sign out of all devices',
+  'security.codesTitle': 'Recovery codes',
+  'security.codesHint':
+    'Keep them in your password manager. Each one works once instead of the authenticator app, and they are not shown again.',
+  'security.codesCopy': 'Copy codes',
+  'security.codesCopied': 'Copied',
+  'security.codesSaved': 'I saved them',
+  'error.auth.wrong_password': 'Wrong password.',
+  'error.auth.wrong_two_factor_code':
+    'Wrong code. Check that the clock of the phone is right.',
+  'error.auth.two_factor_already_enabled': 'Two-step is already on.',
+  'error.auth.two_factor_not_enabled': 'Two-step is already off.',
   'error.unknown': 'Something went wrong. Try again.',
   'error.network':
     'The server did not answer. Check the connection and try again.',

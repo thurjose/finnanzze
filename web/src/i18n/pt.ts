@@ -122,6 +122,38 @@ export const pt = {
   'error.transaction.invalid_description':
     'Digite uma descrição com até 200 caracteres.',
   'error.transfer.not_found': 'Esta transferência já foi desfeita.',
+  'security.title': 'Segurança',
+  'security.twoFactorOn': 'A verificação em duas etapas está ligada.',
+  'security.twoFactorOff':
+    'A verificação em duas etapas está desligada. Com ela, a senha sozinha não abre a sua conta.',
+  'security.enable': 'Ativar duas etapas',
+  'security.enableHint':
+    'Escaneie o QR code com um app autenticador e digite o código que aparecer.',
+  'security.qrCode': 'QR code para o app autenticador',
+  'security.manualKey': 'Não consegue escanear? Digite esta chave no app:',
+  'security.disable': 'Desativar duas etapas',
+  'security.disableHint':
+    'Confirme com a sua senha. Depois disso, só ela protege a conta.',
+  'security.newCodes': 'Gerar novos códigos',
+  'security.newCodesHint':
+    'Os códigos de recuperação antigos deixam de funcionar.',
+  'security.changePassword': 'Trocar senha',
+  'security.changePasswordHint':
+    'Os outros dispositivos saem da conta em até um minuto.',
+  'security.currentPassword': 'Senha atual',
+  'security.newPassword': 'Nova senha',
+  'security.logoutEverywhere': 'Sair de todos os dispositivos',
+  'security.codesTitle': 'Códigos de recuperação',
+  'security.codesHint':
+    'Guarde no seu gerenciador de senhas. Cada um entra uma vez no lugar do app autenticador, e eles não aparecem de novo.',
+  'security.codesCopy': 'Copiar códigos',
+  'security.codesCopied': 'Copiados',
+  'security.codesSaved': 'Já guardei',
+  'error.auth.wrong_password': 'Senha incorreta.',
+  'error.auth.wrong_two_factor_code':
+    'Código incorreto. Confira se a hora do celular está certa.',
+  'error.auth.two_factor_already_enabled': 'As duas etapas já estão ligadas.',
+  'error.auth.two_factor_not_enabled': 'As duas etapas já estão desligadas.',
   'error.unknown': 'Algo deu errado. Tente de novo.',
   'error.network':
     'Sem resposta do servidor. Confira a conexão e tente de novo.',

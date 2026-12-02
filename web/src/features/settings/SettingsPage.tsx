@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLogout } from '@/features/auth/session'
 import { useChangePreferences, usePreferences } from './preferences'
+import { SecuritySection } from './SecuritySection'
 
 const themes = ['auto', 'light', 'dark'] as const
 const colors = [
@@ -140,6 +141,8 @@ export function SettingsPage() {
             ))}
           </div>
         </Section>
+
+        <SecuritySection />
 
         <Button
           variant="outline"
