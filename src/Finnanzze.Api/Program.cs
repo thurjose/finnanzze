@@ -1,11 +1,12 @@
+using Finnanzze.Api.Commands;
 using Finnanzze.Api.Common;
 using Finnanzze.Api.Data;
-using Finnanzze.Api.Demo;
 using Finnanzze.Api.Features.Accounts;
+using Finnanzze.Api.Features.Auth;
 using Finnanzze.Api.Features.Categories;
 using Finnanzze.Api.Features.Transactions;
 using Finnanzze.Api.Features.Transfers;
-using Finnanzze.Api.Users;
+using Finnanzze.Api.Security;
 using Scalar.AspNetCore;
 using Serilog;
 using Serilog.Formatting.Compact;
@@ -22,7 +23,11 @@ builder.Services.AddSerilog(
 
 builder.Services.AddApi();
 builder.Services.AddDatabase(builder.Configuration);
-builder.Services.AddScoped<ICurrentUser, DevelopmentUser>();
+builder.Services.AddSecurity(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton<SetupCode>();
+builder.Services.AddScoped<SetupService>();
+builder.Services.AddScoped<LoginService>();
+builder.Services.AddScoped<TwoFactorService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<TransactionService>();
@@ -31,23 +36,36 @@ builder.Services.AddHealthChecks().AddDbContextCheck<FinnanzzeDbContext>();
 
 var app = builder.Build();
 
-if (args is [SeedDemoCommand.Name])
+switch (args)
 {
-    return await SeedDemoCommand.RunAsync(app.Services);
+    case [SeedDemoCommand.Name]:
+        return await SeedDemoCommand.RunAsync(app.Services, Console.Out);
+    case [ResetAccessCommand.Name]:
+        return await ResetAccessCommand.RunAsync(app.Services, Console.Out);
 }
 
 // First, so that it also measures and records the requests that end in an error
 app.UseSerilogRequestLogging(options => options.Logger = app.Services.GetRequiredService<Serilog.ILogger>());
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseSecurityHeaders();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+else
+{
+    app.UseHsts();
+}
 
-app.MapControllers();
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+
+// Every endpoint requires a session, except the ones marked with AllowAnonymous
+app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
 
 await app.RunAsync();

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Finnanzze.Api.Security;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -12,6 +13,7 @@ public static class ApiServiceCollectionExtensions
     {
         services.AddControllers(options =>
             {
+                options.Filters.Add<AntiforgeryFilter>();
                 options.Filters.Add<ValidationFilter>();
 
                 // FluentValidation decides what an empty text means, and the JSON options reject missing fields

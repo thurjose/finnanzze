@@ -1,17 +1,14 @@
 using Finnanzze.Api.Users;
+using Microsoft.AspNetCore.Http;
 
 namespace Finnanzze.Api.IntegrationTests;
 
-public sealed class TestUser : ICurrentUser
+/// <summary>Uses the signed-in user in requests, and the default test user when a test reads the database directly.</summary>
+public sealed class TestUser(ApiFactory factory, IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
-    private Guid _id = Guid.CreateVersion7();
-
-    /// <summary>When set, reading the user throws it: the way to cause an unexpected error in any endpoint.</summary>
-    public Exception? Failure { get; set; }
-
-    public Guid Id
-    {
-        get => Failure is null ? _id : throw Failure;
-        set => _id = value;
-    }
+    public Guid Id => factory.UserFailure is { } failure
+        ? throw failure
+        : httpContextAccessor.HttpContext is null
+            ? ApiFactory.UserId
+            : new HttpContextUser(httpContextAccessor).Id;
 }

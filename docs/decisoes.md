@@ -135,6 +135,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
 - [D-103: Modelo de lançamentos e transferências](#d-103-modelo-de-lançamentos-e-transferências)
 - [D-104: Comportamento da API](#d-104-comportamento-da-api)
+- [D-105: Detalhes da autenticação](#d-105-detalhes-da-autenticação)
 
 ---
 
@@ -1295,3 +1296,24 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** excluir a conta com os lançamentos; impedir a exclusão de categoria em uso; fazer a autenticação antes da API.
 - **Motivo:** nenhuma exclusão apaga histórico em silêncio, e os dois lados de uma transferência nunca divergem.
 - **Consequências:** a etapa 5 troca o usuário fixo pelo usuário autenticado sem mudar os services. Pacotes adicionados, com a licença conferida no NuGet: FluentValidation 12.2 (Apache-2.0), Microsoft.AspNetCore.OpenApi 10.0.15 (MIT), Scalar 3.4 (MIT), Serilog.AspNetCore 10.0 e Serilog.Formatting.Compact 3.0 (Apache-2.0).
+
+### D-105: Detalhes da autenticação
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **Endpoints:** controllers próprios em `/api/auth`, e não o `MapIdentityApi`, que deixa o cadastro aberto e não conhece o código de configuração (D-052).
+  - **Senha:** mínimo de 12 caracteres, sem símbolos obrigatórios. Cinco erros bloqueiam a conta por 15 minutos.
+  - **Limite de tentativas:** 10 por minuto por endereço IP no login, na configuração inicial, no 2FA e na troca de senha.
+  - **2FA:** opcional, ligado só depois de um código válido. Desligar exige a senha.
+  - **Chaves de criptografia:** numa pasta persistente fora do banco (`DataProtection:KeysPath`). Em produção, o app não sobe sem ela.
+  - **Segredo do 2FA e códigos de recuperação:** criptografados no banco.
+  - **Código de configuração:** aparece no log na primeira visita, e muda a cada início, a não ser que `Setup:Code` esteja configurado. É a única exceção à D-090.
+  - **Sessões em outros dispositivos:** terminam em até 1 minuto depois de "sair de todos" ou da troca de senha.
+  - **Comandos:** `seed-demo` cria uma conta de demonstração com senha aleatória. `reset-access` cria uma senha nova e desliga o 2FA.
+- **Alternativas consideradas:** `MapIdentityApi`; símbolos obrigatórios na senha; 2FA obrigatório; chaves no banco; conferir a sessão a cada requisição.
+- **Motivo:** o backup do banco sai do servidor (D-084). Com as chaves dentro dele, um backup vazado permitiria forjar um login.
+- **Consequências:**
+  - O deploy precisa de um volume para as chaves. Perdê-lo encerra as sessões e torna o 2FA ilegível; o `reset-access` resolve.
+  - Atrás de um proxy, o IP de quem acessa precisa ser repassado, senão o limite vale para todos juntos (etapa 11).
+  - Quem souber o e-mail consegue bloquear a conta por 15 minutos, e a resposta de bloqueio revela que ela existe.
+  - Substitui o usuário fixo de desenvolvimento da D-104. Pacote novo: Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 (MIT).

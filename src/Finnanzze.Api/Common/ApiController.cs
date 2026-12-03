@@ -12,6 +12,7 @@ public abstract class ApiController : ControllerBase
         var statusCode = error.Kind switch
         {
             DomainErrorKind.NotFound => StatusCodes.Status404NotFound,
+            DomainErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,
             DomainErrorKind.Conflict => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status400BadRequest,
         };

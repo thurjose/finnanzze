@@ -8,5 +8,8 @@ public static class ProblemCodes
 
     public const string ValidationFailed = "request.validation_failed";
     public const string Malformed = "request.malformed";
+    public const string InvalidAntiforgery = "request.invalid_antiforgery";
+    public const string TooMany = "request.too_many";
+    public const string Unauthenticated = "auth.unauthenticated";
     public const string Unexpected = "server.unexpected";
 }

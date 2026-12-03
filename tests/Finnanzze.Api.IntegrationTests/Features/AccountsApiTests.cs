@@ -57,16 +57,18 @@ public sealed class AccountsApiTests(ApiFactory factory) : IntegrationTest(facto
     public async Task Account_OfAnotherUser_IsInvisible()
     {
         var account = await CreateAsync();
-        Factory.User.Id = Guid.CreateVersion7();
+        await CreateOtherUserAsync("other@finnanzze.example");
+        using var other = Factory.CreateBrowser();
+        await SignInAsync(other, "other@finnanzze.example");
 
-        using var get = await Client.GetAsync($"{Url}/{account.Id}", CancellationToken);
-        using var update = await Client.PutAsJsonAsync($"{Url}/{account.Id}", new { name = "Mine", openingBalance = 0m }, CancellationToken);
-        using var delete = await Client.DeleteAsync($"{Url}/{account.Id}", CancellationToken);
+        using var get = await other.GetAsync($"{Url}/{account.Id}", CancellationToken);
+        using var update = await other.PutAsJsonAsync($"{Url}/{account.Id}", new { name = "Mine", openingBalance = 0m }, CancellationToken);
+        using var delete = await other.DeleteAsync($"{Url}/{account.Id}", CancellationToken);
 
         await get.ShouldFailAsync(HttpStatusCode.NotFound, "account.not_found");
         await update.ShouldFailAsync(HttpStatusCode.NotFound, "account.not_found");
         await delete.ShouldFailAsync(HttpStatusCode.NotFound, "account.not_found");
-        (await Client.GetFromJsonAsync<AccountResponse[]>(Url, ApiAssertions.Json, CancellationToken)).Should().BeEmpty();
+        (await other.GetFromJsonAsync<AccountResponse[]>(Url, ApiAssertions.Json, CancellationToken)).Should().BeEmpty();
     }
 
     [Theory]
@@ -104,6 +106,6 @@ public sealed class AccountsApiTests(ApiFactory factory) : IntegrationTest(facto
         return await response.ReadAsync<AccountResponse>(HttpStatusCode.Created);
     }
 
-    private Transaction NewTransaction(Guid accountId, decimal amount) =>
+    private static Transaction NewTransaction(Guid accountId, decimal amount) =>
         Transaction.Create(UserId, accountId, amount, new(2026, 12, 2), "Test").Value;
 }

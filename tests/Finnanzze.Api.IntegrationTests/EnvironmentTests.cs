@@ -2,11 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
-using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 
 namespace Finnanzze.Api.IntegrationTests;
@@ -19,7 +16,7 @@ public sealed class EnvironmentTests(ApiFactory factory) : IntegrationTest(facto
         var document = await Client.GetFromJsonAsync<JsonElement>("/openapi/v1.json", CancellationToken);
 
         document.GetProperty("paths").EnumerateObject().Select(path => path.Name).Should().Contain(
-            ["/api/accounts", "/api/categories/{id}", "/api/transactions", "/api/transfers"]);
+            ["/api/accounts", "/api/categories/{id}", "/api/transactions", "/api/transfers", "/api/auth/login"]);
         document.GetProperty("components").GetProperty("schemas").GetProperty("TransactionResponse")
             .GetProperty("properties").GetProperty("amount").GetProperty("type").GetString().Should().Be("number");
     }
@@ -29,7 +26,7 @@ public sealed class EnvironmentTests(ApiFactory factory) : IntegrationTest(facto
     [InlineData("/scalar/v1")]
     public async Task Documentation_InProduction_DoesNotExist(string url)
     {
-        await using var production = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        await using var production = CreateProduction();
         using var client = production.CreateClient();
 
         using var response = await client.GetAsync(new Uri(url, UriKind.Relative), CancellationToken);
@@ -38,17 +35,38 @@ public sealed class EnvironmentTests(ApiFactory factory) : IntegrationTest(facto
     }
 
     [Fact]
-    public void DevelopmentUser_InProduction_NeverIdentifiesAnyone()
+    public async Task Cookies_InProduction_AreOnlySentOverHttps()
     {
-        var environment = Factory.Services.GetRequiredService<IHostEnvironment>();
-        var configuration = Factory.Services.GetRequiredService<IConfiguration>();
-        var original = environment.EnvironmentName;
-        environment.EnvironmentName = "Production";
+        await using var production = CreateProduction();
+        using var client = production.CreateClient(new() { BaseAddress = new("https://localhost"), HandleCookies = false });
 
-        var readId = () => new DevelopmentUser(configuration, environment).Id;
+        using var response = await client.GetAsync("/api/auth/session", CancellationToken);
 
-        readId.Should().Throw<InvalidOperationException>();
-        environment.EnvironmentName = original;
-        readId().Should().NotBeEmpty();
+        response.Headers.GetValues("Set-Cookie").Should().HaveCount(2)
+            .And.OnlyContain(cookie => cookie.Contains("secure") && cookie.Contains("samesite=strict"));
     }
+
+    [Fact]
+    public async Task Start_InProductionWithoutAFolderForTheKeys_Fails()
+    {
+        await using var production = Factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+
+        var start = () => production.Server;
+
+        start.Should().Throw<InvalidOperationException>().WithMessage("*DataProtection:KeysPath*");
+    }
+
+    [Fact]
+    public async Task Responses_CarryTheSecurityHeaders()
+    {
+        using var response = await Client.GetAsync("/api/accounts", CancellationToken);
+
+        response.Headers.GetValues("Content-Security-Policy").Single().Should()
+            .Contain("default-src 'self'").And.Contain("frame-ancestors 'none'").And.NotContain("unsafe");
+        response.Headers.GetValues("X-Content-Type-Options").Should().Equal("nosniff");
+    }
+
+    private WebApplicationFactory<Program> CreateProduction() => Factory.WithWebHostBuilder(builder => builder
+        .UseEnvironment("Production")
+        .UseSetting("DataProtection:KeysPath", Directory.CreateTempSubdirectory("finnanzze-keys").FullName));
 }

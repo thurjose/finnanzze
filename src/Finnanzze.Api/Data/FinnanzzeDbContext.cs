@@ -3,12 +3,13 @@ using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
 using Finnanzze.Domain.Common;
 using Finnanzze.Domain.Transactions;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Finnanzze.Api.Data;
 
 public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> options, ICurrentUser currentUser)
-    : DbContext(options)
+    : IdentityUserContext<User, Guid>(options)
 {
     public const string OwnerFilter = "Owner";
 
@@ -23,14 +24,15 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
     // Read at each query, because the context is created before the user is needed
     private Guid CurrentUserId => currentUser.Id;
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(FinnanzzeDbContext).Assembly);
+        base.OnModelCreating(builder);
+        builder.ApplyConfigurationsFromAssembly(typeof(FinnanzzeDbContext).Assembly);
 
-        FilterByOwner<Account>(modelBuilder);
-        FilterByOwner<Category>(modelBuilder);
-        FilterByOwner<Transaction>(modelBuilder);
-        FilterByOwner<Transfer>(modelBuilder);
+        FilterByOwner<Account>(builder);
+        FilterByOwner<Category>(builder);
+        FilterByOwner<Transaction>(builder);
+        FilterByOwner<Transfer>(builder);
     }
 
     // Every decimal is money unless a column says otherwise
