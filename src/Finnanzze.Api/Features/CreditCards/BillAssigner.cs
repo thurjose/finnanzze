@@ -26,21 +26,11 @@ public sealed class BillAssigner(FinnanzzeDbContext db)
         AddNew(bills);
     }
 
-    /// <summary>One installment per bill, in order: short months could otherwise put two in the same one.</summary>
-    public async Task AssignInSequenceAsync(
+    public async Task AssignInstallmentsAsync(
         CreditCard card, IReadOnlyList<Transaction> installments, CancellationToken cancellationToken)
     {
         var bills = await LoadBillsAsync(card.AccountId, cancellationToken);
-        var bill = card.FindOrAddBill(bills, installments[0].Date);
-
-        foreach (var installment in installments)
-        {
-            installment.AssignToBill(bill.Id);
-
-            // A purchase on the closing day belongs to the next bill, so this is the one that follows
-            bill = card.FindOrAddBill(bills, bill.ClosingDate);
-        }
-
+        card.AssignInstallments(bills, installments);
         AddNew(bills);
     }
 

@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Finnanzze.Domain.CreditCards;
+using Finnanzze.Domain.Installments;
 using Xunit;
 
 namespace Finnanzze.Domain.Tests.CreditCards;
@@ -48,6 +49,22 @@ public class CreditCardTests
         card.FindOrAddBill(bills, new(2026, 12, 2)).ClosingDate.Should().Be(new(2027, 1, 5));
 
         bills.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void AssignInstallments_PutsOneInEachBill_EvenWhenShortMonthsWouldJoinTwo()
+    {
+        var card = CreditCard.Create(UserId, AccountId, 1000m, 30, 5).Value;
+        var bills = new List<Bill>();
+        // The 2nd installment is on 28/02, the closing day of February, so by its date it would go to March,
+        // which is where the 3rd one, on 29/03, goes
+        var plan = InstallmentPurchase.Create(UserId, AccountId, null, 300m, 3, new(2027, 1, 29), "TV").Value;
+
+        card.AssignInstallments(bills, plan.Installments);
+
+        var closingDates = plan.Installments
+            .Select(installment => bills.Single(bill => bill.Id == installment.BillId).ClosingDate);
+        closingDates.Should().Equal(new DateOnly(2027, 1, 30), new DateOnly(2027, 2, 28), new DateOnly(2027, 3, 30));
     }
 
     [Fact]

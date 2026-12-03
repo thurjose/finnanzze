@@ -70,7 +70,7 @@ public sealed class InstallmentService(
             return plan.Error;
         }
 
-        await billAssigner.AssignInSequenceAsync(card, plan.Value.Installments, cancellationToken);
+        await billAssigner.AssignInstallmentsAsync(card, plan.Value.Installments, cancellationToken);
         db.Add(plan.Value.Purchase);
         db.AddRange(plan.Value.Installments);
         await db.SaveChangesAsync(cancellationToken);

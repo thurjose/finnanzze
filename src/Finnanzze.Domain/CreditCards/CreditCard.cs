@@ -1,4 +1,5 @@
 using Finnanzze.Domain.Common;
+using Finnanzze.Domain.Transactions;
 
 namespace Finnanzze.Domain.CreditCards;
 
@@ -78,6 +79,25 @@ public sealed class CreditCard : Entity
         }
 
         return bills.Where(bill => bill.ClosingDate > purchaseDate).MinBy(bill => bill.ClosingDate)!;
+    }
+
+    /// <summary>
+    /// Puts each installment in the bill after the previous one's. Going by the dates alone, a short month
+    /// could put two installments in the same bill and leave the next one empty.
+    /// </summary>
+    /// <param name="bills">All the bills of the card. The new ones are added to it.</param>
+    /// <param name="installments">The installments of one purchase, in order.</param>
+    public void AssignInstallments(ICollection<Bill> bills, IReadOnlyList<Transaction> installments)
+    {
+        var bill = FindOrAddBill(bills, installments[0].Date);
+
+        foreach (var installment in installments)
+        {
+            installment.AssignToBill(bill.Id);
+
+            // A purchase on the closing day belongs to the next bill, so this is the one that follows
+            bill = FindOrAddBill(bills, bill.ClosingDate);
+        }
     }
 
     public Bill NewBill(DateOnly closingDate) =>
