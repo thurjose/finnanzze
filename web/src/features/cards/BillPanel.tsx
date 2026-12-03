@@ -28,10 +28,15 @@ export function BillPanel({ bill, currency, onClose }: BillPanelProps) {
         {formatMoney(bill.total, currency)}
       </p>
       <p className="text-muted-foreground mb-4 text-sm">
-        {t('cards.dates', {
-          closing: formatDate(bill.closingDate),
-          due: formatDate(bill.dueDate),
-        })}
+        {t(
+          bill.status === 'closed' || bill.status === 'paid'
+            ? 'cards.datesClosed'
+            : 'cards.dates',
+          {
+            closing: formatDate(bill.closingDate),
+            due: formatDate(bill.dueDate),
+          },
+        )}
         {bill.paid > 0 &&
           ` · ${t('cards.paid', { paid: formatMoney(bill.paid, currency) })}`}
       </p>

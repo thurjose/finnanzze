@@ -179,6 +179,7 @@ export const en: Record<keyof typeof pt, string> = {
   'cards.shortStatus.closed': 'to pay',
   'cards.shortStatus.paid': 'paid',
   'cards.dates': 'Closes on {{closing}} · due on {{due}}',
+  'cards.datesClosed': 'Closed on {{closing}} · due on {{due}}',
   'cards.limitUsed': 'Used limit: {{used}} of {{limit}}',
   'cards.ongoing': 'Ongoing installments',
   'cards.installmentsOf': '{{count}}x of {{amount}}',

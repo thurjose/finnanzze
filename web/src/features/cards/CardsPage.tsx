@@ -106,11 +106,11 @@ function CardDetails({ card, limit }: { card: Card; limit: number }) {
   const money = (amount: number) => formatMoney(amount, card.currencyCode)
   const current = bills.data.find(({ status }) => status === 'open')
   const currentIndex = current ? bills.data.indexOf(current) : bills.data.length
-  // The last closed bill, which is the one to pay, the open one and the next ones
-  const shown = bills.data.slice(
-    Math.max(0, currentIndex - 1),
-    currentIndex + 5,
-  )
+  // The last closed bill, which is the one to pay, the open one and the next
+  // ones that already have something, such as installments
+  const shown = bills.data
+    .slice(Math.max(0, currentIndex - 1), currentIndex + 5)
+    .filter(({ status, total }) => status !== 'future' || total > 0)
   const highest = Math.max(1, ...shown.map(({ total }) => total))
   const ongoing = purchases.data.filter(
     ({ accountId }) => accountId === card.accountId,

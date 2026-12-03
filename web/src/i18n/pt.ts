@@ -177,6 +177,7 @@ export const pt = {
   'cards.shortStatus.closed': 'a pagar',
   'cards.shortStatus.paid': 'paga',
   'cards.dates': 'Fecha em {{closing}} · vence em {{due}}',
+  'cards.datesClosed': 'Fechou em {{closing}} · vence em {{due}}',
   'cards.limitUsed': 'Limite usado: {{used}} de {{limit}}',
   'cards.ongoing': 'Parcelas em andamento',
   'cards.installmentsOf': '{{count}}x de {{amount}}',

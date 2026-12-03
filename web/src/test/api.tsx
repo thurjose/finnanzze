@@ -8,17 +8,25 @@ import { vi } from 'vitest'
 export function mockApi(
   responses: Record<string, [status: number, body: unknown]>,
 ) {
-  const sent: { path: string; body: unknown }[] = []
+  const sent: { path: string; query?: string; body: unknown }[] = []
   vi.stubGlobal(
     'fetch',
     vi.fn(async (request: Request) => {
-      const path = new URL(request.url).pathname
+      const { pathname: path, search } = new URL(request.url)
       if (request.method !== 'GET') {
-        sent.push({ path, body: await request.json().catch(() => null) })
+        sent.push({
+          path,
+          // Left out when empty, so most tests can ignore it
+          ...(search && { query: search }),
+          body: await request.json().catch(() => null),
+        })
       }
       const [status, body] = responses[`${request.method} ${path}`] ??
         responses[path] ?? [404, {}]
-      return Response.json(body, { status })
+      // A 204 cannot have a body
+      return status === 204
+        ? new Response(null, { status })
+        : Response.json(body, { status })
     }),
   )
   return sent
