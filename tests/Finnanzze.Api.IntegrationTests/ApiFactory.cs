@@ -1,4 +1,3 @@
-using Finnanzze.Api.Data;
 using Finnanzze.Api.Features.Notifications;
 using Finnanzze.Api.IntegrationTests.Logging;
 using Finnanzze.Api.Users;
@@ -8,7 +7,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
@@ -45,8 +43,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await _database.StartAsync();
 
-        await using var scope = Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>().Database.MigrateAsync();
+        // Starting the app is enough to create the tables: it applies the migrations, as in production (D-110)
+        _ = Services;
 
         await using var connection = await OpenConnectionAsync();
         _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions

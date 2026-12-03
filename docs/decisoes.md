@@ -140,6 +140,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-107: Cartões, faturas e parcelas](#d-107-cartões-faturas-e-parcelas)
 - [D-108: Tela inicial e resumo do mês](#d-108-tela-inicial-e-resumo-do-mês)
 - [D-109: Notificações, e-mail e recuperação de senha](#d-109-notificações-e-mail-e-recuperação-de-senha)
+- [D-110: Imagem Docker, migrations e backup](#d-110-imagem-docker-migrations-e-backup)
 
 ---
 
@@ -677,8 +678,8 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-049: Backup em produção
 - **Data:** 2026-12-02
-- **Status:** adiada (decidir na etapa de deploy, junto com a hospedagem: D-084)
-- **Decisão:** ainda não tomada.
+- **Status:** decidida em 2026-12-03 (ver D-110)
+- **Decisão:** `pg_dump` diário cifrado com age, guardado no servidor e copiado com rclone para o Google Drive (D-110).
 - **Alternativas consideradas:** backup gerenciado pelo provedor; `pg_dump` agendado para um armazenamento externo.
 - **Motivo:** depende de onde o app vai rodar.
 - **Consequências:** o README do self-hosted precisa documentar como fazer backup.
@@ -1398,4 +1399,23 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Limitação: com SMTP lento, o login num dispositivo novo e o pedido de redefinição esperam o envio (até 10 segundos). E o tempo de resposta pode revelar se o e-mail existe. Para uma instância de uma pessoa só, o risco é baixo.
   - O "esqueci minha senha" só aparece com o SMTP configurado. A resposta é a mesma exista o e-mail ou não, e a redefinição não desliga o 2FA (D-055).
   - Sem as chaves VAPID, o canal de push fica indisponível na tela, como o de e-mail sem SMTP (D-070).
+
+### D-110: Imagem Docker, migrations e backup
+- **Data:** 2026-12-03
+- **Status:** decidida (tags da imagem: decidida por recomendação)
+- **Decisão:**
+  - **Migrations:** o app aplica as migrations ao iniciar. Atualizar é só `docker compose pull && docker compose up -d` (fecha o ponto aberto na D-083).
+  - **Imagem base:** `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra`, sem shell, rodando sem root. O "extra" traz o fuso de São Paulo (D-044) e o formato pt-BR.
+  - **Backup (fecha a D-049):** `pg_dump` diário junto com as chaves do Data Protection, num arquivo cifrado com **age** no próprio servidor, guardado 14 dias numa pasta local e copiado com **rclone** para o Google Drive do autor.
+  - **Tags:** cada merge na `main` publica `latest` e `sha-<commit>` no GHCR.
+- **Alternativas consideradas:** migrations por comando separado; imagem Ubuntu completa ou Alpine; Backblaze B2 ou backup só no servidor; versões por tag do Git.
+- **Motivo:** uma instância de uma pessoa só não precisa de um passo manual de migration, e o backup antes de atualizar cobre o risco. A imagem chiseled é menor e tem menos falhas de segurança. O Google Drive já existe (AI Pro) e só recebe um arquivo cifrado, fora da Oracle (D-084).
+- **Consequências** (decididas por recomendação):
+  - O health check do Docker chama o próprio app (`healthcheck`), porque a imagem não tem curl nem shell.
+  - A imagem é compilada para amd64 e arm64 numa máquina só: o .NET e o Vite geram os arquivos de cada arquitetura sem emulação.
+  - O CI só publica a imagem depois dos testes passarem, e nos PRs ele só compila a imagem, sem publicar.
+  - O backup leva as chaves do Data Protection, sem as quais o segredo do 2FA e as sessões não abrem. A chave privada do age fica fora do servidor (gerenciador de senhas do autor).
+  - Sem o rclone configurado, o backup fica só no servidor e o script avisa.
+  - Atrás do proxy (Caddy ou Tailscale), o app lê os cabeçalhos `X-Forwarded-Proto` e `X-Forwarded-For` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`). Sem eles, o app acha que a conexão é HTTP, recusa os cookies seguros e conta todas as tentativas de login como um IP só. Isso é seguro porque a porta do app só aceita conexões do próprio servidor. Se ela for aberta para fora, qualquer um falsifica o IP e escapa do limite de tentativas.
+  - O app não registra as checagens do `/health` no log, que senão ganharia uma linha a cada 30 segundos.
 

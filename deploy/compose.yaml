@@ -1,0 +1,52 @@
+# Production: the app and its database on one server (D-084). Copy this folder and .env.example to the server.
+# Update with: docker compose pull && docker compose up -d (the app applies the migrations when it starts, D-110)
+name: finnanzze
+
+services:
+  app:
+    image: ${FINNANZZE_IMAGE:-ghcr.io/thurjose/finnanzze:latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    # The optional settings (email, push, setup code) come from the .env file as they are
+    env_file: .env
+    environment:
+      # Kerberos (GSS) is off: the image has no library for it, and the connection never leaves this server
+      ConnectionStrings__Database: "Host=db;Port=5432;Database=finnanzze;Username=finnanzze;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable"
+      # The proxy ends the HTTPS and says so in X-Forwarded-Proto, along with the IP of the visitor in
+      # X-Forwarded-For. Safe only because the port below accepts nobody but this machine.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes:
+      # Without these keys the sessions end and the 2FA secret cannot be read: they go in the backup
+      - keys:/data/keys
+    ports:
+      # Only this machine reaches the app. The proxy (Caddy or Tailscale) is the door to the outside.
+      - "127.0.0.1:8080:8080"
+    logging: &logs
+      driver: json-file
+      # Without a limit, the logs would fill the disk of a small server
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finnanzze
+      POSTGRES_USER: finnanzze
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # Since PostgreSQL 18 the volume goes on the parent folder, not on /data
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finnanzze -d finnanzze"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logs
+
+volumes:
+  db-data:
+  keys:

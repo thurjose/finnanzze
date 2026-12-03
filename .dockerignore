@@ -1,0 +1,19 @@
+# Only what the build needs goes to Docker: smaller context and no local secrets
+**/bin/
+**/obj/
+**/node_modules/
+web/dist/
+.git/
+.github/
+.claude/
+.vs/
+.idea/
+tests/
+docs/
+prototipos/
+deploy/
+**/.env
+**/.env.*
+**/*.local.json
+**/*.dump
+backups/
