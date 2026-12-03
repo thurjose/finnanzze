@@ -24,6 +24,14 @@ public sealed class ChangePasswordValidator : AbstractValidator<ChangePasswordRe
     }
 }
 
+public sealed class ResetPasswordValidator : AbstractValidator<ResetPasswordRequest>
+{
+    public ResetPasswordValidator()
+    {
+        RuleFor(request => request.NewPassword).NewPassword();
+    }
+}
+
 internal static class AuthRules
 {
     // The upper limit keeps a huge text from occupying the server with hashing

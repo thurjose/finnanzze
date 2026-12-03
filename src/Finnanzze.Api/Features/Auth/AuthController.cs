@@ -13,6 +13,7 @@ namespace Finnanzze.Api.Features.Auth;
 public sealed class AuthController(
     SetupService setupService,
     LoginService loginService,
+    PasswordResetService passwordReset,
     UserManager<User> userManager,
     SetupCode setupCode,
     IAntiforgery antiforgery,
@@ -36,7 +37,8 @@ public sealed class AuthController(
 
         if (user is not null)
         {
-            return new SessionResponse(NeedsSetup: false, IsSignedIn: true, user.Email, user.TwoFactorEnabled);
+            return new SessionResponse(
+                NeedsSetup: false, IsSignedIn: true, user.Email, user.TwoFactorEnabled, passwordReset.IsAvailable);
         }
 
         var needsSetup = await setupService.IsNeededAsync(cancellationToken);
@@ -46,7 +48,8 @@ public sealed class AuthController(
             setupCode.Announce();
         }
 
-        return new SessionResponse(needsSetup, IsSignedIn: false, Email: null, TwoFactorEnabled: false);
+        return new SessionResponse(
+            needsSetup, IsSignedIn: false, Email: null, TwoFactorEnabled: false, passwordReset.IsAvailable);
     }
 
     [HttpPost("setup")]
@@ -73,6 +76,24 @@ public sealed class AuthController(
     [EnableRateLimiting(SecurityServiceCollectionExtensions.AuthRateLimit)]
     public async Task<ActionResult<LoginResponse>> LoginWithRecoveryCode(RecoveryCodeLoginRequest request) =>
         ToActionResult(await loginService.LoginWithRecoveryCodeAsync(request));
+
+    /// <summary>Always 204, so the answer does not tell whether the email belongs to the account.</summary>
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(SecurityServiceCollectionExtensions.AuthRateLimit)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await passwordReset.RequestAsync(request, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [EnableRateLimiting(SecurityServiceCollectionExtensions.AuthRateLimit)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request) =>
+        await passwordReset.ResetAsync(request) is { } error ? Problem(error) : NoContent();
 
     [HttpPost("logout")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

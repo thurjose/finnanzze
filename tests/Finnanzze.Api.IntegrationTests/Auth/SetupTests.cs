@@ -21,12 +21,12 @@ public sealed class SetupTests(ApiFactory factory) : IntegrationTest(factory)
         using var setup = await SetupAsync(Client);
 
         setup.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await GetSessionAsync(Client)).Should().Be(new SessionResponse(false, true, ApiFactory.Email, false));
+        (await GetSessionAsync(Client)).Should().Be(new SessionResponse(false, true, ApiFactory.Email, false, true));
         (await Client.GetFromJsonAsync<CategoryResponse[]>("/api/categories", ApiAssertions.Json, CancellationToken))
             .Should().HaveCount(15).And.Contain(category => category.Name == "Alimentação");
 
         using var stranger = Factory.CreateBrowser();
-        (await GetSessionAsync(stranger)).Should().Be(new SessionResponse(false, false, null, false));
+        (await GetSessionAsync(stranger)).Should().Be(new SessionResponse(false, false, null, false, true));
         using var second = await SetupAsync(stranger, email: "stranger@finnanzze.example");
         await second.ShouldFailAsync(HttpStatusCode.Conflict, "auth.setup_closed");
     }

@@ -1391,7 +1391,11 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Os avisos de sincronização e de autorização da Pluggy entram no catálogo e nas preferências agora, mas só disparam na etapa 9.
   - Os avisos dentro do app ficam numa lista aberta por um sino no topo da página, com o número de não lidos. Eles aparecem sempre, mesmo com o push e o e-mail desligados.
   - Um dispositivo é reconhecido por um cookie com um identificador aleatório, guardado no banco só como hash. Entrar sem esse cookie gera o aviso de login novo, com o navegador e o sistema, mas sem o IP.
-  - Um job diário (D-038) gera os avisos de fatura, e cada aviso sai uma vez só por fatura.
+  - Um job (D-038) gera os avisos de fatura quando o app inicia e a cada 6 horas. Cada aviso tem uma chave única, então sai uma vez só por fatura, e um servidor desligado de manhã ainda avisa à tarde.
+  - O primeiro dispositivo da conta não gera aviso, porque é o de quem criou a conta.
+  - O link de redefinição vale 1 hora e funciona uma vez só (o token muda junto com a senha).
+  - As chaves VAPID são criadas com `make vapid`, que as guarda no user-secrets. Uma chave nova invalida as inscrições de push existentes.
+  - Limitação: com SMTP lento, o login num dispositivo novo e o pedido de redefinição esperam o envio (até 10 segundos). E o tempo de resposta pode revelar se o e-mail existe. Para uma instância de uma pessoa só, o risco é baixo.
   - O "esqueci minha senha" só aparece com o SMTP configurado. A resposta é a mesma exista o e-mail ou não, e a redefinição não desliga o 2FA (D-055).
   - Sem as chaves VAPID, o canal de push fica indisponível na tela, como o de e-mail sem SMTP (D-070).
 
