@@ -6,6 +6,10 @@ public sealed class Transaction : Entity
 {
     public const int DescriptionMaxLength = 200;
 
+    // Keeps a typing mistake, such as the year 0202, from creating centuries of bills
+    public static readonly DateOnly MinDate = new(2000, 1, 1);
+    public static readonly DateOnly MaxDate = new(2099, 12, 31);
+
     // Used by EF Core when it loads a transaction from the database
     private Transaction()
     {
@@ -22,6 +26,13 @@ public sealed class Transaction : Entity
     public DateOnly Date { get; private set; }
 
     public string Description { get; private set; } = string.Empty;
+
+    /// <summary>Bill in which the purchase is charged, only for credit cards.</summary>
+    public Guid? BillId { get; private set; }
+
+    public Guid? InstallmentPurchaseId { get; private set; }
+
+    public int? InstallmentNumber { get; private set; }
 
     public static Result<Transaction> Create(
         Guid userId, Guid accountId, decimal amount, DateOnly date, string description)
@@ -48,6 +59,17 @@ public sealed class Transaction : Entity
             return TransactionErrors.InvalidDescription;
         }
 
+        if (date < MinDate || date > MaxDate)
+        {
+            return TransactionErrors.InvalidDate;
+        }
+
+        // One installment alone cannot change, or the purchase would no longer add up
+        if (InstallmentPurchaseId is not null && (amount != Amount || date != Date))
+        {
+            return TransactionErrors.InInstallments;
+        }
+
         Amount = amount;
         Date = date;
         Description = description;
@@ -55,4 +77,12 @@ public sealed class Transaction : Entity
     }
 
     public void Categorize(Guid? categoryId) => CategoryId = categoryId;
+
+    public void AssignToBill(Guid? billId) => BillId = billId;
+
+    internal void LinkToInstallments(Guid purchaseId, int number)
+    {
+        InstallmentPurchaseId = purchaseId;
+        InstallmentNumber = number;
+    }
 }

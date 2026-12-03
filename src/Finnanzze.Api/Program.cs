@@ -4,6 +4,9 @@ using Finnanzze.Api.Data;
 using Finnanzze.Api.Features.Accounts;
 using Finnanzze.Api.Features.Auth;
 using Finnanzze.Api.Features.Categories;
+using Finnanzze.Api.Features.CreditCards;
+using Finnanzze.Api.Features.Installments;
+using Finnanzze.Api.Features.Preferences;
 using Finnanzze.Api.Features.Transactions;
 using Finnanzze.Api.Features.Transfers;
 using Finnanzze.Api.Security;
@@ -30,8 +33,13 @@ builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<TwoFactorService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<BillAssigner>();
+builder.Services.AddScoped<CreditCardService>();
+builder.Services.AddScoped<InstallmentService>();
+builder.Services.AddScoped<PreferencesService>();
 builder.Services.AddScoped<TransactionService>();
 builder.Services.AddScoped<TransferService>();
+builder.Services.AddScoped<TransferUndoer>();
 builder.Services.AddHealthChecks().AddDbContextCheck<FinnanzzeDbContext>();
 
 var app = builder.Build();
@@ -60,6 +68,7 @@ else
     app.UseHsts();
 }
 
+app.UseFrontEndFiles();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
@@ -67,6 +76,7 @@ app.UseAuthorization();
 // Every endpoint requires a session, except the ones marked with AllowAnonymous
 app.MapControllers().RequireAuthorization();
 app.MapHealthChecks("/health");
+app.MapFrontEndPages();
 
 await app.RunAsync();
 

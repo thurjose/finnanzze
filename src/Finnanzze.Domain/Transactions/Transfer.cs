@@ -14,7 +14,10 @@ public sealed class Transfer : Entity
 
     public Guid IncomingTransactionId { get; private set; }
 
-    public static Result<Transfer> Create(Transaction outgoing, Transaction incoming)
+    /// <summary>The bill that this transfer pays, in whole or in part.</summary>
+    public Guid? PaidBillId { get; private set; }
+
+    public static Result<Transfer> Create(Transaction outgoing, Transaction incoming, Guid? paidBillId = null)
     {
         if (outgoing.UserId != incoming.UserId)
         {
@@ -36,6 +39,7 @@ public sealed class Transfer : Entity
             UserId = outgoing.UserId,
             OutgoingTransactionId = outgoing.Id,
             IncomingTransactionId = incoming.Id,
+            PaidBillId = paidBillId,
         });
     }
 }
