@@ -18,10 +18,14 @@ using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
 
-// Before anything else, so that the check that Docker repeats does not start the whole app
-if (args is [HealthCheckCommand.Name])
+// Before anything else: these commands need neither the database nor the services, and the health
+// check, which Docker repeats, starts faster without them
+switch (args)
 {
-    return await HealthCheckCommand.RunAsync();
+    case [HealthCheckCommand.Name]:
+        return await HealthCheckCommand.RunAsync();
+    case [VapidKeysCommand.Name]:
+        return await VapidKeysCommand.RunAsync(Console.Out);
 }
 
 var builder = WebApplication.CreateBuilder(args);
@@ -63,8 +67,6 @@ switch (args)
         return await SeedDemoCommand.RunAsync(app.Services, Console.Out);
     case [ResetAccessCommand.Name]:
         return await ResetAccessCommand.RunAsync(app.Services, Console.Out);
-    case [VapidKeysCommand.Name]:
-        return await VapidKeysCommand.RunAsync(Console.Out);
 }
 
 // Brings the database to the version of this code before taking any request (D-110)
