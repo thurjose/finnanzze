@@ -26,26 +26,32 @@ public sealed class Transaction : Entity
     public static Result<Transaction> Create(
         Guid userId, Guid accountId, decimal amount, DateOnly date, string description)
     {
+        var transaction = new Transaction { UserId = userId, AccountId = accountId };
+
+        return transaction.Update(amount, date, description) is { } error
+            ? Result.Failure<Transaction>(error)
+            : Result.Success(transaction);
+    }
+
+    /// <returns>The error that kept the transaction unchanged, or null when it was updated.</returns>
+    public DomainError? Update(decimal amount, DateOnly date, string description)
+    {
         description = description.Trim();
 
         if (amount == 0 || !Money.IsWholeCents(amount))
         {
-            return Result.Failure<Transaction>(TransactionErrors.InvalidAmount);
+            return TransactionErrors.InvalidAmount;
         }
 
         if (description.Length is 0 or > DescriptionMaxLength)
         {
-            return Result.Failure<Transaction>(TransactionErrors.InvalidDescription);
+            return TransactionErrors.InvalidDescription;
         }
 
-        return Result.Success(new Transaction
-        {
-            UserId = userId,
-            AccountId = accountId,
-            Amount = amount,
-            Date = date,
-            Description = description,
-        });
+        Amount = amount;
+        Date = date;
+        Description = description;
+        return null;
     }
 
     public void Categorize(Guid? categoryId) => CategoryId = categoryId;

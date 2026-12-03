@@ -16,12 +16,17 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
 {
     protected ApiFactory Factory { get; } = factory;
 
+    protected HttpClient Client { get; } = factory.CreateClient();
+
+    protected Guid UserId => Factory.User.Id;
+
     protected static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync() => await Factory.ResetDatabaseAsync();
 
     public ValueTask DisposeAsync()
     {
+        Client.Dispose();
         GC.SuppressFinalize(this);
         return ValueTask.CompletedTask;
     }

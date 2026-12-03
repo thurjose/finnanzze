@@ -21,6 +21,28 @@ public class AccountTests
         account.OpeningBalance.Should().Be(150m);
     }
 
+    [Fact]
+    public void Update_ChangesNameAndOpeningBalance()
+    {
+        var account = Account.Create(UserId, "Bank", AccountType.Checking, "BRL", 0m).Value;
+
+        account.Update(" New bank ", 25m).Should().BeNull();
+
+        account.Name.Should().Be("New bank");
+        account.OpeningBalance.Should().Be(25m);
+    }
+
+    [Fact]
+    public void Update_WithInvalidData_ChangesNothing()
+    {
+        var account = Account.Create(UserId, "Bank", AccountType.Checking, "BRL", 5m).Value;
+
+        account.Update("Other", 0.001m).Should().Be(AccountErrors.InvalidOpeningBalance);
+
+        account.Name.Should().Be("Bank");
+        account.OpeningBalance.Should().Be(5m);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]

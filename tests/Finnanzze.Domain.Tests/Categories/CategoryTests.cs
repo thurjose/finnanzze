@@ -21,6 +21,18 @@ public class CategoryTests
     }
 
     [Fact]
+    public void Update_ChangesTheData_OnlyWhenItIsValid()
+    {
+        var category = Category.Create(UserId, "Food", CategoryKind.Expense, "utensils", "#D98A1C").Value;
+
+        category.Update("Other", "house", "red").Should().Be(CategoryErrors.InvalidColor);
+        category.Name.Should().Be("Food");
+
+        category.Update("Home", "house", "#5A6B85").Should().BeNull();
+        (category.Name, category.Icon, category.Color).Should().Be(("Home", "house", "#5A6B85"));
+    }
+
+    [Fact]
     public void Create_WithoutName_Fails()
     {
         Category.Create(UserId, " ", CategoryKind.Expense, "utensils", "#D98A1C")

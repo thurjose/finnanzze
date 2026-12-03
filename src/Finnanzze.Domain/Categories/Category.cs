@@ -25,31 +25,37 @@ public sealed class Category : Entity
 
     public static Result<Category> Create(Guid userId, string name, CategoryKind kind, string icon, string color)
     {
+        var category = new Category { UserId = userId, Kind = kind };
+
+        return category.Update(name, icon, color) is { } error
+            ? Result.Failure<Category>(error)
+            : Result.Success(category);
+    }
+
+    /// <returns>The error that kept the category unchanged, or null when it was updated.</returns>
+    public DomainError? Update(string name, string icon, string color)
+    {
         name = name.Trim();
 
         if (name.Length is 0 or > NameMaxLength)
         {
-            return Result.Failure<Category>(CategoryErrors.InvalidName);
+            return CategoryErrors.InvalidName;
         }
 
         if (icon.Length is 0 or > IconMaxLength || !icon.All(IsIconCharacter))
         {
-            return Result.Failure<Category>(CategoryErrors.InvalidIcon);
+            return CategoryErrors.InvalidIcon;
         }
 
         if (color.Length != ColorLength || color[0] != '#' || !color.Skip(1).All(char.IsAsciiHexDigit))
         {
-            return Result.Failure<Category>(CategoryErrors.InvalidColor);
+            return CategoryErrors.InvalidColor;
         }
 
-        return Result.Success(new Category
-        {
-            UserId = userId,
-            Name = name,
-            Kind = kind,
-            Icon = icon,
-            Color = color,
-        });
+        Name = name;
+        Icon = icon;
+        Color = color;
+        return null;
     }
 
     private static bool IsIconCharacter(char character) =>

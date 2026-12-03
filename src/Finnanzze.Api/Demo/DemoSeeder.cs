@@ -33,14 +33,13 @@ public static class DemoSeeder
 
     /// <returns>False, without changing anything, when the database already has any data.</returns>
     public static async Task<bool> SeedAsync(
-        FinnanzzeDbContext db, DateOnly today, CancellationToken cancellationToken)
+        FinnanzzeDbContext db, Guid userId, DateOnly today, CancellationToken cancellationToken)
     {
         if (await HasAnyDataAsync(db, cancellationToken))
         {
             return false;
         }
 
-        var userId = Guid.CreateVersion7();
         var categories = DefaultCategories.CreateFor(userId, Culture);
         var bankA = Account.Create(userId, "Banco A", AccountType.Checking, "BRL", 820.00m).Value;
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
