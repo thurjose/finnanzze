@@ -12,9 +12,17 @@ using Finnanzze.Api.Features.Summary;
 using Finnanzze.Api.Features.Transactions;
 using Finnanzze.Api.Features.Transfers;
 using Finnanzze.Api.Security;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using Serilog;
+using Serilog.Events;
 using Serilog.Formatting.Compact;
+
+// Before anything else, so that the check that Docker repeats does not start the whole app
+if (args is [HealthCheckCommand.Name])
+{
+    return await HealthCheckCommand.RunAsync();
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,8 +67,23 @@ switch (args)
         return await VapidKeysCommand.RunAsync(Console.Out);
 }
 
+// Brings the database to the version of this code before taking any request (D-110)
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>().Database.MigrateAsync();
+}
+
 // First, so that it also measures and records the requests that end in an error
-app.UseSerilogRequestLogging(options => options.Logger = app.Services.GetRequiredService<Serilog.ILogger>());
+app.UseSerilogRequestLogging(options =>
+{
+    options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+
+    // Docker checks the health every 30 seconds, which would bury the requests that matter
+    options.GetLevel = (httpContext, _, exception) =>
+        exception is null && httpContext.Request.Path.StartsWithSegments("/health") && httpContext.Response.StatusCode == 200
+            ? LogEventLevel.Verbose
+            : httpContext.Response.StatusCode >= 500 || exception is not null ? LogEventLevel.Error : LogEventLevel.Information;
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSecurityHeaders();

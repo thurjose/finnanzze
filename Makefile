@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types preview vapid
+.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types preview vapid image
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -48,6 +48,9 @@ types: ## Update the API types of the front-end after changing an endpoint
 preview: db-up ## Run the built app at one address, as in production: http://localhost:5080
 	npm --prefix web run build
 	dotnet run --project src/Finnanzze.Api -- --webroot $(CURDIR)/web/dist
+
+image: ## Build the Docker image for this machine, as finnanzze:local
+	docker buildx build --tag finnanzze:local --load .
 
 build: ## Build the API and the front-end
 	dotnet build
