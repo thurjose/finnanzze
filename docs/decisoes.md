@@ -1350,4 +1350,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Uma compra que já começou é lançada com a data original, e as parcelas passadas entram nas faturas passadas.
   - Valor e data de uma parcela não mudam sozinhos. Categoria e descrição mudam.
   - O pagamento da fatura é uma transferência ligada a ela (D-008), e pode ser parcial.
+  - Cada parcela vai para a fatura seguinte à da parcela anterior, e não só pela data. Num mês curto, a data da parcela pode cair no dia do fechamento e juntar duas parcelas na mesma fatura.
+  - O gráfico mostra a última fatura fechada, a aberta e as próximas que já têm algum valor. As futuras vazias ficam de fora.
+  - A demo traz o cartão configurado, as faturas vencidas pagas, a última fechada a pagar e uma compra parcelada em andamento.
   - A regra do dia do fechamento não foi confirmada com o banco do autor. Conferir com os dados da Pluggy (etapa 2).
