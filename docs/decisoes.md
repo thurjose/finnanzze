@@ -135,6 +135,10 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-102: Escolhas técnicas da etapa 1](#d-102-escolhas-técnicas-da-etapa-1)
 - [D-103: Modelo de lançamentos e transferências](#d-103-modelo-de-lançamentos-e-transferências)
 - [D-104: Comportamento da API](#d-104-comportamento-da-api)
+- [D-105: Detalhes da autenticação](#d-105-detalhes-da-autenticação)
+- [D-106: Bibliotecas e padrões do front](#d-106-bibliotecas-e-padrões-do-front)
+- [D-107: Cartões, faturas e parcelas](#d-107-cartões-faturas-e-parcelas)
+- [D-108: Tela inicial e resumo do mês](#d-108-tela-inicial-e-resumo-do-mês)
 
 ---
 
@@ -1295,3 +1299,80 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - **Alternativas consideradas:** excluir a conta com os lançamentos; impedir a exclusão de categoria em uso; fazer a autenticação antes da API.
 - **Motivo:** nenhuma exclusão apaga histórico em silêncio, e os dois lados de uma transferência nunca divergem.
 - **Consequências:** a etapa 5 troca o usuário fixo pelo usuário autenticado sem mudar os services. Pacotes adicionados, com a licença conferida no NuGet: FluentValidation 12.2 (Apache-2.0), Microsoft.AspNetCore.OpenApi 10.0.15 (MIT), Scalar 3.4 (MIT), Serilog.AspNetCore 10.0 e Serilog.Formatting.Compact 3.0 (Apache-2.0).
+
+### D-105: Detalhes da autenticação
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **Endpoints:** controllers próprios em `/api/auth`, e não o `MapIdentityApi`, que deixa o cadastro aberto e não conhece o código de configuração (D-052).
+  - **Senha:** mínimo de 12 caracteres, sem símbolos obrigatórios. Cinco erros bloqueiam a conta por 15 minutos.
+  - **Limite de tentativas:** 10 por minuto por endereço IP no login, na configuração inicial, no 2FA e na troca de senha.
+  - **2FA:** opcional, ligado só depois de um código válido. Desligar exige a senha.
+  - **Chaves de criptografia:** numa pasta persistente fora do banco (`DataProtection:KeysPath`). Em produção, o app não sobe sem ela.
+  - **Segredo do 2FA e códigos de recuperação:** criptografados no banco.
+  - **Código de configuração:** aparece no log na primeira visita, e muda a cada início, a não ser que `Setup:Code` esteja configurado. É a única exceção à D-090.
+  - **Sessões em outros dispositivos:** terminam em até 1 minuto depois de "sair de todos" ou da troca de senha.
+  - **Comandos:** `seed-demo` cria uma conta de demonstração com senha aleatória. `reset-access` cria uma senha nova e desliga o 2FA.
+- **Alternativas consideradas:** `MapIdentityApi`; símbolos obrigatórios na senha; 2FA obrigatório; chaves no banco; conferir a sessão a cada requisição.
+- **Motivo:** o backup do banco sai do servidor (D-084). Com as chaves dentro dele, um backup vazado permitiria forjar um login.
+- **Consequências:**
+  - O deploy precisa de um volume para as chaves. Perdê-lo encerra as sessões e torna o 2FA ilegível; o `reset-access` resolve.
+  - Atrás de um proxy, o IP de quem acessa precisa ser repassado, senão o limite vale para todos juntos (etapa 11).
+  - Quem souber o e-mail consegue bloquear a conta por 15 minutos, e a resposta de bloqueio revela que ela existe.
+  - Substitui o usuário fixo de desenvolvimento da D-104. Pacote novo: Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.15 (MIT).
+
+### D-106: Bibliotecas e padrões do front
+- **Data:** 2026-12-02
+- **Status:** decidida por recomendação
+- **Decisão:**
+  - **Contrato da API:** `web/openapi.json` fica no repositório, e um teste falha se ele divergir da API. O `make types` atualiza o arquivo e os tipos.
+  - **openapi-typescript com TypeScript 6:** o pacote pede a versão 5, então um `overrides` no `package.json` aceita a 6. Testado.
+  - **PWA:** service worker escrito à mão, sem biblioteca.
+  - **Textos:** um arquivo por idioma, e o build falha se um texto existir em só um deles.
+  - **Texto rápido:** devolve uma sugestão para confirmar, e nada é salvo sem o toque do usuário. Sem sinal, é gasto; com "+", é entrada.
+  - **Categorias mais usadas:** as 6 mais usadas nos últimos 90 dias.
+- **Alternativas consideradas:** vite-plugin-pwa; tipos escritos à mão; salvar direto do texto rápido.
+- **Motivo:** menos dependências, e o compilador acusa quando o front e a API divergem.
+- **Consequências:** licenças conferidas no npm em 2026-12-02: Tailwind, shadcn/ui, `cn` (do autor do shadcn), Radix, TanStack Query, i18next, react-i18next, openapi-fetch, openapi-typescript e React Router (MIT); Lucide e qrcode.react (ISC); class-variance-authority (Apache-2.0); fontes (OFL-1.1).
+
+### D-107: Cartões, faturas e parcelas
+- **Data:** 2026-12-02
+- **Status:** decidida
+- **Decisão:**
+  - **Fechamento:** a compra feita no dia do fechamento entra na **próxima** fatura.
+  - **Faturas:** um registro por fatura, com o próprio fechamento e vencimento.
+  - **Saldo do cartão:** soma até hoje. O **limite usado** inclui as parcelas que ainda vão cair.
+  - **Excluir compra parcelada:** o app pergunta se é a compra inteira ou só as parcelas futuras.
+- **Alternativas consideradas:** compra na fatura que fecha; regra configurável por cartão; faturas calculadas na hora; saldo com tudo o que se deve; excluir sempre a compra inteira ou só a parcela tocada.
+- **Motivo:** os bancos mudam datas de um mês para outro, e o registro permite ajustar, marcar pagamento e ligar à fatura oficial da Pluggy.
+- **Consequências** (decididas por recomendação):
+  - Mudar o dia de fechamento só muda as faturas que ainda não fecharam.
+  - A parcela conta como **cobrada** quando a fatura dela fecha, mesmo sem pagamento registrado.
+  - Uma compra que já começou é lançada com a data original, e as parcelas passadas entram nas faturas passadas.
+  - Valor e data de uma parcela não mudam sozinhos. Categoria e descrição mudam.
+  - O pagamento da fatura é uma transferência ligada a ela (D-008), e pode ser parcial.
+  - Cada parcela vai para a fatura seguinte à da parcela anterior, e não só pela data. Num mês curto, a data da parcela pode cair no dia do fechamento e juntar duas parcelas na mesma fatura.
+  - O gráfico mostra a última fatura fechada, a aberta e as próximas que já têm algum valor. As futuras vazias ficam de fora.
+  - A demo traz o cartão configurado, as faturas vencidas pagas, a última fechada a pagar e uma compra parcelada em andamento.
+  - A regra do dia do fechamento não foi confirmada com o banco do autor. Conferir com os dados da Pluggy (etapa 2).
+
+### D-108: Tela inicial e resumo do mês
+- **Data:** 2026-12-03
+- **Status:** decidida
+- **Decisão:**
+  - **Compra no cartão:** conta no resumo na data da compra, e cada parcela no mês dela. O pagamento da fatura não conta, porque é transferência (D-008).
+  - **Recharts:** instalado nesta etapa, para o gráfico da projeção das faturas na tela inicial.
+  - **Barra do celular:** Início, Lançamentos, +, Cartões e Configurações. Contas e Categorias continuam dentro de Configurações.
+- **Alternativas consideradas:** contar a compra quando a fatura é paga; deixar o Recharts para a v2 e fazer só barras em CSS; um item "Mais" com menu, como no protótipo.
+- **Motivo:** o resumo mostra quando o dinheiro foi gasto, e o modelo já guarda a data da compra. O autor preferiu ter o Recharts desde já.
+- **Consequências** (decididas por recomendação):
+  - Transferências não entram em entradas nem saídas.
+  - Estorno numa categoria de gasto abate as saídas (D-010). Entrada sem categoria conta como entrada.
+  - O resumo vai só até hoje: parcelas futuras do mês ainda não contam.
+  - A comparação usa o mês anterior até o mesmo dia.
+  - O aviso de revisão conta os lançamentos sem categoria do mês. A revisão completa chega com a Pluggy (etapa 9).
+  - O resumo soma só contas em real (BRL), porque não há conversão de moeda (D-005).
+  - A tela inicial vira a página `/`, e Lançamentos vai para `/transactions`.
+  - A tela de Cartões mantém as barras em CSS, porque lá cada barra é um botão que abre a fatura.
+  - O app fica mais pesado. Cada tela passa a carregar só quando é aberta.
+

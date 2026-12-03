@@ -1,6 +1,8 @@
 using Finnanzze.Api.Data;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
+using Finnanzze.Domain.CreditCards;
+using Finnanzze.Domain.Installments;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,8 @@ public static class DemoSeeder
 
     // The invented descriptions are in Portuguese, so the categories are too
     private const string Culture = "pt-BR";
+
+    private const string BillPayment = "Pagamento da fatura";
 
     // Icons identify the default categories in any language
     private static readonly MonthlyItem[] MonthlyItems =
@@ -31,22 +35,21 @@ public static class DemoSeeder
         new(27, -59.00m, "Cinema", "gamepad-2", IsCard: true),
     ];
 
-    /// <returns>False, without changing anything, when the database already has any data.</returns>
-    public static async Task<bool> SeedAsync(
+    public static async Task SeedAsync(
         FinnanzzeDbContext db, Guid userId, DateOnly today, CancellationToken cancellationToken)
     {
-        if (await HasAnyDataAsync(db, cancellationToken))
-        {
-            return false;
-        }
-
         var categories = DefaultCategories.CreateFor(userId, Culture);
         var bankA = Account.Create(userId, "Banco A", AccountType.Checking, "BRL", 820.00m).Value;
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
         var card = Account.Create(userId, "Cartão Banco B", AccountType.CreditCard, "BRL", 0m).Value;
 
+        var creditCard = CreditCard.Create(userId, card.Id, 5000.00m, closingDay: 25, dueDay: 5).Value;
+        var bills = new List<Bill>();
+        var cardTransactions = new List<Transaction>();
+
         db.AddRange(categories);
         db.AddRange(bankA, bankB, card);
+        db.Add(creditCard);
 
         var currentMonth = new DateOnly(today.Year, today.Month, 1);
 
@@ -73,14 +76,55 @@ public static class DemoSeeder
             db.AddRange(outgoing, incoming, Transfer.Create(outgoing, incoming).Value);
         }
 
+        // Started three months ago, so the progress shows installments already charged
+        var notebook = InstallmentPurchase.Create(
+            userId,
+            card.Id,
+            categories.First(category => category.Icon == "shopping-bag").Id,
+            3600.00m,
+            12,
+            currentMonth.AddMonths(-3).AddDays(8),
+            "Notebook").Value;
+        creditCard.AssignInstallments(bills, notebook.Installments);
+        db.Add(notebook.Purchase);
+        db.AddRange(notebook.Installments);
+        cardTransactions.AddRange(notebook.Installments);
+
+        PayBillsAlreadyDue();
+        db.AddRange(bills);
         await db.SaveChangesAsync(cancellationToken);
-        return true;
 
         void AddIfNotInTheFuture(Transaction transaction)
         {
-            if (transaction.Date <= today)
+            if (transaction.Date > today)
             {
-                db.Add(transaction);
+                return;
+            }
+
+            if (transaction.AccountId == card.Id)
+            {
+                transaction.AssignToBill(creditCard.FindOrAddBill(bills, transaction.Date).Id);
+                cardTransactions.Add(transaction);
+            }
+
+            db.Add(transaction);
+        }
+
+        // Paid in full on the due day, so the last closed bill, still to pay, is the one the screen points at
+        void PayBillsAlreadyDue()
+        {
+            foreach (var bill in bills.Where(bill => bill.DueDate < today))
+            {
+                var total = -cardTransactions.Where(item => item.BillId == bill.Id).Sum(item => item.Amount);
+
+                if (total <= 0)
+                {
+                    continue;
+                }
+
+                var outgoing = Transaction.Create(userId, bankA.Id, -total, bill.DueDate, BillPayment).Value;
+                var incoming = Transaction.Create(userId, card.Id, total, bill.DueDate, BillPayment).Value;
+                db.AddRange(outgoing, incoming, Transfer.Create(outgoing, incoming, bill.Id).Value);
             }
         }
     }
@@ -89,9 +133,10 @@ public static class DemoSeeder
     private static decimal Vary(decimal amount, int monthsAgo) =>
         amount is < 0 and > -200 ? amount - (monthsAgo * 1.37m) : amount;
 
-    // Soft-deleted rows count as well: they prove that the database belongs to someone
-    private static async Task<bool> HasAnyDataAsync(FinnanzzeDbContext db, CancellationToken cancellationToken) =>
-        await db.Accounts.IgnoreQueryFilters().AnyAsync(cancellationToken)
+    /// <summary>Soft-deleted rows and accounts count as well: they prove that the database belongs to someone.</summary>
+    public static async Task<bool> HasAnyDataAsync(FinnanzzeDbContext db, CancellationToken cancellationToken) =>
+        await db.Users.AnyAsync(cancellationToken)
+        || await db.Accounts.IgnoreQueryFilters().AnyAsync(cancellationToken)
         || await db.Categories.IgnoreQueryFilters().AnyAsync(cancellationToken);
 
     private sealed record MonthlyItem(int Day, decimal Amount, string Description, string? Icon, bool IsCard);

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text;
 using AwesomeAssertions;
 using Finnanzze.Api.Features.Accounts;
+using Finnanzze.Api.Features.Auth;
 using Finnanzze.Api.IntegrationTests.Features;
 using Xunit;
 
@@ -36,13 +37,32 @@ public sealed class LogPrivacyTests(ApiFactory factory) : IntegrationTest(factor
     }
 
     [Fact]
+    public async Task Logs_NeverContainCredentials()
+    {
+        Factory.Logs.Clear();
+        using var browser = Factory.CreateBrowser();
+
+        await SignInAsync(browser, ApiFactory.Email);
+        using var wrong = await browser.PostAsJsonAsync(
+            "/api/auth/login", new { email = $"{Marker}@finnanzze.example", password = Marker, keepSignedIn = false }, CancellationToken);
+        using var start = await browser.PostAsync("/api/auth/two-factor/start", null, CancellationToken);
+        var key = (await start.ReadAsync<TwoFactorSetupResponse>(HttpStatusCode.OK)).SharedKey;
+
+        Factory.Logs.AllText.Should().Contain("/api/auth/login")
+            .And.NotContain(ApiFactory.Email)
+            .And.NotContain(ApiFactory.Password)
+            .And.NotContain(Marker)
+            .And.NotContain(key);
+    }
+
+    [Fact]
     public async Task UnexpectedError_HidesTheDetails_ButLogsWhereItHappened()
     {
         Factory.Logs.Clear();
-        Factory.User.Failure = new InvalidOperationException(Marker);
+        Factory.UserFailure = new InvalidOperationException(Marker);
 
         using var response = await Client.GetAsync("/api/accounts", CancellationToken);
-        Factory.User.Failure = null;
+        Factory.UserFailure = null;
 
         await response.ShouldFailAsync(HttpStatusCode.InternalServerError, "server.unexpected");
         (await response.Content.ReadAsStringAsync(CancellationToken)).Should().NotContain(Marker);

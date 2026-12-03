@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Finnanzze.Api.Security;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace Finnanzze.Api.Common;
@@ -12,10 +14,16 @@ public static class ApiServiceCollectionExtensions
     {
         services.AddControllers(options =>
             {
+                options.Filters.Add<AntiforgeryFilter>();
                 options.Filters.Add<ValidationFilter>();
 
                 // FluentValidation decides what an empty text means, and the JSON options reject missing fields
                 options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+                // The API only speaks application/json, which also keeps the generated types short
+                options.OutputFormatters.RemoveType<StringOutputFormatter>();
+                options.OutputFormatters.OfType<SystemTextJsonOutputFormatter>().Single().SupportedMediaTypes.Remove("text/json");
+                options.InputFormatters.OfType<SystemTextJsonInputFormatter>().Single().SupportedMediaTypes.Remove("text/json");
             })
             .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
 
