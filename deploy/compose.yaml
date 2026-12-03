@@ -12,7 +12,8 @@ services:
     # The optional settings (email, push, setup code) come from the .env file as they are
     env_file: .env
     environment:
-      ConnectionStrings__Database: "Host=db;Port=5432;Database=finnanzze;Username=finnanzze;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}"
+      # Kerberos (GSS) is off: the image has no library for it, and the connection never leaves this server
+      ConnectionStrings__Database: "Host=db;Port=5432;Database=finnanzze;Username=finnanzze;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env};GSS Encryption Mode=Disable"
       # The proxy ends the HTTPS and says so in X-Forwarded-Proto, along with the IP of the visitor in
       # X-Forwarded-For. Safe only because the port below accepts nobody but this machine.
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
