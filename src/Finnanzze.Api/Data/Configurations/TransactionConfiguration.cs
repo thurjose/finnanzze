@@ -1,5 +1,7 @@
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
+using Finnanzze.Domain.CreditCards;
+using Finnanzze.Domain.Installments;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -18,6 +20,14 @@ public sealed class TransactionConfiguration : EntityConfiguration<Transaction>
 
         builder.HasOne<Category>().WithMany()
             .HasForeignKey(transaction => transaction.CategoryId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Bill>().WithMany()
+            .HasForeignKey(transaction => transaction.BillId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<InstallmentPurchase>().WithMany()
+            .HasForeignKey(transaction => transaction.InstallmentPurchaseId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // The most common query: the transactions of a user in a month

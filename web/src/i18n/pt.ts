@@ -154,6 +154,57 @@ export const pt = {
     'Código incorreto. Confira se a hora do celular está certa.',
   'error.auth.two_factor_already_enabled': 'As duas etapas já estão ligadas.',
   'error.auth.two_factor_not_enabled': 'As duas etapas já estão desligadas.',
+  'quick.installments': 'Parcelas',
+  'quick.inFull': 'À vista',
+  'cards.title': 'Cartões',
+  'cards.empty':
+    'Nenhum cartão ainda. Crie uma conta do tipo cartão de crédito.',
+  'cards.notConfigured':
+    'Informe o limite e os dias da fatura para ver as faturas deste cartão.',
+  'cards.configure': 'Configurar cartão',
+  'cards.settings': 'Configurações do cartão',
+  'cards.limit': 'Limite',
+  'cards.closingDay': 'Dia do fechamento',
+  'cards.dueDay': 'Dia do vencimento',
+  'cards.closingHint':
+    'Compras no dia do fechamento entram na próxima fatura. Mudar os dias não altera as faturas já fechadas.',
+  'cards.status.future': 'Fatura futura',
+  'cards.status.open': 'Fatura aberta',
+  'cards.status.closed': 'Fatura fechada',
+  'cards.status.paid': 'Fatura paga',
+  'cards.shortStatus.future': 'futura',
+  'cards.shortStatus.open': 'aberta',
+  'cards.shortStatus.closed': 'a pagar',
+  'cards.shortStatus.paid': 'paga',
+  'cards.dates': 'Fecha em {{closing}} · vence em {{due}}',
+  'cards.datesClosed': 'Fechou em {{closing}} · vence em {{due}}',
+  'cards.limitUsed': 'Limite usado: {{used}} de {{limit}}',
+  'cards.ongoing': 'Parcelas em andamento',
+  'cards.installmentsOf': '{{count}}x de {{amount}}',
+  'cards.charged': '{{charged}} de {{count}} parcelas cobradas',
+  'cards.installmentsSummary':
+    'Total {{total}} · {{charged}} de {{count}} cobradas · faltam {{left}} ({{remaining}})',
+  'cards.paid': 'pago {{paid}}',
+  'cards.payFrom': 'Pagar com',
+  'cards.registerPayment': 'Registrar pagamento',
+  'cards.paymentHint':
+    'Só registra no Finnanzze. O pagamento de verdade é no app do banco.',
+  'cards.paymentDescription': 'Pagamento da fatura',
+  'transactions.installment':
+    'Parcela {{number}} de {{count}}. Valor e data não mudam sozinhos.',
+  'transactions.deletePurchase': 'Excluir compra parcelada',
+  'transactions.deleteScope.future': 'Só as futuras',
+  'transactions.deleteScope.all': 'A compra inteira',
+  'error.credit_card.not_found':
+    'Configure o limite e os dias deste cartão antes de parcelar.',
+  'error.credit_card.invalid_limit': 'Digite um limite maior que zero.',
+  'error.credit_card.invalid_due_day':
+    'O vencimento não pode ser no dia do fechamento.',
+  'error.transaction.in_installments':
+    'Esta parcela faz parte de uma compra e não muda sozinha.',
+  'error.transaction.invalid_date': 'Escolha uma data entre 2000 e 2099.',
+  'error.installments.total_too_small':
+    'O valor é pequeno demais para tantas parcelas.',
   'error.unknown': 'Algo deu errado. Tente de novo.',
   'error.network':
     'Sem resposta do servidor. Confira a conexão e tente de novo.',

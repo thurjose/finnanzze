@@ -1,3 +1,4 @@
+using Finnanzze.Api.Common;
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Demo;
 using Finnanzze.Api.Users;
@@ -35,9 +36,8 @@ public static class SeedDemoCommand
             return 1;
         }
 
-        var saoPaulo = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
-        var now = TimeZoneInfo.ConvertTime(scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow(), saoPaulo);
-        await DemoSeeder.SeedAsync(db, user.Id, DateOnly.FromDateTime(now.DateTime), CancellationToken.None);
+        var today = scope.ServiceProvider.GetRequiredService<TimeProvider>().Today();
+        await DemoSeeder.SeedAsync(db, user.Id, today, CancellationToken.None);
         await transaction.CommitAsync();
 
         await output.WriteLineAsync($"Demo data created. Sign in with {Email} and the password {password}");

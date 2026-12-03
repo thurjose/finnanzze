@@ -1,4 +1,5 @@
 import {
+  CreditCard,
   List,
   Plus,
   Settings,
@@ -23,7 +24,7 @@ export function AppShell() {
     <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <nav
         aria-label={t('nav.label')}
-        className="bg-card fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:items-stretch md:gap-1 md:border-t-0 md:border-r md:p-4"
+        className="bg-card fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:items-stretch md:gap-1 md:border-t-0 md:border-r md:p-4"
       >
         <p className="font-display order-first mb-4 hidden items-center gap-2 px-2 text-xl font-bold tracking-tight md:flex">
           <img src="/favicon.svg" alt="" className="size-7" />
@@ -37,6 +38,7 @@ export function AppShell() {
           <Plus className="size-6 md:size-4" />
           <span className="sr-only md:not-sr-only">{t('quick.title')}</span>
         </Button>
+        <NavItem to="/cards" icon={CreditCard} label={t('cards.title')} />
         {/* On the phone these two are inside the settings page, as the bar has no room for everything */}
         <NavItem
           to="/accounts"

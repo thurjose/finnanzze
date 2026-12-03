@@ -110,3 +110,60 @@ test('fills in the form from the text, without saving anything', async () => {
   expect(screen.getByRole('radio', { name: 'Entrada' })).toBeChecked()
   expect(sent.map(({ path }) => path)).toEqual(['/api/quick-text'])
 })
+
+const withCard: Parameters<typeof mockApi>[0] = {
+  ...responses,
+  '/api/accounts': [
+    200,
+    [
+      { id: 'a', name: 'Banco A', type: 'checking', currencyCode: 'BRL' },
+      { id: 'c', name: 'Cartão', type: 'creditCard', currencyCode: 'BRL' },
+    ],
+  ],
+  'POST /api/installment-purchases': [201, {}],
+}
+
+test('splits an expense on a card into installments', async () => {
+  localStorage.setItem('finnanzze.lastAccount', 'c')
+  const sent = mockApi(withCard)
+  const onClose = vi.fn()
+  renderWithApi(<QuickPanel onClose={onClose} />)
+
+  await userEvent.keyboard('300000')
+  await userEvent.selectOptions(await screen.findByLabelText('Parcelas'), '12')
+  expect(screen.getByLabelText('Parcelas')).toHaveDisplayValue(
+    /^12x de R\$.250,00$/,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(sent).toEqual([
+    {
+      path: '/api/installment-purchases',
+      body: {
+        accountId: 'c',
+        categoryId: null,
+        date: currentDate(),
+        description: 'Gasto',
+        total: 3000,
+        count: 12,
+      },
+    },
+  ])
+})
+
+test('offers installments only for an expense on a card', async () => {
+  mockApi(withCard)
+  renderWithApi(<QuickPanel onClose={vi.fn()} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Mais campos' }))
+  await waitFor(() =>
+    expect(screen.getByLabelText('Conta')).toHaveDisplayValue('Banco A'),
+  )
+  expect(screen.queryByLabelText('Parcelas')).not.toBeInTheDocument()
+
+  await userEvent.selectOptions(screen.getByLabelText('Conta'), 'Cartão')
+  expect(screen.getByLabelText('Parcelas')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('radio', { name: 'Entrada' }))
+  expect(screen.queryByLabelText('Parcelas')).not.toBeInTheDocument()
+})

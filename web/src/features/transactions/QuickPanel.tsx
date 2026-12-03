@@ -15,12 +15,14 @@ import {
   useCategories,
   useFrequentCategories,
 } from '@/features/categories/queries'
-import { currentDate } from '@/lib/format'
+import { currentDate, formatMoney } from '@/lib/format'
 import { KindPicker } from './KindPicker'
+import { useCreateInstallments } from '@/features/cards/queries'
 import { useCreateTransaction } from './queries'
 
 const lastAccountKey = 'finnanzze.lastAccount'
 const visibleCategories = 6
+const maxInstallments = 24
 
 /** Amount first, then category, then save. Account and date are already filled in (D-028). */
 export function QuickPanel({ onClose }: { onClose: () => void }) {
@@ -29,8 +31,10 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
   const categories = useCategories()
   const frequent = useFrequentCategories()
   const create = useCreateTransaction()
+  const createInstallments = useCreateInstallments()
 
   const [cents, setCents] = useState(0)
+  const [installments, setInstallments] = useState(1)
   const [isIncome, setIsIncome] = useState(false)
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [description, setDescription] = useState('')
@@ -46,6 +50,9 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
     accounts.data?.find(({ id }) => id === chosenAccountId) ??
     accounts.data?.[0]
   const kind = isIncome ? 'income' : 'expense'
+  const canSplit = account?.type === 'creditCard' && !isIncome
+  const error = create.error ?? createInstallments.error
+  const isPending = create.isPending || createInstallments.isPending
   const rank = new Map(frequent.data?.map((id, index) => [id, index]))
   const options = (categories.data ?? [])
     .filter((category) => category.kind === kind)
@@ -66,24 +73,31 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
     }
 
     const categoryName = options.find(({ id }) => id === categoryId)?.name
-    create.mutate(
-      {
-        accountId: account.id,
-        categoryId,
-        amount: (isIncome ? cents : -cents) / 100,
-        date,
-        description:
-          description.trim() ||
-          categoryName ||
-          t(isIncome ? 'quick.income' : 'quick.expense'),
-      },
-      {
-        onSuccess: () => {
-          localStorage.setItem(lastAccountKey, account.id)
-          onClose()
-        },
-      },
-    )
+    const common = {
+      accountId: account.id,
+      categoryId,
+      date,
+      description:
+        description.trim() ||
+        categoryName ||
+        t(isIncome ? 'quick.income' : 'quick.expense'),
+    }
+    const onSuccess = () => {
+      localStorage.setItem(lastAccountKey, account.id)
+      onClose()
+    }
+
+    if (canSplit && installments > 1) {
+      createInstallments.mutate(
+        { ...common, total: cents / 100, count: installments },
+        { onSuccess },
+      )
+    } else {
+      create.mutate(
+        { ...common, amount: (isIncome ? cents : -cents) / 100 },
+        { onSuccess },
+      )
+    }
   }
 
   return (
@@ -168,6 +182,37 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
             </Button>
           )}
 
+          {canSplit && (
+            <div className="grid gap-2">
+              <Label htmlFor="installments">{t('quick.installments')}</Label>
+              <NativeSelect
+                id="installments"
+                className="w-full"
+                value={installments}
+                onChange={(event) =>
+                  setInstallments(Number(event.target.value))
+                }
+              >
+                {Array.from(
+                  { length: maxInstallments },
+                  (_, index) => index + 1,
+                ).map((count) => (
+                  <NativeSelectOption key={count} value={count}>
+                    {count === 1
+                      ? t('quick.inFull')
+                      : t('cards.installmentsOf', {
+                          count,
+                          amount: formatMoney(
+                            Math.floor(cents / count) / 100,
+                            account?.currencyCode,
+                          ),
+                        })}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+          )}
+
           {showMore && (
             <div className="grid gap-4">
               <div className="grid gap-2">
@@ -207,9 +252,9 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
             </div>
           )}
 
-          {create.isError && (
+          {error && (
             <p role="alert" className="text-destructive text-sm">
-              {t(errorKey(create.error))}
+              {t(errorKey(error))}
             </p>
           )}
 
@@ -236,7 +281,7 @@ export function QuickPanel({ onClose }: { onClose: () => void }) {
           <Button
             type="submit"
             size="lg"
-            disabled={cents === 0 || !account || create.isPending}
+            disabled={cents === 0 || !account || isPending}
           >
             {t('common.save')}
           </Button>

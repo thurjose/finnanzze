@@ -93,6 +93,7 @@ export interface paths {
                     To?: string;
                     AccountId?: string;
                     CategoryId?: string;
+                    BillId?: string;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -320,6 +321,252 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/installment-purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InstallmentPurchaseResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateInstallmentPurchaseRequest"];
+                    "application/*+json": components["schemas"]["CreateInstallmentPurchaseRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/installment-purchases/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: {
+                    scope?: components["schemas"]["DeleteScope"];
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreditCardResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveCreditCardRequest"];
+                    "application/*+json": components["schemas"]["SaveCreditCardRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards/{accountId}/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bills/{billId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    billId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PayBillRequest"];
+                    "application/*+json": components["schemas"]["PayBillRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1111,6 +1358,23 @@ export interface components {
         };
         /** @enum {unknown} */
         AccountType: "checking" | "savings" | "cash" | "creditCard";
+        BillResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            /** Format: date */
+            closingDate: string;
+            /** Format: date */
+            dueDate: string;
+            status: components["schemas"]["BillStatus"];
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            paid: number;
+        };
+        /** @enum {unknown} */
+        BillStatus: "future" | "open" | "closed" | "paid";
         /** @enum {unknown} */
         BrandColor: "indigo" | "blue" | "teal" | "slate" | "violet" | "plum" | "graphite";
         /** @enum {unknown} */
@@ -1143,6 +1407,19 @@ export interface components {
             icon: string;
             color: string;
         };
+        CreateInstallmentPurchaseRequest: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+            /** Format: date */
+            date: string;
+            description: string;
+        };
         /** @description The amount is positive when money comes in and negative when it goes out. */
         CreateTransactionRequest: {
             /** Format: uuid */
@@ -1161,8 +1438,41 @@ export interface components {
             /** Format: uuid */
             incomingTransactionId: string;
         };
+        /** @description The settings are null until the user fills them in. The used limit includes future installments. */
+        CreditCardResponse: {
+            /** Format: uuid */
+            accountId: string;
+            name: string;
+            currencyCode: string;
+            /** Format: double */
+            limit: null | number;
+            /** Format: int32 */
+            closingDay: null | number;
+            /** Format: int32 */
+            dueDay: null | number;
+            /** Format: double */
+            usedLimit: number;
+        };
+        /** @enum {unknown} */
+        DeleteScope: "all" | "future";
         EnableTwoFactorRequest: {
             code: string;
+        };
+        /** @description An installment is charged when its bill closes. The remaining amount is what was not charged yet. */
+        InstallmentPurchaseResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            description: string;
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            chargedCount: number;
+            /** Format: double */
+            remaining: number;
         };
         /** @enum {unknown} */
         LanguagePreference: "auto" | "portuguese" | "english";
@@ -1176,6 +1486,15 @@ export interface components {
         };
         /** @enum {unknown} */
         LoginStatus: "signedIn" | "twoFactorRequired";
+        PayBillRequest: {
+            /** Format: uuid */
+            fromAccountId: string;
+            /** Format: double */
+            amount: number;
+            /** Format: date */
+            date: string;
+            description: string;
+        };
         /** @description The same fields are read and saved, so one record serves both. */
         PreferencesDto: {
             theme: components["schemas"]["ThemePreference"];
@@ -1197,6 +1516,14 @@ export interface components {
         /** @description Shown only once: the user stores them to enter without the authenticator app. */
         RecoveryCodesResponse: {
             recoveryCodes: string[];
+        };
+        SaveCreditCardRequest: {
+            /** Format: double */
+            limit: number;
+            /** Format: int32 */
+            closingDay: number;
+            /** Format: int32 */
+            dueDay: number;
         };
         /** @description What the front-end needs to choose the first page. The email only appears when signed in. */
         SessionResponse: {
@@ -1237,6 +1564,12 @@ export interface components {
             description: string;
             /** Format: uuid */
             transferId: null | string;
+            /** Format: uuid */
+            installmentPurchaseId: null | string;
+            /** Format: int32 */
+            installmentNumber: null | number;
+            /** Format: int32 */
+            installmentCount: null | number;
         };
         TransferResponse: {
             /** Format: uuid */

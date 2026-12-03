@@ -1,3 +1,4 @@
+using Finnanzze.Api.Common;
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Users;
 using Finnanzze.Domain.Categories;
@@ -23,10 +24,11 @@ public sealed class CategoryService(FinnanzzeDbContext db, ICurrentUser currentU
     /// <summary>The categories most used lately, to appear first in the quick panel.</summary>
     public async Task<IReadOnlyList<Guid>> ListFrequentAsync(CancellationToken cancellationToken)
     {
-        var since = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime).AddDays(-FrequentPeriodInDays);
+        var today = timeProvider.Today();
+        var since = today.AddDays(-FrequentPeriodInDays);
 
         return await db.Transactions
-            .Where(transaction => transaction.CategoryId != null && transaction.Date >= since)
+            .Where(transaction => transaction.CategoryId != null && transaction.Date >= since && transaction.Date <= today)
             .GroupBy(transaction => transaction.CategoryId!.Value)
             .OrderByDescending(group => group.Count()).ThenBy(group => group.Key)
             .Select(group => group.Key)

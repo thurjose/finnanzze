@@ -1,3 +1,4 @@
+using Finnanzze.Domain.CreditCards;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -16,6 +17,10 @@ public sealed class TransferConfiguration : EntityConfiguration<Transfer>
 
         builder.HasOne<Transaction>().WithMany()
             .HasForeignKey(transfer => transfer.IncomingTransactionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Bill>().WithMany()
+            .HasForeignKey(transfer => transfer.PaidBillId)
             .OnDelete(DeleteBehavior.Restrict);
 
         // A transaction belongs to one active transfer at most; an undone transfer does not block a new one

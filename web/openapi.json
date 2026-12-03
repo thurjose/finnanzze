@@ -101,6 +101,14 @@
             }
           },
           {
+            "name": "BillId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
             "name": "Page",
             "in": "query",
             "schema": {
@@ -338,6 +346,214 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/installment-purchases": {
+      "get": {
+        "tags": [
+          "Installments"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstallmentPurchaseResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Installments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstallmentPurchaseRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstallmentPurchaseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/installment-purchases/{id}": {
+      "delete": {
+        "tags": [
+          "Installments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/DeleteScope"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/credit-cards": {
+      "get": {
+        "tags": [
+          "CreditCards"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CreditCardResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/credit-cards/{accountId}": {
+      "put": {
+        "tags": [
+          "CreditCards"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCreditCardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCreditCardRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/credit-cards/{accountId}/bills": {
+      "get": {
+        "tags": [
+          "CreditCards"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bills/{billId}/payments": {
+      "post": {
+        "tags": [
+          "CreditCards"
+        ],
+        "parameters": [
+          {
+            "name": "billId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayBillRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayBillRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1021,6 +1237,56 @@
           "creditCard"
         ]
       },
+      "BillResponse": {
+        "required": [
+          "id",
+          "accountId",
+          "closingDate",
+          "dueDate",
+          "status",
+          "total",
+          "paid"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "closingDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BillStatus"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "paid": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BillStatus": {
+        "enum": [
+          "future",
+          "open",
+          "closed",
+          "paid"
+        ]
+      },
       "BrandColor": {
         "enum": [
           "indigo",
@@ -1144,6 +1410,46 @@
         },
         "additionalProperties": false
       },
+      "CreateInstallmentPurchaseRequest": {
+        "required": [
+          "accountId",
+          "categoryId",
+          "total",
+          "count",
+          "date",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateTransactionRequest": {
         "required": [
           "accountId",
@@ -1198,6 +1504,63 @@
         },
         "additionalProperties": false
       },
+      "CreditCardResponse": {
+        "required": [
+          "accountId",
+          "name",
+          "currencyCode",
+          "limit",
+          "closingDay",
+          "dueDay",
+          "usedLimit"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "limit": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "closingDay": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "dueDay": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "usedLimit": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The settings are null until the user fills them in. The used limit includes future installments."
+      },
+      "DeleteScope": {
+        "enum": [
+          "all",
+          "future"
+        ]
+      },
       "EnableTwoFactorRequest": {
         "required": [
           "code"
@@ -1209,6 +1572,49 @@
           }
         },
         "additionalProperties": false
+      },
+      "InstallmentPurchaseResponse": {
+        "required": [
+          "id",
+          "accountId",
+          "description",
+          "total",
+          "count",
+          "chargedCount",
+          "remaining"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chargedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remaining": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "An installment is charged when its bill closes. The remaining amount is what was not charged yet."
       },
       "LanguagePreference": {
         "enum": [
@@ -1254,6 +1660,33 @@
           "signedIn",
           "twoFactorRequired"
         ]
+      },
+      "PayBillRequest": {
+        "required": [
+          "fromAccountId",
+          "amount",
+          "date",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "fromAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "PreferencesDto": {
         "required": [
@@ -1333,6 +1766,29 @@
         },
         "additionalProperties": false,
         "description": "Shown only once: the user stores them to enter without the authenticator app."
+      },
+      "SaveCreditCardRequest": {
+        "required": [
+          "limit",
+          "closingDay",
+          "dueDay"
+        ],
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "format": "double"
+          },
+          "closingDay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueDay": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "SessionResponse": {
         "required": [
@@ -1432,7 +1888,10 @@
           "amount",
           "date",
           "description",
-          "transferId"
+          "transferId",
+          "installmentPurchaseId",
+          "installmentNumber",
+          "installmentCount"
         ],
         "type": "object",
         "properties": {
@@ -1468,6 +1927,27 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "installmentPurchaseId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "installmentNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "installmentCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -1613,6 +2093,12 @@
     },
     {
       "name": "Preferences"
+    },
+    {
+      "name": "Installments"
+    },
+    {
+      "name": "CreditCards"
     },
     {
       "name": "Categories"

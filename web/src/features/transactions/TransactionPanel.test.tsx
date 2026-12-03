@@ -13,6 +13,9 @@ const transaction = {
   date: '2026-12-02',
   description: 'iFood',
   transferId: null,
+  installmentPurchaseId: null,
+  installmentNumber: null,
+  installmentCount: null,
 }
 const category = (id: string, name: string, kind: string) => ({
   id,
@@ -84,4 +87,42 @@ test('does not let the amount of a transfer change, and offers to undo it', asyn
 
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(sent.map(({ path }) => path)).toEqual(['/api/transfers/x'])
+})
+
+const installment = {
+  ...transaction,
+  amount: -250,
+  description: 'Notebook',
+  installmentPurchaseId: 'nb',
+  installmentNumber: 1,
+  installmentCount: 12,
+}
+
+test('locks the date of an installment and deletes only the future ones when asked', async () => {
+  const sent = mockApi({
+    ...responses,
+    '/api/installment-purchases/nb': [204, null],
+  })
+  const onClose = vi.fn()
+  renderWithApi(
+    <TransactionPanel transaction={installment} onClose={onClose} />,
+  )
+  expect(screen.getByLabelText('Data')).toBeDisabled()
+  expect(
+    screen.queryByRole('button', { name: 'Excluir' }),
+  ).not.toBeInTheDocument()
+
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Excluir compra parcelada' }),
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Só as futuras' }))
+
+  await waitFor(() => expect(onClose).toHaveBeenCalled())
+  expect(sent).toEqual([
+    {
+      path: '/api/installment-purchases/nb',
+      query: '?scope=future',
+      body: null,
+    },
+  ])
 })

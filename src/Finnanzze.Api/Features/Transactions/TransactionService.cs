@@ -1,5 +1,7 @@
 using System.Linq.Expressions;
 using Finnanzze.Api.Data;
+using Finnanzze.Api.Features.CreditCards;
+using Finnanzze.Api.Features.Transfers;
 using Finnanzze.Api.Users;
 using Finnanzze.Domain.Common;
 using Finnanzze.Domain.Transactions;
@@ -7,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Finnanzze.Api.Features.Transactions;
 
-public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser currentUser)
+public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser currentUser, BillAssigner billAssigner, TransferUndoer transferUndoer)
 {
     public async Task<TransactionPage> ListAsync(ListTransactionsRequest request, CancellationToken cancellationToken)
     {
@@ -15,6 +17,7 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
             .Where(transaction => request.From == null || transaction.Date >= request.From)
             .Where(transaction => request.To == null || transaction.Date <= request.To)
             .Where(transaction => request.AccountId == null || transaction.AccountId == request.AccountId)
+            .Where(transaction => request.BillId == null || transaction.BillId == request.BillId)
             .Where(transaction => request.CategoryId == null || transaction.CategoryId == request.CategoryId);
 
         var totalItems = await query.CountAsync(cancellationToken);
@@ -64,6 +67,7 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
         }
 
         transaction.Value.Categorize(request.CategoryId);
+        await billAssigner.AssignByDateAsync(request.AccountId, [transaction.Value], cancellationToken);
         db.Add(transaction.Value);
         await db.SaveChangesAsync(cancellationToken);
         return await GetAsync(transaction.Value.Id, cancellationToken);
@@ -82,8 +86,11 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
             return Result.Failure<TransactionResponse>(TransactionErrors.UnknownCategory);
         }
 
+        var isTransfer = await FindTransferAsync(id, cancellationToken) is not null;
+        var dateChanged = request.Date != transaction.Date;
+
         // Changing one side alone would leave the two sides of the transfer with different amounts
-        if (request.Amount != transaction.Amount && await FindTransferAsync(id, cancellationToken) is not null)
+        if (request.Amount != transaction.Amount && isTransfer)
         {
             return Result.Failure<TransactionResponse>(TransactionErrors.InTransfer);
         }
@@ -91,6 +98,11 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
         if (transaction.Update(request.Amount, request.Date, request.Description) is { } error)
         {
             return Result.Failure<TransactionResponse>(error);
+        }
+
+        if (dateChanged && !isTransfer)
+        {
+            await billAssigner.AssignByDateAsync(transaction.AccountId, [transaction], cancellationToken);
         }
 
         transaction.Categorize(request.CategoryId);
@@ -107,9 +119,15 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
             return TransactionErrors.NotFound;
         }
 
+        // The whole purchase is deleted by its own endpoint, which asks what to do with the rest
+        if (transaction.InstallmentPurchaseId is not null)
+        {
+            return TransactionErrors.InInstallments;
+        }
+
         if (await FindTransferAsync(id, cancellationToken) is { } transfer)
         {
-            db.Remove(transfer);
+            await transferUndoer.UndoAsync(transfer, cancellationToken);
         }
 
         db.Remove(transaction);
@@ -137,5 +155,11 @@ public sealed class TransactionService(FinnanzzeDbContext db, ICurrentUser curre
             .Where(transfer => transfer.OutgoingTransactionId == transaction.Id
                 || transfer.IncomingTransactionId == transaction.Id)
             .Select(transfer => (Guid?)transfer.Id)
+            .FirstOrDefault(),
+        transaction.InstallmentPurchaseId,
+        transaction.InstallmentNumber,
+        db.InstallmentPurchases
+            .Where(purchase => purchase.Id == transaction.InstallmentPurchaseId)
+            .Select(purchase => (int?)purchase.Count)
             .FirstOrDefault());
 }

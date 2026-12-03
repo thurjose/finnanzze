@@ -6,8 +6,8 @@ function useTransactionChange() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      [['transactions'], ['accounts'], ['categories']].map((queryKey) =>
-        queryClient.invalidateQueries({ queryKey }),
+      [['transactions'], ['accounts'], ['categories'], ['cards']].map(
+        (queryKey) => queryClient.invalidateQueries({ queryKey }),
       ),
     )
 }

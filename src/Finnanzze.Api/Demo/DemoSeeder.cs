@@ -1,6 +1,8 @@
 using Finnanzze.Api.Data;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
+using Finnanzze.Domain.CreditCards;
+using Finnanzze.Domain.Installments;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +15,8 @@ public static class DemoSeeder
 
     // The invented descriptions are in Portuguese, so the categories are too
     private const string Culture = "pt-BR";
+
+    private const string BillPayment = "Pagamento da fatura";
 
     // Icons identify the default categories in any language
     private static readonly MonthlyItem[] MonthlyItems =
@@ -39,8 +43,13 @@ public static class DemoSeeder
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
         var card = Account.Create(userId, "Cartão Banco B", AccountType.CreditCard, "BRL", 0m).Value;
 
+        var creditCard = CreditCard.Create(userId, card.Id, 5000.00m, closingDay: 25, dueDay: 5).Value;
+        var bills = new List<Bill>();
+        var cardTransactions = new List<Transaction>();
+
         db.AddRange(categories);
         db.AddRange(bankA, bankB, card);
+        db.Add(creditCard);
 
         var currentMonth = new DateOnly(today.Year, today.Month, 1);
 
@@ -67,13 +76,55 @@ public static class DemoSeeder
             db.AddRange(outgoing, incoming, Transfer.Create(outgoing, incoming).Value);
         }
 
+        // Started three months ago, so the progress shows installments already charged
+        var notebook = InstallmentPurchase.Create(
+            userId,
+            card.Id,
+            categories.First(category => category.Icon == "shopping-bag").Id,
+            3600.00m,
+            12,
+            currentMonth.AddMonths(-3).AddDays(8),
+            "Notebook").Value;
+        creditCard.AssignInstallments(bills, notebook.Installments);
+        db.Add(notebook.Purchase);
+        db.AddRange(notebook.Installments);
+        cardTransactions.AddRange(notebook.Installments);
+
+        PayBillsAlreadyDue();
+        db.AddRange(bills);
         await db.SaveChangesAsync(cancellationToken);
 
         void AddIfNotInTheFuture(Transaction transaction)
         {
-            if (transaction.Date <= today)
+            if (transaction.Date > today)
             {
-                db.Add(transaction);
+                return;
+            }
+
+            if (transaction.AccountId == card.Id)
+            {
+                transaction.AssignToBill(creditCard.FindOrAddBill(bills, transaction.Date).Id);
+                cardTransactions.Add(transaction);
+            }
+
+            db.Add(transaction);
+        }
+
+        // Paid in full on the due day, so the last closed bill, still to pay, is the one the screen points at
+        void PayBillsAlreadyDue()
+        {
+            foreach (var bill in bills.Where(bill => bill.DueDate < today))
+            {
+                var total = -cardTransactions.Where(item => item.BillId == bill.Id).Sum(item => item.Amount);
+
+                if (total <= 0)
+                {
+                    continue;
+                }
+
+                var outgoing = Transaction.Create(userId, bankA.Id, -total, bill.DueDate, BillPayment).Value;
+                var incoming = Transaction.Create(userId, card.Id, total, bill.DueDate, BillPayment).Value;
+                db.AddRange(outgoing, incoming, Transfer.Create(outgoing, incoming, bill.Id).Value);
             }
         }
     }

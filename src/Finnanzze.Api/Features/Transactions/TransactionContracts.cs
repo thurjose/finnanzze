@@ -11,10 +11,15 @@ public sealed record ListTransactionsRequest(
     DateOnly? To,
     Guid? AccountId,
     Guid? CategoryId,
+    Guid? BillId = null,
     int Page = 1,
     int PageSize = 50);
 
 public sealed record TransactionResponse(
-    Guid Id, Guid AccountId, Guid? CategoryId, decimal Amount, DateOnly Date, string Description, Guid? TransferId);
+    Guid Id, Guid AccountId, Guid? CategoryId, decimal Amount, DateOnly Date, string Description,
+    Guid? TransferId,
+    Guid? InstallmentPurchaseId,
+    int? InstallmentNumber,
+    int? InstallmentCount);
 
 public sealed record TransactionPage(IReadOnlyList<TransactionResponse> Items, int Page, int PageSize, int TotalItems);

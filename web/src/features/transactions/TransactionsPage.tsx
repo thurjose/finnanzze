@@ -167,6 +167,8 @@ function TransactionRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">
           {transaction.description}
+          {transaction.installmentNumber &&
+            ` (${transaction.installmentNumber}/${transaction.installmentCount})`}
         </span>
         <span className="text-muted-foreground block truncate text-xs">
           {isTransfer ? (
