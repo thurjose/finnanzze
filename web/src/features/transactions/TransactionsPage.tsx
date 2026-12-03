@@ -1,28 +1,15 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import {
-  ArrowLeftRight,
-  ChevronLeft,
-  ChevronRight,
-  CircleHelp,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorKey, read, type Schemas } from '@/api/client'
-import { ListRow } from '@/components/ListPage'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import {
-  addMonths,
-  currentMonth,
-  formatDate,
-  formatMoney,
-  monthName,
-  monthRange,
-} from '@/lib/format'
+import { addMonths, currentMonth, monthName, monthRange } from '@/lib/format'
 import { useAccounts } from '@/features/accounts/queries'
-import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { useCategories } from '@/features/categories/queries'
 import { TransactionPanel } from './TransactionPanel'
+import { TransactionRow } from './TransactionRow'
 
 export function TransactionsPage() {
   const { t, i18n } = useTranslation()
@@ -135,60 +122,5 @@ export function TransactionsPage() {
         />
       )}
     </>
-  )
-}
-
-interface TransactionRowProps {
-  transaction: Schemas['TransactionResponse']
-  onClick: () => void
-  account?: Schemas['AccountResponse']
-  category?: Schemas['CategoryResponse']
-}
-
-function TransactionRow({
-  transaction,
-  onClick,
-  account,
-  category,
-}: TransactionRowProps) {
-  const { t } = useTranslation()
-  const isTransfer = transaction.transferId !== null
-  const isIncome = transaction.amount > 0 && !isTransfer
-  const amount = formatMoney(
-    Math.abs(transaction.amount),
-    account?.currencyCode,
-  )
-
-  return (
-    <ListRow onClick={onClick}>
-      <CategoryIcon category={isTransfer ? undefined : category}>
-        {isTransfer ? <ArrowLeftRight /> : <CircleHelp />}
-      </CategoryIcon>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">
-          {transaction.description}
-          {transaction.installmentNumber &&
-            ` (${transaction.installmentNumber}/${transaction.installmentCount})`}
-        </span>
-        <span className="text-muted-foreground block truncate text-xs">
-          {isTransfer ? (
-            t('transactions.transfer')
-          ) : category ? (
-            category.name
-          ) : (
-            <span className="text-warning font-medium">
-              {t('transactions.noCategory')}
-            </span>
-          )}
-          {` · ${formatDate(transaction.date)} · ${account?.name}`}
-        </span>
-      </span>
-      <span
-        className={`text-sm font-semibold whitespace-nowrap tabular-nums ${isIncome ? 'text-income' : isTransfer ? 'text-muted-foreground' : ''}`}
-      >
-        {transaction.amount > 0 ? '+' : '−'}
-        {amount}
-      </span>
-    </ListRow>
   )
 }

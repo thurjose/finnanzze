@@ -265,6 +265,25 @@
         }
       }
     },
+    "/api/summary": {
+      "get": {
+        "tags": [
+          "Summary"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/quick-text": {
       "post": {
         "tags": [
@@ -1333,6 +1352,27 @@
         },
         "additionalProperties": false
       },
+      "CategorySpendingResponse": {
+        "required": [
+          "categoryId",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "ChangePasswordRequest": {
         "required": [
           "currentPassword",
@@ -1660,6 +1700,59 @@
           "signedIn",
           "twoFactorRequired"
         ]
+      },
+      "MonthSummaryResponse": {
+        "required": [
+          "month",
+          "today",
+          "income",
+          "expenses",
+          "previousExpenses",
+          "categories",
+          "uncategorized"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "First day of the month.",
+            "format": "date"
+          },
+          "today": {
+            "type": "string",
+            "description": "The last day counted.",
+            "format": "date"
+          },
+          "income": {
+            "type": "number",
+            "description": "Money in, without transfers.",
+            "format": "double"
+          },
+          "expenses": {
+            "type": "number",
+            "description": "Money out, without transfers and less the refunds.",
+            "format": "double"
+          },
+          "previousExpenses": {
+            "type": "number",
+            "description": "Money out in the previous month, up to the same day.",
+            "format": "double"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategorySpendingResponse"
+            },
+            "description": "Spending per category, the highest first. A null id is the spending without category."
+          },
+          "uncategorized": {
+            "type": "integer",
+            "description": "Transactions of the month without category, waiting for a review.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The current month up to today, in reais (D-108)."
       },
       "PayBillRequest": {
         "required": [
@@ -2087,6 +2180,9 @@
     },
     {
       "name": "Transactions"
+    },
+    {
+      "name": "Summary"
     },
     {
       "name": "QuickText"
