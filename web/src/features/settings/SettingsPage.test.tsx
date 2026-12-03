@@ -7,6 +7,12 @@ import { startAppearance } from './appearance'
 import { SettingsPage } from './SettingsPage'
 
 const saved = { theme: 'light', color: 'indigo', language: 'portuguese' }
+const notificationSettings: Parameters<typeof mockApi>[0] = {
+  '/api/notifications/settings': [
+    200,
+    { pushAvailable: false, emailAvailable: false, topics: [] },
+  ],
+}
 
 beforeEach(async () => {
   localStorage.clear()
@@ -65,6 +71,7 @@ test('changes the language of the interface', async () => {
 
 test('goes back to the previous choice when the server refuses', async () => {
   mockApi({
+    ...notificationSettings,
     'GET /api/preferences': [200, saved],
     'PUT /api/preferences': [500, {}],
   })

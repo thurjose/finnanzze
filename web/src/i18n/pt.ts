@@ -238,4 +238,79 @@ export const pt = {
   'home.toReview_one': '1 lançamento sem categoria este mês',
   'home.toReview_other': '{{count}} lançamentos sem categoria este mês',
   'home.review': 'Revisar',
+  'notices.title': 'Avisos',
+  'notices.open_zero': 'Avisos',
+  'notices.open_one': 'Avisos, 1 não lido',
+  'notices.open_other': 'Avisos, {{count}} não lidos',
+  'notices.empty': 'Nenhum aviso por enquanto.',
+  'notices.readAll': 'Marcar todos como lidos',
+  'notices.unread': 'Não lido',
+  'notices.billClosing': 'A fatura do {{subject}} fecha em {{date}}',
+  'notices.billClosingBody': 'Valor até agora: {{amount}}.',
+  'notices.billDue': 'A fatura do {{subject}} vence em {{date}}',
+  'notices.billDueBody': 'Falta pagar {{amount}}.',
+  'notices.newDevice': 'Login num dispositivo novo',
+  'notices.newDeviceBody':
+    '{{device}} entrou na sua conta. Se não foi você, troque a senha e saia de todos os dispositivos.',
+  'notices.unknownDevice': 'Um dispositivo',
+  'notices.syncFailed': 'A sincronização com o banco falhou',
+  'notices.syncFailedBody': 'Podem faltar lançamentos novos.',
+  'notices.authorizationExpiring':
+    'A autorização do Meu Pluggy vence em {{date}}',
+  'notices.authorizationExpiringBody':
+    'Renove para os lançamentos continuarem chegando.',
+  'notices.authorizationExpired': 'A autorização do Meu Pluggy venceu',
+  'notices.authorizationExpiredBody': 'Os lançamentos pararam de chegar.',
+  'notifications.title': 'Notificações',
+  'notifications.hint':
+    'Os avisos sempre aparecem no sino. Aqui você escolhe se eles também chegam por notificação e por e-mail.',
+  'notifications.topic.sync': 'Falha na sincronização',
+  'notifications.topic.authorization': 'Autorização do banco',
+  'notifications.topic.bills': 'Faturas',
+  'notifications.topic.newDevice': 'Login num dispositivo novo',
+  'notifications.push': 'Notificação',
+  'notifications.email': 'E-mail',
+  'notifications.pushUnavailable':
+    'As notificações estão desligadas no servidor (faltam as chaves VAPID).',
+  'notifications.emailUnavailable':
+    'O e-mail está desligado no servidor (falta configurar o SMTP).',
+  'notifications.pushUnsupported':
+    'Este navegador não recebe notificações. No iPhone, instale o app na tela de início.',
+  'notifications.pushDenied':
+    'As notificações foram bloqueadas neste navegador. Libere nas configurações do site.',
+  'notifications.enablePush': 'Receber notificações neste dispositivo',
+  'notifications.disablePush': 'Parar neste dispositivo',
+  'notifications.pushOn': 'Este dispositivo recebe notificações.',
+  'notifications.test': 'Enviar um teste',
+  'notifications.testSent_zero': 'Nenhum dispositivo recebe notificações.',
+  'notifications.testSent_one': 'Teste enviado para 1 dispositivo.',
+  'notifications.testSent_other': 'Teste enviado para {{count}} dispositivos.',
+  'notifications.testSentEmail': 'O e-mail também foi enviado.',
+  'notifications.turnOffTitle': 'Desligar este aviso?',
+  'notifications.turnOffHint':
+    '“{{topic}}” é um aviso importante. Desligado, ele só aparece no sino, sem notificação nem e-mail.',
+  'notifications.turnOff': 'Desligar',
+  'notifications.cancel': 'Manter ligado',
+  'notifications.enabled': 'Ligado',
+  'forgot.link': 'Esqueci minha senha',
+  'forgot.title': 'Esqueci minha senha',
+  'forgot.hint':
+    'Digite o e-mail da conta. Se ele estiver certo, chega um link para criar uma senha nova.',
+  'forgot.submit': 'Enviar link',
+  'forgot.sent':
+    'Se o e-mail for o da conta, o link chega em instantes. Ele vale por 1 hora.',
+  'forgot.back': 'Voltar para o login',
+  'reset.title': 'Criar uma senha nova',
+  'reset.hint':
+    'Pelo menos 12 caracteres. A verificação em duas etapas continua ligada.',
+  'reset.submit': 'Salvar senha',
+  'reset.done': 'Senha alterada. Entre com a senha nova.',
+  'reset.signIn': 'Ir para o login',
+  'error.auth.invalid_reset_link':
+    'Este link venceu ou já foi usado. Peça outro em "Esqueci minha senha".',
+  'error.notification.no_channel':
+    'Escolha pelo menos um canal, ou desligue o aviso.',
+  'error.notification.not_found': 'Este aviso não existe mais.',
+  'error.push.invalid_endpoint': 'O navegador mandou um endereço inválido.',
+  'error.push.invalid_key': 'O navegador mandou uma chave inválida.',
 }

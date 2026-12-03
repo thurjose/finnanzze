@@ -6,6 +6,7 @@ import { errorKey } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLogout } from '@/features/auth/session'
+import { NotificationSection } from '@/features/notifications/NotificationSection'
 import { useChangePreferences, usePreferences } from './preferences'
 import { SecuritySection } from './SecuritySection'
 
@@ -141,6 +142,8 @@ export function SettingsPage() {
             ))}
           </div>
         </Section>
+
+        <NotificationSection />
 
         <SecuritySection />
 
