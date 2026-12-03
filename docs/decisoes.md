@@ -139,6 +139,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-106: Bibliotecas e padrões do front](#d-106-bibliotecas-e-padrões-do-front)
 - [D-107: Cartões, faturas e parcelas](#d-107-cartões-faturas-e-parcelas)
 - [D-108: Tela inicial e resumo do mês](#d-108-tela-inicial-e-resumo-do-mês)
+- [D-109: Notificações, e-mail e recuperação de senha](#d-109-notificações-e-mail-e-recuperação-de-senha)
 
 ---
 
@@ -1375,4 +1376,22 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - A tela inicial vira a página `/`, e Lançamentos vai para `/transactions`.
   - A tela de Cartões mantém as barras em CSS, porque lá cada barra é um botão que abre a fatura.
   - O app fica mais pesado. Cada tela passa a carregar só quando é aberta.
+
+### D-109: Notificações, e-mail e recuperação de senha
+- **Data:** 2026-12-03
+- **Status:** decidida
+- **Decisão:**
+  - **Web Push:** biblioteca Lib.Net.Http.WebPush (MIT). No .NET 10 ela usa a criptografia nativa, sem BouncyCastle.
+  - **E-mail:** MailKit (MIT), por SMTP.
+  - **E-mail no desenvolvimento:** Mailpit (MIT) no compose, que recebe os e-mails e mostra numa página local. Muda a D-080, que deixava só o PostgreSQL no compose.
+  - **Fatura:** um aviso 3 dias antes do fechamento, com o valor atual, e outro 3 dias antes do vencimento, que não sai se a fatura já foi paga.
+- **Alternativas consideradas:** WebPush/web-push-csharp (MPL-2.0 e Portable.BouncyCastle de 2021); Web Push escrito à mão; System.Net.Mail (não recomendado pela Microsoft para código novo); e-mail só no log; avisar 1 dia antes; dias configuráveis.
+- **Motivo:** bibliotecas MIT, mantidas e sem dependência abandonada. O Mailpit deixa testar o link de redefinição de verdade sem mandar e-mail.
+- **Consequências** (decididas por recomendação):
+  - Os avisos de sincronização e de autorização da Pluggy entram no catálogo e nas preferências agora, mas só disparam na etapa 9.
+  - Os avisos dentro do app ficam numa lista aberta por um sino no topo da página, com o número de não lidos. Eles aparecem sempre, mesmo com o push e o e-mail desligados.
+  - Um dispositivo é reconhecido por um cookie com um identificador aleatório, guardado no banco só como hash. Entrar sem esse cookie gera o aviso de login novo, com o navegador e o sistema, mas sem o IP.
+  - Um job diário (D-038) gera os avisos de fatura, e cada aviso sai uma vez só por fatura.
+  - O "esqueci minha senha" só aparece com o SMTP configurado. A resposta é a mesma exista o e-mail ou não, e a redefinição não desliga o 2FA (D-055).
+  - Sem as chaves VAPID, o canal de push fica indisponível na tela, como o de e-mail sem SMTP (D-070).
 
