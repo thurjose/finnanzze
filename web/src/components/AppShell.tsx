@@ -11,6 +11,7 @@ import {
 import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useMatch } from 'react-router'
+import { NoticesButton } from '@/features/notifications/NoticesButton'
 import { QuickPanel } from '@/features/transactions/QuickPanel'
 import { usePreferences } from '@/features/settings/preferences'
 import { Button } from './ui/button'
@@ -30,10 +31,10 @@ export function AppShell() {
         aria-label={t('nav.label')}
         className="bg-card fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:flex md:h-dvh md:flex-col md:items-stretch md:gap-1 md:border-t-0 md:border-r md:p-4"
       >
-        <p className="font-display order-first mb-4 hidden items-center gap-2 px-2 text-xl font-bold tracking-tight md:flex">
-          <img src="/favicon.svg" alt="" className="size-7" />
-          Finnanzze
-        </p>
+        <div className="order-first mb-4 hidden items-center justify-between md:flex">
+          <Logo />
+          <NoticesButton />
+        </div>
         <NavItem to="/" icon={House} label={t('home.title')} />
         <NavItem
           to="/transactions"
@@ -63,6 +64,11 @@ export function AppShell() {
         />
         <NavItem to="/settings" icon={Settings} label={t('settings.title')} />
       </nav>
+      {/* On the phone the bar at the bottom has no room for the bell, so it goes on top */}
+      <header className="flex items-center justify-between px-4 pt-3 md:hidden">
+        <Logo />
+        <NoticesButton />
+      </header>
       <main
         className={`mx-auto w-full p-4 pb-28 md:p-8 ${isHome ? 'max-w-6xl' : 'max-w-3xl'}`}
       >
@@ -81,6 +87,15 @@ export function AppShell() {
         <QuickPanel onClose={() => setIsQuickPanelOpen(false)} />
       )}
     </div>
+  )
+}
+
+function Logo() {
+  return (
+    <p className="font-display flex items-center gap-2 px-2 text-xl font-bold tracking-tight">
+      <img src="/favicon.svg" alt="" className="size-7" />
+      Finnanzze
+    </p>
   )
 }
 

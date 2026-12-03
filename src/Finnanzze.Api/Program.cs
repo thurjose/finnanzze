@@ -6,6 +6,7 @@ using Finnanzze.Api.Features.Auth;
 using Finnanzze.Api.Features.Categories;
 using Finnanzze.Api.Features.CreditCards;
 using Finnanzze.Api.Features.Installments;
+using Finnanzze.Api.Features.Notifications;
 using Finnanzze.Api.Features.Preferences;
 using Finnanzze.Api.Features.Summary;
 using Finnanzze.Api.Features.Transactions;
@@ -28,10 +29,12 @@ builder.Services.AddSerilog(
 builder.Services.AddApi();
 builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddSecurity(builder.Configuration, builder.Environment);
+builder.Services.AddNotifications(builder.Configuration);
 builder.Services.AddSingleton<SetupCode>();
 builder.Services.AddScoped<SetupService>();
 builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<TwoFactorService>();
+builder.Services.AddScoped<PasswordResetService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<BillAssigner>();
@@ -52,6 +55,8 @@ switch (args)
         return await SeedDemoCommand.RunAsync(app.Services, Console.Out);
     case [ResetAccessCommand.Name]:
         return await ResetAccessCommand.RunAsync(app.Services, Console.Out);
+    case [VapidKeysCommand.Name]:
+        return await VapidKeysCommand.RunAsync(Console.Out);
 }
 
 // First, so that it also measures and records the requests that end in an error

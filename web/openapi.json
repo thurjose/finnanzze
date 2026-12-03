@@ -369,6 +369,199 @@
         }
       }
     },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "The latest notices, newest first.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/notifications/settings": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/settings/{topic}": {
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NotificationTopic"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTopicSettingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTopicSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicSettingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/test": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Sends a test through every channel available, whatever the settings.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/push-subscriptions": {
+      "put": {
+        "tags": [
+          "PushSubscriptions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePushSubscriptionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePushSubscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "PushSubscriptions"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletePushSubscriptionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletePushSubscriptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/installment-purchases": {
       "get": {
         "tags": [
@@ -893,6 +1086,61 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Always 204, so the answer does not tell whether the email belongs to the account.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1595,6 +1843,18 @@
         "additionalProperties": false,
         "description": "The settings are null until the user fills them in. The used limit includes future installments."
       },
+      "DeletePushSubscriptionRequest": {
+        "required": [
+          "endpoint"
+        ],
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "DeleteScope": {
         "enum": [
           "all",
@@ -1608,6 +1868,18 @@
         "type": "object",
         "properties": {
           "code": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ForgotPasswordRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
             "type": "string"
           }
         },
@@ -1754,6 +2026,111 @@
         "additionalProperties": false,
         "description": "The current month up to today, in reais (D-108)."
       },
+      "NotificationResponse": {
+        "required": [
+          "id",
+          "type",
+          "topic",
+          "subject",
+          "amount",
+          "date",
+          "createdAt",
+          "isRead"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NotificationType"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/NotificationTopic"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isRead": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A notice with its values. The app writes the text in the language of the screen."
+      },
+      "NotificationSettingsResponse": {
+        "required": [
+          "pushAvailable",
+          "emailAvailable",
+          "pushPublicKey",
+          "topics"
+        ],
+        "type": "object",
+        "properties": {
+          "pushAvailable": {
+            "type": "boolean",
+            "description": "False when the instance has no VAPID keys."
+          },
+          "emailAvailable": {
+            "type": "boolean",
+            "description": "False when the instance has no SMTP server."
+          },
+          "pushPublicKey": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the browser needs to subscribe, when push is available."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicSettingResponse"
+            },
+            "description": "Every topic, with its default when the user never changed it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NotificationTopic": {
+        "enum": [
+          "sync",
+          "authorization",
+          "bills",
+          "newDevice"
+        ],
+        "description": "The rows of the preferences screen (D-071, D-072). Every one of them is critical in the MVP."
+      },
+      "NotificationType": {
+        "enum": [
+          "syncFailed",
+          "authorizationExpiring",
+          "authorizationExpired",
+          "billClosing",
+          "billDue",
+          "newDevice"
+        ],
+        "description": "What happened. Each type belongs to one topic, whose preferences decide where it goes."
+      },
       "PayBillRequest": {
         "required": [
           "fromAccountId",
@@ -1860,6 +2237,28 @@
         "additionalProperties": false,
         "description": "Shown only once: the user stores them to enter without the authenticator app."
       },
+      "ResetPasswordRequest": {
+        "required": [
+          "userId",
+          "token",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user id and the token come from the link in the email."
+      },
       "SaveCreditCardRequest": {
         "required": [
           "limit",
@@ -1883,29 +2282,59 @@
         },
         "additionalProperties": false
       },
+      "SavePushSubscriptionRequest": {
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ],
+        "type": "object",
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "p256dh": {
+            "type": "string"
+          },
+          "auth": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "description": "What the browser gives when it subscribes (PushSubscription.toJSON())."
+      },
       "SessionResponse": {
         "required": [
           "needsSetup",
           "isSignedIn",
           "email",
-          "twoFactorEnabled"
+          "twoFactorEnabled",
+          "canResetByEmail"
         ],
         "type": "object",
         "properties": {
           "needsSetup": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True until the account is created."
           },
           "isSignedIn": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True when the request carries a valid session."
           },
           "email": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "The email of the account, only when signed in."
           },
           "twoFactorEnabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the account asks for the authenticator code."
+          },
+          "canResetByEmail": {
+            "type": "boolean",
+            "description": "Whether the server can send email, and so offer \"forgot my password\" (D-055)."
           }
         },
         "additionalProperties": false,
@@ -1936,12 +2365,53 @@
         "additionalProperties": false,
         "description": "The language names the default categories: pt-BR, or anything else for English."
       },
+      "TestNotificationResponse": {
+        "required": [
+          "devices",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "email": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "ThemePreference": {
         "enum": [
           "auto",
           "light",
           "dark"
         ]
+      },
+      "TopicSettingResponse": {
+        "required": [
+          "topic",
+          "isEnabled",
+          "push",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/NotificationTopic"
+          },
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "TransactionPage": {
         "required": [
@@ -2142,6 +2612,26 @@
         },
         "additionalProperties": false
       },
+      "UpdateTopicSettingRequest": {
+        "required": [
+          "isEnabled",
+          "push",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean"
+          },
+          "push": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateTransactionRequest": {
         "required": [
           "categoryId",
@@ -2189,6 +2679,12 @@
     },
     {
       "name": "Preferences"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "PushSubscriptions"
     },
     {
       "name": "Installments"

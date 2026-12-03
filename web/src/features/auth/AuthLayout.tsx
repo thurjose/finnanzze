@@ -16,10 +16,8 @@ interface AuthFormProps {
   footer?: ReactNode
 }
 
-/** The card shared by the setup, sign-in and code pages. */
-export function AuthForm(props: AuthFormProps) {
-  const { t } = useTranslation()
-
+/** The page around the cards of the setup, the sign-in and the password. */
+function AuthPage({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center p-4">
       <div className="w-full max-w-sm">
@@ -27,30 +25,64 @@ export function AuthForm(props: AuthFormProps) {
           <img src="/favicon.svg" alt="" className="size-8" />
           Finnanzze
         </p>
-        <form
-          className="bg-card grid gap-4 rounded-xl border p-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            props.onSubmit(new FormData(event.currentTarget))
-          }}
-        >
-          <h1 className="text-xl">{props.title}</h1>
-          {props.hint && (
-            <p className="text-muted-foreground text-sm">{props.hint}</p>
-          )}
-          {props.children}
-          {props.error != null && (
-            <p role="alert" className="text-destructive text-sm">
-              {t(errorKey(props.error))}
-            </p>
-          )}
-          <Button type="submit" size="lg" disabled={props.isPending}>
-            {props.submitLabel}
-          </Button>
-          {props.footer}
-        </form>
+        {children}
       </div>
     </main>
+  )
+}
+
+/** A card with only a message, for the end of a flow. */
+export function AuthMessage({
+  title,
+  text,
+  children,
+}: {
+  title: string
+  text: string
+  children: ReactNode
+}) {
+  return (
+    <AuthPage>
+      <div className="bg-card grid gap-4 rounded-xl border p-6">
+        <h1 className="text-xl">{title}</h1>
+        <p role="status" className="text-sm">
+          {text}
+        </p>
+        {children}
+      </div>
+    </AuthPage>
+  )
+}
+
+/** The card shared by the setup, sign-in and code pages. */
+export function AuthForm(props: AuthFormProps) {
+  const { t } = useTranslation()
+
+  return (
+    <AuthPage>
+      <form
+        className="bg-card grid gap-4 rounded-xl border p-6"
+        onSubmit={(event) => {
+          event.preventDefault()
+          props.onSubmit(new FormData(event.currentTarget))
+        }}
+      >
+        <h1 className="text-xl">{props.title}</h1>
+        {props.hint && (
+          <p className="text-muted-foreground text-sm">{props.hint}</p>
+        )}
+        {props.children}
+        {props.error != null && (
+          <p role="alert" className="text-destructive text-sm">
+            {t(errorKey(props.error))}
+          </p>
+        )}
+        <Button type="submit" size="lg" disabled={props.isPending}>
+          {props.submitLabel}
+        </Button>
+        {props.footer}
+      </form>
+    </AuthPage>
   )
 }
 

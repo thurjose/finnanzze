@@ -52,3 +52,33 @@ async function fromCacheFirst(request) {
   }
   return response
 }
+
+// A push message from the server (D-070). It carries the text ready, in the language of the user.
+self.addEventListener('push', (event) => {
+  const { title, body, url } = event.data?.json() ?? {}
+  event.waitUntil(
+    self.registration.showNotification(title ?? 'Finnanzze', {
+      body,
+      icon: '/icons/icon-192.png',
+      data: { url: url ?? '/' },
+    }),
+  )
+})
+
+// A click opens the page of the notice, reusing a window of the app that is already open
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const url = new URL(event.notification.data?.url ?? '/', self.location.origin)
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((windows) => {
+        const open = windows.find(
+          (client) => new URL(client.url).origin === url.origin,
+        )
+        return open
+          ? open.navigate(url.href).then((client) => client?.focus())
+          : self.clients.openWindow(url.href)
+      }),
+  )
+})

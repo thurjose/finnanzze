@@ -362,6 +362,283 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest notices, newest first. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotificationSettingsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/settings/{topic}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    topic: components["schemas"]["NotificationTopic"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTopicSettingRequest"];
+                    "application/*+json": components["schemas"]["UpdateTopicSettingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TopicSettingResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notifications/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sends a test through every channel available, whatever the settings. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TestNotificationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SavePushSubscriptionRequest"];
+                    "application/*+json": components["schemas"]["SavePushSubscriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeletePushSubscriptionRequest"];
+                    "application/*+json": components["schemas"]["DeletePushSubscriptionRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/installment-purchases": {
         parameters: {
             query?: never;
@@ -978,6 +1255,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Always 204, so the answer does not tell whether the email belongs to the account. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ForgotPasswordRequest"];
+                    "application/*+json": components["schemas"]["ForgotPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResetPasswordRequest"];
+                    "application/*+json": components["schemas"]["ResetPasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/logout": {
         parameters: {
             query?: never;
@@ -1494,10 +1848,16 @@ export interface components {
             /** Format: double */
             usedLimit: number;
         };
+        DeletePushSubscriptionRequest: {
+            endpoint: string;
+        };
         /** @enum {unknown} */
         DeleteScope: "all" | "future";
         EnableTwoFactorRequest: {
             code: string;
+        };
+        ForgotPasswordRequest: {
+            email: string;
         };
         /** @description An installment is charged when its bill closes. The remaining amount is what was not charged yet. */
         InstallmentPurchaseResponse: {
@@ -1562,6 +1922,41 @@ export interface components {
              */
             uncategorized: number;
         };
+        /** @description A notice with its values. The app writes the text in the language of the screen. */
+        NotificationResponse: {
+            /** Format: uuid */
+            id: string;
+            type: components["schemas"]["NotificationType"];
+            topic: components["schemas"]["NotificationTopic"];
+            subject: string;
+            /** Format: double */
+            amount: null | number;
+            /** Format: date */
+            date: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            isRead: boolean;
+        };
+        NotificationSettingsResponse: {
+            /** @description False when the instance has no VAPID keys. */
+            pushAvailable: boolean;
+            /** @description False when the instance has no SMTP server. */
+            emailAvailable: boolean;
+            /** @description What the browser needs to subscribe, when push is available. */
+            pushPublicKey: null | string;
+            /** @description Every topic, with its default when the user never changed it. */
+            topics: components["schemas"]["TopicSettingResponse"][];
+        };
+        /**
+         * @description The rows of the preferences screen (D-071, D-072). Every one of them is critical in the MVP.
+         * @enum {unknown}
+         */
+        NotificationTopic: "sync" | "authorization" | "bills" | "newDevice";
+        /**
+         * @description What happened. Each type belongs to one topic, whose preferences decide where it goes.
+         * @enum {unknown}
+         */
+        NotificationType: "syncFailed" | "authorizationExpiring" | "authorizationExpired" | "billClosing" | "billDue" | "newDevice";
         PayBillRequest: {
             /** Format: uuid */
             fromAccountId: string;
@@ -1593,6 +1988,13 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        /** @description The user id and the token come from the link in the email. */
+        ResetPasswordRequest: {
+            /** Format: uuid */
+            userId: string;
+            token: string;
+            newPassword: string;
+        };
         SaveCreditCardRequest: {
             /** Format: double */
             limit: number;
@@ -1601,12 +2003,24 @@ export interface components {
             /** Format: int32 */
             dueDay: number;
         };
+        /** @description What the browser gives when it subscribes (PushSubscription.toJSON()). */
+        SavePushSubscriptionRequest: {
+            endpoint: string;
+            p256dh: string;
+            auth: string;
+        };
         /** @description What the front-end needs to choose the first page. The email only appears when signed in. */
         SessionResponse: {
+            /** @description True until the account is created. */
             needsSetup: boolean;
+            /** @description True when the request carries a valid session. */
             isSignedIn: boolean;
+            /** @description The email of the account, only when signed in. */
             email: null | string;
+            /** @description Whether the account asks for the authenticator code. */
             twoFactorEnabled: boolean;
+            /** @description Whether the server can send email, and so offer "forgot my password" (D-055). */
+            canResetByEmail: boolean;
         };
         /** @description The language names the default categories: pt-BR, or anything else for English. */
         SetupRequest: {
@@ -1615,8 +2029,19 @@ export interface components {
             password: string;
             language: string;
         };
+        TestNotificationResponse: {
+            /** Format: int32 */
+            devices: number;
+            email: boolean;
+        };
         /** @enum {unknown} */
         ThemePreference: "auto" | "light" | "dark";
+        TopicSettingResponse: {
+            topic: components["schemas"]["NotificationTopic"];
+            isEnabled: boolean;
+            push: boolean;
+            email: boolean;
+        };
         TransactionPage: {
             items: components["schemas"]["TransactionResponse"][];
             /** Format: int32 */
@@ -1674,6 +2099,11 @@ export interface components {
             name: string;
             icon: string;
             color: string;
+        };
+        UpdateTopicSettingRequest: {
+            isEnabled: boolean;
+            push: boolean;
+            email: boolean;
         };
         UpdateTransactionRequest: {
             /** Format: uuid */

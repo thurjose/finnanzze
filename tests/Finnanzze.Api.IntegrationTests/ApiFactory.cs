@@ -1,4 +1,5 @@
 using Finnanzze.Api.Data;
+using Finnanzze.Api.Features.Notifications;
 using Finnanzze.Api.IntegrationTests.Logging;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Respawn;
 using Serilog.Core;
@@ -34,6 +36,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public Exception? UserFailure { get; set; }
 
     public LogCapture Logs { get; } = new();
+
+    public FakeEmailSender Emails { get; } = new();
+
+    public FakePushSender Pushes { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -88,11 +94,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Database", _database.GetConnectionString());
         builder.UseSetting("Setup:Code", SetupCode);
         builder.UseSetting("RateLimiting:AuthAttemptsPerMinute", "100000");
+        builder.UseSetting("Jobs:Enabled", "false");
         builder.ConfigureTestServices(services =>
         {
             services.AddScoped<ICurrentUser>(provider =>
                 new TestUser(this, provider.GetRequiredService<IHttpContextAccessor>()));
             services.AddSingleton<ILogEventSink>(Logs);
+            services.RemoveAll<IEmailSender>();
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IEmailSender>(Emails);
+            services.AddSingleton<IPushSender>(Pushes);
 
             // The real cost of the hash would only make each test slower
             services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);

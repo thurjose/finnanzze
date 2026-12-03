@@ -4,15 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { api, read } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { text } from '@/lib/form'
-import { AuthForm, Checkbox, Field } from './AuthLayout'
-import { useSessionChange } from './session'
+import { AuthForm, AuthMessage, Checkbox, Field } from './AuthLayout'
+import { useSession, useSessionChange } from './session'
 
 export function LoginPage() {
   const { t } = useTranslation()
   const onSessionChange = useSessionChange()
+  const session = useSession()
   const [codeStep, setCodeStep] = useState<{ keepSignedIn: boolean } | null>(
     null,
   )
+  const [isForgotten, setIsForgotten] = useState(false)
   const login = useMutation({
     mutationFn: (data: FormData) =>
       read(
@@ -37,6 +39,10 @@ export function LoginPage() {
     return <CodeStep keepSignedIn={codeStep.keepSignedIn} />
   }
 
+  if (isForgotten) {
+    return <ForgotPassword onBack={() => setIsForgotten(false)} />
+  }
+
   return (
     <AuthForm
       title={t('login.title')}
@@ -44,6 +50,18 @@ export function LoginPage() {
       isPending={login.isPending}
       error={login.error}
       onSubmit={login.mutate}
+      footer={
+        // Only offered when the server can send email (D-055)
+        session.data?.canResetByEmail && (
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => setIsForgotten(true)}
+          >
+            {t('forgot.link')}
+          </Button>
+        )
+      }
     >
       <Field
         name="email"
@@ -136,6 +154,50 @@ function CodeStep({ keepSignedIn }: { keepSignedIn: boolean }) {
           <Checkbox name="rememberDevice" label={t('login.rememberDevice')} />
         </>
       )}
+    </AuthForm>
+  )
+}
+
+function ForgotPassword({ onBack }: { onBack: () => void }) {
+  const { t } = useTranslation()
+  const send = useMutation({
+    mutationFn: (data: FormData) =>
+      api.POST('/api/auth/forgot-password', {
+        body: { email: text(data, 'email') },
+      }),
+  })
+  const back = (
+    <Button type="button" variant="link" onClick={onBack}>
+      {t('forgot.back')}
+    </Button>
+  )
+
+  // The same answer for any email, as the server gives, so the page does not tell which one is the account's
+  if (send.isSuccess) {
+    return (
+      <AuthMessage title={t('forgot.title')} text={t('forgot.sent')}>
+        {back}
+      </AuthMessage>
+    )
+  }
+
+  return (
+    <AuthForm
+      title={t('forgot.title')}
+      hint={t('forgot.hint')}
+      submitLabel={t('forgot.submit')}
+      isPending={send.isPending}
+      error={send.error}
+      onSubmit={send.mutate}
+      footer={back}
+    >
+      <Field
+        name="email"
+        type="email"
+        label={t('auth.email')}
+        autoComplete="username"
+        autoFocus
+      />
     </AuthForm>
   )
 }

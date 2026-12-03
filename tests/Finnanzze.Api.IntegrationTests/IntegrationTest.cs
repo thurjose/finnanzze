@@ -32,6 +32,8 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await Factory.ResetDatabaseAsync();
+        Factory.Emails.Reset();
+        Factory.Pushes.Reset();
 
         if (StartsWithUser)
         {
@@ -70,6 +72,14 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>());
+    }
+
+    /// <summary>Runs a scoped service the way a job does: outside any request.</summary>
+    protected async Task RunAsync<TService>(Func<TService, Task> action)
+        where TService : notnull
+    {
+        await using var scope = Factory.Services.CreateAsyncScope();
+        await action(scope.ServiceProvider.GetRequiredService<TService>());
     }
 
     protected Task SaveAsync(params object[] entities) => WithDbAsync(db =>

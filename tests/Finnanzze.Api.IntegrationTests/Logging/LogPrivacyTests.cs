@@ -47,12 +47,17 @@ public sealed class LogPrivacyTests(ApiFactory factory) : IntegrationTest(factor
             "/api/auth/login", new { email = $"{Marker}@finnanzze.example", password = Marker, keepSignedIn = false }, CancellationToken);
         using var start = await browser.PostAsync("/api/auth/two-factor/start", null, CancellationToken);
         var key = (await start.ReadAsync<TwoFactorSetupResponse>(HttpStatusCode.OK)).SharedKey;
+        using var forgot = await browser.PostAsJsonAsync("/api/auth/forgot-password", new { email = ApiFactory.Email }, CancellationToken);
+        var resetLink = Factory.Emails.Sent.Single(email => email.Message.Url.StartsWith("/reset-password", StringComparison.Ordinal)).Message.Url;
+        using var reset = await browser.PostAsJsonAsync(
+            "/api/auth/reset-password", new { userId = UserId, token = Marker, newPassword = Marker + Marker }, CancellationToken);
 
         Factory.Logs.AllText.Should().Contain("/api/auth/login")
             .And.NotContain(ApiFactory.Email)
             .And.NotContain(ApiFactory.Password)
             .And.NotContain(Marker)
-            .And.NotContain(key);
+            .And.NotContain(key)
+            .And.NotContain(resetLink.Split("token=")[1]);
     }
 
     [Fact]

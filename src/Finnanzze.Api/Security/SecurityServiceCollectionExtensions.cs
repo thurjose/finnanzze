@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Finnanzze.Api.Common;
+using Finnanzze.Api.Features.Auth;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -59,6 +60,9 @@ public static class SecurityServiceCollectionExtensions
             .AddSignInManager()
             .AddDefaultTokenProviders();
 
+        // The link of "forgot my password" expires soon, because it travels in an email
+        services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+
         // How long a session lives after "sign out everywhere" or a password change on another device
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 
@@ -82,6 +86,13 @@ public static class SecurityServiceCollectionExtensions
                 // An API answers with a status code, and the front-end shows the sign-in page
                 options.Events.OnRedirectToLogin = context =>
                     WriteProblemAsync(context.HttpContext, StatusCodes.Status401Unauthorized, ProblemCodes.Unauthenticated);
+
+                // The session cookie is issued after the password, the 2FA and the recovery code alike
+                if (scheme == IdentityConstants.ApplicationScheme)
+                {
+                    options.Events.OnSignedIn = context => context.HttpContext.RequestServices
+                        .GetRequiredService<DeviceRecognizer>().OnSignedInAsync(context.HttpContext, context.Principal!);
+                }
             });
     }
 

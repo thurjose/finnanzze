@@ -14,5 +14,6 @@ public static class AuthErrors
     public static readonly DomainError WrongPassword = new("auth.wrong_password");
     public static readonly DomainError WrongTwoFactorCode = new("auth.wrong_two_factor_code");
     public static readonly DomainError TwoFactorAlreadyEnabled = new("auth.two_factor_already_enabled", DomainErrorKind.Conflict);
+    public static readonly DomainError InvalidResetLink = new("auth.invalid_reset_link");
     public static readonly DomainError TwoFactorNotEnabled = new("auth.two_factor_not_enabled", DomainErrorKind.Conflict);
 }

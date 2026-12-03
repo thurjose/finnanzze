@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types preview
+.PHONY: help setup db-up db-down api web dev build test format check migration migrate demo reset-access types preview vapid
 
 help: ## List the available commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-13s %s\n", $$1, $$2}'
@@ -35,6 +35,11 @@ demo: migrate ## Fill an empty local database with invented data
 
 reset-access: ## Create a new password and turn off the 2FA of the local account
 	dotnet run --project src/Finnanzze.Api -- reset-access
+
+vapid: ## Create the Web Push keys of this machine and keep them in the user-secrets
+	dotnet run --project src/Finnanzze.Api -- vapid-keys | grep '^WebPush:' | while IFS='=' read -r key value; do \
+		dotnet user-secrets set "$$key" "$$value" --project src/Finnanzze.Api > /dev/null; done
+	@echo "Keys saved. Restart the API to turn the push notifications on."
 
 types: ## Update the API types of the front-end after changing an endpoint
 	UPDATE_OPENAPI=true dotnet test tests/Finnanzze.Api.IntegrationTests --filter OpenApiFileTests

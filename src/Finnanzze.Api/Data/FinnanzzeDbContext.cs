@@ -1,9 +1,12 @@
+using Finnanzze.Api.Features.Auth;
+using Finnanzze.Api.Features.Notifications;
 using Finnanzze.Api.Users;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
 using Finnanzze.Domain.Common;
 using Finnanzze.Domain.CreditCards;
 using Finnanzze.Domain.Installments;
+using Finnanzze.Domain.Notifications;
 using Finnanzze.Domain.Preferences;
 using Finnanzze.Domain.Transactions;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -32,6 +35,14 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
 
     public DbSet<UserPreferences> UserPreferences => Set<UserPreferences>();
 
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<NotificationSetting> NotificationSettings => Set<NotificationSetting>();
+
+    public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
+
+    public DbSet<KnownDevice> KnownDevices => Set<KnownDevice>();
+
     // Read at each query, because the context is created before the user is needed
     private Guid CurrentUserId => currentUser.Id;
 
@@ -48,6 +59,10 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
         FilterByOwner<Bill>(builder);
         FilterByOwner<InstallmentPurchase>(builder);
         FilterByOwner<UserPreferences>(builder);
+        FilterByOwner<Notification>(builder);
+        FilterByOwner<NotificationSetting>(builder);
+        FilterByOwner<PushSubscription>(builder);
+        FilterByOwner<KnownDevice>(builder);
     }
 
     // Every decimal is money unless a column says otherwise

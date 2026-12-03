@@ -1,10 +1,11 @@
 import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useMatch } from 'react-router'
 import { errorKey } from './api/client'
 import { AppShell } from './components/AppShell'
 import { Button } from './components/ui/button'
 import { LoginPage } from './features/auth/LoginPage'
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
 
@@ -43,6 +44,8 @@ const SettingsPage = lazy(() =>
 export function App() {
   const { t } = useTranslation()
   const session = useSession()
+  // The link of the email works whether or not this browser has a session
+  const isPasswordReset = useMatch('/reset-password') !== null
 
   if (session.isPending) {
     return <div role="status" aria-label={t('common.loading')} />
@@ -57,6 +60,10 @@ export function App() {
         </Button>
       </main>
     )
+  }
+
+  if (isPasswordReset) {
+    return <ResetPasswordPage />
   }
 
   if (session.data.needsSetup) {
