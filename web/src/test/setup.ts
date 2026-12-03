@@ -20,4 +20,12 @@ window.matchMedia = ((query: string) => ({
   matches: false,
   media: query,
   addEventListener: () => undefined,
+  removeEventListener: () => undefined,
 })) as unknown as typeof window.matchMedia
+
+// jsdom does not measure elements, so charts that follow their size get a fixed one
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}

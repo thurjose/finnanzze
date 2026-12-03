@@ -1,16 +1,44 @@
+import { lazy } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router'
 import { errorKey } from './api/client'
 import { AppShell } from './components/AppShell'
 import { Button } from './components/ui/button'
-import { AccountsPage } from './features/accounts/AccountsPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { useSession } from './features/auth/session'
 import { SetupPage } from './features/auth/SetupPage'
-import { CardsPage } from './features/cards/CardsPage'
-import { CategoriesPage } from './features/categories/CategoriesPage'
-import { SettingsPage } from './features/settings/SettingsPage'
-import { TransactionsPage } from './features/transactions/TransactionsPage'
+
+// Each screen becomes its own file in the build, downloaded when it is first opened
+const HomePage = lazy(() =>
+  import('./features/home/HomePage').then((module) => ({
+    default: module.HomePage,
+  })),
+)
+const TransactionsPage = lazy(() =>
+  import('./features/transactions/TransactionsPage').then((module) => ({
+    default: module.TransactionsPage,
+  })),
+)
+const AccountsPage = lazy(() =>
+  import('./features/accounts/AccountsPage').then((module) => ({
+    default: module.AccountsPage,
+  })),
+)
+const CardsPage = lazy(() =>
+  import('./features/cards/CardsPage').then((module) => ({
+    default: module.CardsPage,
+  })),
+)
+const CategoriesPage = lazy(() =>
+  import('./features/categories/CategoriesPage').then((module) => ({
+    default: module.CategoriesPage,
+  })),
+)
+const SettingsPage = lazy(() =>
+  import('./features/settings/SettingsPage').then((module) => ({
+    default: module.SettingsPage,
+  })),
+)
 
 export function App() {
   const { t } = useTranslation()
@@ -42,7 +70,8 @@ export function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
-        <Route index element={<TransactionsPage />} />
+        <Route index element={<HomePage />} />
+        <Route path="transactions" element={<TransactionsPage />} />
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="cards" element={<CardsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
