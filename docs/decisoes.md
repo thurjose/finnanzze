@@ -138,6 +138,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-105: Detalhes da autenticação](#d-105-detalhes-da-autenticação)
 - [D-106: Bibliotecas e padrões do front](#d-106-bibliotecas-e-padrões-do-front)
 - [D-107: Cartões, faturas e parcelas](#d-107-cartões-faturas-e-parcelas)
+- [D-108: Tela inicial e resumo do mês](#d-108-tela-inicial-e-resumo-do-mês)
 
 ---
 
@@ -1354,3 +1355,24 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - O gráfico mostra a última fatura fechada, a aberta e as próximas que já têm algum valor. As futuras vazias ficam de fora.
   - A demo traz o cartão configurado, as faturas vencidas pagas, a última fechada a pagar e uma compra parcelada em andamento.
   - A regra do dia do fechamento não foi confirmada com o banco do autor. Conferir com os dados da Pluggy (etapa 2).
+
+### D-108: Tela inicial e resumo do mês
+- **Data:** 2026-12-03
+- **Status:** decidida
+- **Decisão:**
+  - **Compra no cartão:** conta no resumo na data da compra, e cada parcela no mês dela. O pagamento da fatura não conta, porque é transferência (D-008).
+  - **Recharts:** instalado nesta etapa, para o gráfico da projeção das faturas na tela inicial.
+  - **Barra do celular:** Início, Lançamentos, +, Cartões e Configurações. Contas e Categorias continuam dentro de Configurações.
+- **Alternativas consideradas:** contar a compra quando a fatura é paga; deixar o Recharts para a v2 e fazer só barras em CSS; um item "Mais" com menu, como no protótipo.
+- **Motivo:** o resumo mostra quando o dinheiro foi gasto, e o modelo já guarda a data da compra. O autor preferiu ter o Recharts desde já.
+- **Consequências** (decididas por recomendação):
+  - Transferências não entram em entradas nem saídas.
+  - Estorno numa categoria de gasto abate as saídas (D-010). Entrada sem categoria conta como entrada.
+  - O resumo vai só até hoje: parcelas futuras do mês ainda não contam.
+  - A comparação usa o mês anterior até o mesmo dia.
+  - O aviso de revisão conta os lançamentos sem categoria do mês. A revisão completa chega com a Pluggy (etapa 9).
+  - O resumo soma só contas em real (BRL), porque não há conversão de moeda (D-005).
+  - A tela inicial vira a página `/`, e Lançamentos vai para `/transactions`.
+  - A tela de Cartões mantém as barras em CSS, porque lá cada barra é um botão que abre a fatura.
+  - O app fica mais pesado. Cada tela passa a carregar só quando é aberta.
+

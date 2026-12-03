@@ -228,6 +228,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MonthSummaryResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quick-text": {
         parameters: {
             query?: never;
@@ -1387,6 +1422,12 @@ export interface components {
             icon: string;
             color: string;
         };
+        CategorySpendingResponse: {
+            /** Format: uuid */
+            categoryId: null | string;
+            /** Format: double */
+            amount: number;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -1486,6 +1527,41 @@ export interface components {
         };
         /** @enum {unknown} */
         LoginStatus: "signedIn" | "twoFactorRequired";
+        /** @description The current month up to today, in reais (D-108). */
+        MonthSummaryResponse: {
+            /**
+             * Format: date
+             * @description First day of the month.
+             */
+            month: string;
+            /**
+             * Format: date
+             * @description The last day counted.
+             */
+            today: string;
+            /**
+             * Format: double
+             * @description Money in, without transfers.
+             */
+            income: number;
+            /**
+             * Format: double
+             * @description Money out, without transfers and less the refunds.
+             */
+            expenses: number;
+            /**
+             * Format: double
+             * @description Money out in the previous month, up to the same day.
+             */
+            previousExpenses: number;
+            /** @description Spending per category, the highest first. A null id is the spending without category. */
+            categories: components["schemas"]["CategorySpendingResponse"][];
+            /**
+             * Format: int32
+             * @description Transactions of the month without category, waiting for a review.
+             */
+            uncategorized: number;
+        };
         PayBillRequest: {
             /** Format: uuid */
             fromAccountId: string;
