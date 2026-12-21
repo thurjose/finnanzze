@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Fake answers of Pluggy, shaped like the real ones seen in step 2, with made-up data (D-077, D-111) -->
+    <None Update="Pluggy\Samples\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Finnanzze.Api\Finnanzze.Api.csproj" />
   </ItemGroup>
 

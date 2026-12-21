@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "id": "tx-2",
+      "accountId": "acc-checking",
+      "description": "COMPRA CARTAO DEBITO MERCADO FICTICIO",
+      "descriptionRaw": "COMPRA CARTAO DEBITO MERCADO FICTICIO",
+      "amount": -87.9,
+      "currencyCode": "BRL",
+      "date": "2026-12-15T21:45:06.000Z",
+      "type": "DEBIT",
+      "status": "POSTED",
+      "category": "Groceries",
+      "categoryId": "08010000",
+      "operationType": "OUTROS",
+      "paymentData": {
+        "payer": { "documentNumber": { "type": "CPF", "value": "00000000000" } },
+        "receiver": { "documentNumber": { "type": "CNPJ", "value": "11111111000111" } },
+        "paymentMethod": "OTHER"
+      },
+      "creditCardMetadata": null
+    }
+  ],
+  "next": null
+}

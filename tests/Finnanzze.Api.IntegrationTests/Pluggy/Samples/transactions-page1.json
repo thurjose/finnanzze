@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "id": "tx-1",
+      "accountId": "acc-checking",
+      "description": "PIX ENVIADO PESSOA FICTICIA",
+      "descriptionRaw": "PIX ENVIADO PESSOA FICTICIA",
+      "amount": -200.15,
+      "currencyCode": "BRL",
+      "date": "2026-12-10T01:19:18.000Z",
+      "type": "DEBIT",
+      "status": "POSTED",
+      "category": "Same person transfer",
+      "categoryId": "05070000",
+      "operationType": "PIX",
+      "providerId": null,
+      "paymentData": {
+        "payer": { "name": null, "documentNumber": { "type": "CPF", "value": "00000000000" } },
+        "receiver": { "name": null, "documentNumber": { "type": "CPF", "value": "00000000000" } },
+        "paymentMethod": "PIX"
+      },
+      "creditCardMetadata": null,
+      "merchant": null,
+      "order": 1
+    }
+  ],
+  "next": "?accountId=acc-checking&after=cursor-2"
+}

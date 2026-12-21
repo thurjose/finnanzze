@@ -1,0 +1,39 @@
+{
+  "page": 1,
+  "total": 2,
+  "totalPages": 1,
+  "results": [
+    {
+      "id": "acc-checking",
+      "itemId": "0b8f9f5e-1111-4c1a-9d0e-000000000001",
+      "type": "BANK",
+      "subtype": "CHECKING_ACCOUNT",
+      "name": "Conta Corrente",
+      "number": "0001/123456-7",
+      "owner": "PESSOA FICTICIA",
+      "taxNumber": "000.000.000-00",
+      "balance": 1520.37,
+      "currencyCode": "BRL",
+      "bankData": { "transferNumber": "0001/123456-7", "closingBalance": 1520.37 },
+      "creditData": null
+    },
+    {
+      "id": "acc-card",
+      "itemId": "0b8f9f5e-1111-4c1a-9d0e-000000000001",
+      "type": "CREDIT",
+      "subtype": "CREDIT_CARD",
+      "name": "Cartao Ficticio",
+      "number": "1234",
+      "balance": -830.5,
+      "currencyCode": "BRL",
+      "bankData": null,
+      "creditData": {
+        "brand": "MASTERCARD",
+        "balanceCloseDate": null,
+        "balanceDueDate": "2027-01-18T00:00:00.000Z",
+        "creditLimit": 5000,
+        "availableCreditLimit": 4169.5
+      }
+    }
+  ]
+}
