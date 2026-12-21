@@ -55,4 +55,26 @@ public class BankConnectionTests
         connection.LastSyncedAt.Should().Be(now);
         connection.LastError.Should().BeNull();
     }
+
+    [Fact]
+    public void ChangeItem_PointsAtTheNewItemAndForgetsTheLastError()
+    {
+        var connection = BankConnection.Create(UserId, "Inter", "item-1", Expiry, HistoryFrom).Value;
+        connection.RecordFailure("ITEM_NOT_FOUND");
+
+        connection.ChangeItem(" item-2 ", Expiry.AddYears(1)).Should().BeNull();
+
+        connection.ItemId.Should().Be("item-2");
+        connection.ConsentExpiresOn.Should().Be(Expiry.AddYears(1));
+        connection.LastError.Should().BeNull();
+    }
+
+    [Fact]
+    public void ChangeItem_RejectsAnInvalidItemId()
+    {
+        var connection = BankConnection.Create(UserId, "Inter", "item-1", Expiry, HistoryFrom).Value;
+
+        connection.ChangeItem("item 2", Expiry).Should().Be(SyncErrors.InvalidItemId);
+        connection.ItemId.Should().Be("item-1");
+    }
 }

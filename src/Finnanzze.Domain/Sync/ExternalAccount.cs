@@ -76,6 +76,9 @@ public sealed class ExternalAccount : Entity
     }
 
     /// <returns>The error that kept the link unchanged, or null when it was linked.</returns>
+    /// <summary>Takes the id the same account has in a renewed item (D-061), keeping the user's choice.</summary>
+    public void Reattach(string externalId) => ExternalId = externalId;
+
     public DomainError? LinkTo(Account account)
     {
         if (account.UserId != UserId)

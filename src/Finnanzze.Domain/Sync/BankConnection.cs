@@ -39,11 +39,14 @@ public sealed class BankConnection : Entity
     /// <summary>Error code of the last failed sync, or null when the last one worked.</summary>
     public string? LastError { get; private set; }
 
+    public static bool IsValidItemId(string itemId) =>
+        itemId.Length is > 0 and <= ItemIdMaxLength && !itemId.Any(char.IsWhiteSpace);
+
     public static Result<BankConnection> Create(
         Guid userId, string name, string itemId, DateOnly consentExpiresOn, DateOnly historyFrom)
     {
         itemId = itemId.Trim();
-        if (itemId.Length is 0 or > ItemIdMaxLength || itemId.Any(char.IsWhiteSpace))
+        if (!IsValidItemId(itemId))
         {
             return Result.Failure<BankConnection>(SyncErrors.InvalidItemId);
         }
@@ -75,6 +78,31 @@ public sealed class BankConnection : Entity
 
         Name = name;
         ConsentExpiresOn = consentExpiresOn;
+        return null;
+    }
+
+    /// <summary>
+    /// Points the connection at the item of a renewed authorization, which can have another id (D-061). The
+    /// accounts and transactions of the new item are matched to the old ones by their attributes on the next sync.
+    /// </summary>
+    /// <returns>The error that kept the connection unchanged, or null when it was changed.</returns>
+    public DomainError? ChangeItem(string itemId, DateOnly consentExpiresOn)
+    {
+        itemId = itemId.Trim();
+        if (!IsValidItemId(itemId))
+        {
+            return SyncErrors.InvalidItemId;
+        }
+
+        if (consentExpiresOn < HistoryFrom)
+        {
+            return SyncErrors.InvalidConsentExpiry;
+        }
+
+        ItemId = itemId;
+        ConsentExpiresOn = consentExpiresOn;
+        Status = null;
+        LastError = null;
         return null;
     }
 
