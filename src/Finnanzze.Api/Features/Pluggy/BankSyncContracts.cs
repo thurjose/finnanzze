@@ -50,3 +50,24 @@ public enum ExternalAccountAction
 /// <param name="Action">What the Pluggy account becomes.</param>
 /// <param name="AccountId">The account to link to, only with the Link action.</param>
 public sealed record ChooseExternalAccountRequest(ExternalAccountAction Action, Guid? AccountId = null);
+
+/// <summary>One sync of a connection, for its history (D-088).</summary>
+public sealed record SyncRunResponse(
+    Guid Id,
+    SyncTrigger Trigger,
+    DateTimeOffset StartedAt,
+    DateTimeOffset? FinishedAt,
+    int Imported,
+    int Merged,
+    string? ErrorCode);
+
+/// <summary>A renewed authorization can come with another itemId (D-061).</summary>
+/// <param name="ItemId">The new id copied from the Pluggy Passport.</param>
+/// <param name="ConsentExpiresOn">Last day of the new authorization.</param>
+public sealed record ChangeItemRequest(string ItemId, DateOnly ConsentExpiresOn);
+
+/// <param name="ClientSecretExpiresOn">Last day of the Client Secret, or null while unknown (D-113).</param>
+public sealed record PluggySettingsResponse(DateOnly? ClientSecretExpiresOn);
+
+/// <param name="ClientSecretExpiresOn">Last day of the Client Secret, or null to stop the notices.</param>
+public sealed record UpdatePluggySettingsRequest(DateOnly? ClientSecretExpiresOn);

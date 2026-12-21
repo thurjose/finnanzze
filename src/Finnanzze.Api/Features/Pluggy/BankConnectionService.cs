@@ -50,7 +50,7 @@ public sealed class BankConnectionService(
         }
 
         db.Add(connection.Value);
-        await importer.SyncAsync(connection.Value, cancellationToken);
+        await importer.SyncAsync(connection.Value, SyncTrigger.Manual, cancellationToken);
         return await GetAsync(connection.Value.Id, cancellationToken);
     }
 
@@ -78,7 +78,7 @@ public sealed class BankConnectionService(
             return Result.Failure<BankConnectionResponse>(SyncErrors.ConnectionNotFound);
         }
 
-        await importer.SyncAsync(connection, cancellationToken);
+        await importer.SyncAsync(connection, SyncTrigger.Manual, cancellationToken);
         return await GetAsync(id, cancellationToken);
     }
 
@@ -186,18 +186,49 @@ public sealed class BankConnectionService(
         return null;
     }
 
+    /// <summary>Imports a newly linked account, kept in the history as a manual run. The caller saves.</summary>
     private async Task<DomainError?> ImportAsync(BankConnection connection, ExternalAccount external, CancellationToken cancellationToken)
     {
+        var run = SyncRun.Start(connection, SyncTrigger.Manual, timeProvider.GetUtcNow());
+        db.Add(run);
         try
         {
-            await importer.ImportAsync(connection, external, cancellationToken);
+            var counts = await importer.ImportAsync(connection, external, cancellationToken);
+            run.Count(counts.Imported, counts.Merged);
+            run.Finish(timeProvider.GetUtcNow(), errorCode: null);
             return null;
         }
         catch (PluggyException exception)
         {
-            connection.RecordFailure(exception.Code ?? $"HTTP_{exception.Status}");
+            // Nothing of the choice is kept, not even a new account, so the user can try again; only the failure is
+            var code = BankImporter.ErrorCode(exception);
+            db.ChangeTracker.Clear();
+            var saved = await db.BankConnections.SingleAsync(item => item.Id == connection.Id, cancellationToken);
+            saved.RecordFailure(code);
+            var failed = SyncRun.Start(saved, SyncTrigger.Manual, run.StartedAt);
+            failed.Finish(timeProvider.GetUtcNow(), code);
+            db.Add(failed);
+            await db.SaveChangesAsync(cancellationToken);
             return SyncErrors.ImportFailed;
         }
+    }
+
+    /// <summary>The latest runs of a connection, newest first.</summary>
+    public async Task<Result<IReadOnlyList<SyncRunResponse>>> ListRunsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        if (await FindAsync(id, cancellationToken) is null)
+        {
+            return Result.Failure<IReadOnlyList<SyncRunResponse>>(SyncErrors.ConnectionNotFound);
+        }
+
+        var runs = await db.SyncRuns
+            .Where(run => run.ConnectionId == id)
+            .OrderByDescending(run => run.StartedAt)
+            .Take(20)
+            .Select(run => new SyncRunResponse(
+                run.Id, run.Trigger, run.StartedAt, run.FinishedAt, run.Imported, run.Merged, run.ErrorCode))
+            .ToListAsync(cancellationToken);
+        return Result.Success<IReadOnlyList<SyncRunResponse>>(runs);
     }
 
     private Task<BankConnection?> FindAsync(Guid id, CancellationToken cancellationToken) =>

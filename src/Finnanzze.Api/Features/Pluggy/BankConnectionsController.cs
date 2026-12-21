@@ -40,6 +40,13 @@ public sealed class BankConnectionsController(BankConnectionService service) : A
         return result.IsSuccess ? result.Value : Problem(result.Error);
     }
 
+    [HttpGet("{id:guid}/runs")]
+    public async Task<ActionResult<IReadOnlyList<SyncRunResponse>>> ListRuns(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await service.ListRunsAsync(id, cancellationToken);
+        return result.IsSuccess ? Ok(result.Value) : Problem(result.Error);
+    }
+
     [HttpPut("{id:guid}/accounts/{accountId:guid}")]
     public async Task<ActionResult<BankConnectionResponse>> Choose(
         Guid id, Guid accountId, ChooseExternalAccountRequest request, CancellationToken cancellationToken)

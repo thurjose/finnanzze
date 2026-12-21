@@ -52,6 +52,18 @@ public sealed class Transaction : Entity
     /// <summary>Pluggy's category id, kept so the category mapping can be applied again later (D-064).</summary>
     public string? ExternalCategoryId { get; private set; }
 
+    /// <summary>
+    /// When the user said a manual transaction of a synced account has no pair at Pluggy, so the review stops
+    /// asking about it (D-068).
+    /// </summary>
+    public DateTimeOffset? KeptWithoutMatchAt { get; private set; }
+
+    /// <summary>
+    /// When this imported transaction took the place of a manual one, keeping its category (D-068). A merged
+    /// transaction is no longer a candidate for the other manual ones.
+    /// </summary>
+    public DateTimeOffset? MergedAt { get; private set; }
+
     public static Result<Transaction> Create(
         Guid userId, Guid accountId, decimal amount, DateOnly date, string description)
     {

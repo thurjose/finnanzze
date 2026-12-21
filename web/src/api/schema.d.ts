@@ -520,6 +520,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bank-connections/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncRunResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bank-connections/{id}/accounts/{accountId}": {
         parameters: {
             query?: never;
@@ -2295,6 +2332,26 @@ export interface components {
             password: string;
             language: string;
         };
+        /** @description One sync of a connection, for its history (D-088). */
+        SyncRunResponse: {
+            /** Format: uuid */
+            id: string;
+            trigger: components["schemas"]["SyncTrigger"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int32 */
+            imported: number;
+            /** Format: int32 */
+            merged: number;
+            errorCode: null | string;
+        };
+        /**
+         * @description What started a sync, shown in the history of the connection.
+         * @enum {unknown}
+         */
+        SyncTrigger: "job" | "manual" | "webhook";
         TestNotificationResponse: {
             /** Format: int32 */
             devices: number;

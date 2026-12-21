@@ -517,6 +517,39 @@
         }
       }
     },
+    "/api/bank-connections/{id}/runs": {
+      "get": {
+        "tags": [
+          "BankConnections"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncRunResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/bank-connections/{id}/accounts/{accountId}": {
       "put": {
         "tags": [
@@ -2772,6 +2805,62 @@
         },
         "additionalProperties": false,
         "description": "The language names the default categories: pt-BR, or anything else for English."
+      },
+      "SyncRunResponse": {
+        "required": [
+          "id",
+          "trigger",
+          "startedAt",
+          "finishedAt",
+          "imported",
+          "merged",
+          "errorCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/SyncTrigger"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "imported": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "merged": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "One sync of a connection, for its history (D-088)."
+      },
+      "SyncTrigger": {
+        "enum": [
+          "job",
+          "manual",
+          "webhook"
+        ],
+        "description": "What started a sync, shown in the history of the connection."
       },
       "TestNotificationResponse": {
         "required": [

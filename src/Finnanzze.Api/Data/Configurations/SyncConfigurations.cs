@@ -1,5 +1,6 @@
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Sync;
+using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -43,5 +44,35 @@ public sealed class ExternalAccountConfiguration : EntityConfiguration<ExternalA
         builder.HasIndex(account => new { account.ConnectionId, account.ExternalId })
             .IsUnique()
             .HasFilter("\"DeletedAt\" IS NULL");
+    }
+}
+
+public sealed class SyncRunConfiguration : EntityConfiguration<SyncRun>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<SyncRun> builder)
+    {
+        builder.Property(run => run.ErrorCode).HasMaxLength(SyncRun.ErrorCodeMaxLength);
+        builder.HasOne<BankConnection>().WithMany()
+            .HasForeignKey(run => run.ConnectionId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // The history shows the latest runs of one connection
+        builder.HasIndex(run => new { run.ConnectionId, run.StartedAt });
+    }
+}
+
+public sealed class PluggySettingsConfiguration : EntityConfiguration<PluggySettings>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<PluggySettings> builder) =>
+        builder.HasIndex(settings => settings.UserId).IsUnique();
+}
+
+public sealed class DismissedTransferConfiguration : EntityConfiguration<DismissedTransfer>
+{
+    protected override void ConfigureEntity(EntityTypeBuilder<DismissedTransfer> builder)
+    {
+        builder.HasOne<Transaction>().WithMany().HasForeignKey(pair => pair.OutgoingId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Transaction>().WithMany().HasForeignKey(pair => pair.IncomingId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(pair => new { pair.OutgoingId, pair.IncomingId }).IsUnique();
     }
 }

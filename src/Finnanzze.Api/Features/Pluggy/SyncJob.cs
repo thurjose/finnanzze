@@ -1,6 +1,7 @@
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Features.Notifications;
 using Finnanzze.Api.Users;
+using Finnanzze.Domain.Sync;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -58,7 +59,7 @@ public sealed partial class SyncJob(
             scope.ServiceProvider.GetRequiredService<JobUser>().Id = userId;
             var db = scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>();
             var connection = await db.BankConnections.SingleAsync(item => item.Id == id, cancellationToken);
-            await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(connection, cancellationToken);
+            await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(connection, SyncTrigger.Job, cancellationToken);
         }
     }
 

@@ -17,9 +17,12 @@ public sealed partial class BankImporter(
 {
     private static readonly TimeZoneInfo SaoPaulo = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
 
-    /// <summary>Syncs one connection and saves. A failure at Pluggy is kept on the connection, not thrown.</summary>
-    public async Task SyncAsync(BankConnection connection, CancellationToken cancellationToken)
+    /// <summary>Syncs one connection, keeps the run in its history and saves. A failure at Pluggy is kept, not thrown.</summary>
+    public async Task SyncAsync(BankConnection connection, SyncTrigger trigger, CancellationToken cancellationToken)
     {
+        var run = SyncRun.Start(connection, trigger, timeProvider.GetUtcNow());
+        db.Add(run);
+        string? errorCode = null;
         try
         {
             var item = await pluggy.GetItemAsync(connection.ItemId, cancellationToken);
@@ -27,28 +30,42 @@ public sealed partial class BankImporter(
 
             foreach (var account in accounts.Where(account => account.Choice == ExternalAccountChoice.Linked))
             {
-                await ImportAsync(connection, account, cancellationToken);
+                var counts = await ImportAsync(connection, account, cancellationToken);
+                run.Count(counts.Imported, counts.Merged);
             }
 
             connection.RecordSuccess(item.Status, item.LastUpdatedAt, timeProvider.GetUtcNow());
         }
         catch (PluggyException exception)
         {
-            connection.RecordFailure(exception.Code ?? $"HTTP_{exception.Status}");
+            errorCode = ErrorCode(exception);
             LogFailed(logger, exception.Status, exception.Code);
         }
         catch (HttpRequestException)
         {
-            connection.RecordFailure("UNREACHABLE");
-            LogFailed(logger, 0, "UNREACHABLE");
+            errorCode = "UNREACHABLE";
+            LogFailed(logger, 0, errorCode);
         }
 
+        if (errorCode is not null)
+        {
+            connection.RecordFailure(errorCode);
+        }
+
+        run.Finish(timeProvider.GetUtcNow(), errorCode);
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>The code kept on the connection and in the history, short enough for both columns.</summary>
+    public static string ErrorCode(PluggyException exception)
+    {
+        var code = exception.Code ?? $"HTTP_{exception.Status}";
+        return code.Length > SyncRun.ErrorCodeMaxLength ? code[..SyncRun.ErrorCodeMaxLength] : code;
+    }
+
     /// <summary>Brings the transactions of one linked account. The caller saves.</summary>
-    /// <returns>How many transactions are new.</returns>
-    public async Task<int> ImportAsync(BankConnection connection, ExternalAccount external, CancellationToken cancellationToken)
+    /// <returns>How many transactions are new, and how many manual ones took the data of an imported one.</returns>
+    public async Task<ImportCounts> ImportAsync(BankConnection connection, ExternalAccount external, CancellationToken cancellationToken)
     {
         var accountId = external.AccountId ?? throw new InvalidOperationException("Only a linked account is imported.");
         var transactions = await pluggy.GetTransactionsAsync(
@@ -85,7 +102,7 @@ public sealed partial class BankImporter(
         db.AddRange(added);
         await bills.AssignByDateAsync(accountId, added, cancellationToken);
         external.MarkImported(timeProvider.Today());
-        return added.Count;
+        return new ImportCounts(added.Count, Merged: 0);
     }
 
     private async Task<List<ExternalAccount>> RefreshAccountsAsync(BankConnection connection, CancellationToken cancellationToken)
@@ -136,3 +153,7 @@ public sealed partial class BankImporter(
     [LoggerMessage(Level = LogLevel.Warning, Message = "A Pluggy sync failed with status {Status} and code {Code}")]
     private static partial void LogFailed(ILogger logger, int status, string? code);
 }
+
+/// <param name="Imported">New transactions saved.</param>
+/// <param name="Merged">Manual transactions that took the data of an imported one (D-068).</param>
+public sealed record ImportCounts(int Imported, int Merged);

@@ -231,7 +231,7 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
             scope.ServiceProvider.GetRequiredService<JobUser>().Id = UserId;
             var db = scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>();
             var saved = await db.BankConnections.SingleAsync(item => item.Id == connection.Id, CancellationToken);
-            await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(saved, CancellationToken);
+            await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(saved, SyncTrigger.Job, CancellationToken);
         }
 
         (await WithDbAsync(db => db.Transactions.CountAsync(CancellationToken))).Should().Be(2);
