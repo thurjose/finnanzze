@@ -141,6 +141,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-108: Tela inicial e resumo do mês](#d-108-tela-inicial-e-resumo-do-mês)
 - [D-109: Notificações, e-mail e recuperação de senha](#d-109-notificações-e-mail-e-recuperação-de-senha)
 - [D-110: Imagem Docker, migrations e backup](#d-110-imagem-docker-migrations-e-backup)
+- [D-111: Resultado da prova da Pluggy](#d-111-resultado-da-prova-da-pluggy)
 
 ---
 
@@ -799,7 +800,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-061: Cliente HTTP tipado próprio para a Pluggy
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida (datas, sinal e `providerId` conferidos com dados reais na D-111)
 - **Decisão:** uma classe `PluggyClient` (HttpClient tipado, System.Text.Json) cobre só os endpoints necessários: `POST /auth`, `GET /items/{id}`, `GET /accounts`, `GET /v2/transactions` (cursor) e `GET /categories`. A `apiKey` fica em cache (ela vale 2h), e há retry em 429 (respeitando o `Retry-After`) e em erros 5xx.
 - **Alternativas consideradas:** SDK oficial `Pluggy.SDK` (MIT, ativo, mas versão 0.x, Newtonsoft.Json, netstandard2.0, e não confirmei se usa o `/v2`).
 - **Motivo:** cada chamada é entendida e testada, usa o `/v2` com cursor e System.Text.Json, e é bom material para entrevista.
@@ -814,7 +815,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-062: Aviso de expiração da autorização do Meu Pluggy
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida; revisar na etapa 9, porque o Meu Pluggy não informa a validade da autorização (D-111)
 - **Decisão:** um job diário consulta o `consentExpiresAt` (`GET /items/{id}`) e avisa **30 e 7 dias antes** de expirar (banner no app e notificação, bloco I). O evento `item/error` e o erro `USER_AUTHORIZATION_EXPIRED` geram um **alerta vermelho** com o passo a passo da renovação.
 - **Alternativas consideradas:** avisar só quando der erro.
 - **Motivo:** depois que a autorização expira, as leituras voltam vazias sem dar erro até a próxima atualização, então sem aviso antecipado a perda é silenciosa.
@@ -830,7 +831,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-064: Mapeamento das categorias da Pluggy
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida (a categoria vem no Meu Pluggy, confirmado na D-111)
 - **Decisão:** uma tabela liga as categorias da Pluggy (`GET /categories`, hierárquica, com nomes em inglês e `descriptionTranslated` em português) às categorias padrão do usuário (D-048). Ela vem pré-preenchida e é editável nas configurações.
 - **Alternativas consideradas:** ignorar as categorias da Pluggy; usar a árvore da Pluggy como categorias do app.
 - **Motivo:** aproveita a classificação da Pluggy quando ela existir.
@@ -1419,3 +1420,24 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Atrás do proxy (Caddy ou Tailscale), o app lê os cabeçalhos `X-Forwarded-Proto` e `X-Forwarded-For` (`ASPNETCORE_FORWARDEDHEADERS_ENABLED`). Sem eles, o app acha que a conexão é HTTP, recusa os cookies seguros e conta todas as tentativas de login como um IP só. Isso é seguro porque a porta do app só aceita conexões do próprio servidor. Se ela for aberta para fora, qualquer um falsifica o IP e escapa do limite de tentativas.
   - O app não registra as checagens do `/health` no log, que senão ganharia uma linha a cada 30 segundos.
 
+### D-111: Resultado da prova da Pluggy
+- **Data:** 2026-12-21
+- **Status:** decidida (o que muda decisões de produto fica para a etapa 9)
+- **Decisão:** a prova da etapa 2 é um programa descartável em `probe/`, fora do Git, que lê 12 meses da conta real e grava dois arquivos na máquina do autor: o JSON completo, que só ele abre, e um relatório mascarado (campos, contagens, sinais, horários e listas conhecidas, sem descrição, nome, documento, valor ou id), que é o único que o Claude lê. Ela foi testada com respostas falsas da Pluggy (decidido por recomendação: as credenciais pessoais podem não alcançar o conector Sandbox).
+- **Alternativas consideradas:** o Claude ler os dados completos; só o autor olhar e contar o que achou; escrever já o `PluggyClient` dentro da API.
+- **Motivo:** responde o que a etapa 9 precisa sem mandar o extrato para fora da máquina, e não desenha o cliente antes de saber como os dados chegam.
+- **Consequências** (confirmadas com a conta real em 2026-12-21):
+  - **Acesso:** o Meu Pluggy agora é configurado no Passport (passport.pluggy.ai). Ele cria o Client ID e o Client Secret e mostra o `itemId` de cada conexão, sem Dashboard nem trial. Uma conexão nova só entra na API depois de marcada em "Conexões na API". O item aparece com o conector `MeuPluggy` (`isOpenFinance: false`).
+  - **Client Secret:** vale 180 dias. É mais um prazo para o app avisar (etapa 9).
+  - **Atualização:** o `nextAutoSyncAt` fica 24 horas depois do `lastUpdatedAt`. A sincronização a cada 6 horas (D-060) continua pegando a atualização cedo, mas os dados mudam uma vez por dia. O atraso real entre a transação e a chegada só pode ser medido nas sincronizações seguintes, porque na primeira importação tudo foi coletado no mesmo dia.
+  - **Autorização:** o `consentExpiresAt` vem como `9999-12-31`, então a API não diz quando a autorização de cada banco vence. A D-062 precisa de outro jeito de avisar (por exemplo, a data informada pelo usuário mais a detecção de dados parados), decidido na etapa 9.
+  - **`providerId`** vem sempre vazio, e o `transactionDateTime` também, nas contas. A reconciliação depois da renovação (D-061) é só por atributos: conta, data, valor, tipo e descrição.
+  - **Datas:** nas contas, o `date` traz o horário real da transação (por exemplo, `01:19:18Z`, que em São Paulo ainda é o dia anterior). A hipótese da D-061 de ler só a parte da data erraria o dia dessas transações. A regra fica: converter para São Paulo (D-044), exceto os valores que são só data e vêm à meia-noite UTC, como o vencimento e o fechamento da fatura (`00:00:00Z`), dos quais se lê a data direto.
+  - **Sinal:** na conta, DEBIT vem negativo e CREDIT positivo. No cartão é o contrário: a compra (DEBIT) vem positiva, o crédito negativo, e o saldo e o total da fatura vêm negativos. A importação usa o `type` para o sentido e o valor absoluto para a quantia, e grava com o sinal da D-103.
+  - **Valores:** vêm em reais com centavos, não em centavos inteiros, e são lidos como `decimal`.
+  - **Categorias:** todas as transações vêm com `category` (em inglês) e `categoryId`, o que confirma a D-064. Existe a categoria "Same person transfer".
+  - **Transferências entre contas próprias:** todos os pares encontrados eram Pix no mesmo dia, e em todos pelo menos um lado tinha pagador e recebedor com o mesmo documento. A categoria sozinha não basta, porque parte dos pares veio como "Transfer - PIX". Houve pares ambíguos (o mesmo valor mais de uma vez no mesmo dia), então a confirmação do usuário (D-011) continua necessária. O sinal mais forte é: mesmo documento, valor oposto e a janela da D-066.
+  - **Compras no débito** aparecem na conta corrente com `operationType` `OUTROS`.
+  - O `paymentData` traz o CPF ou CNPJ, e às vezes o nome, de quem pagou e de quem recebeu. Se o app guarda esses dados de terceiros é decidido na etapa 9 (privacidade, D-090).
+  - Nas contas, todas as transações vieram `POSTED`. As contas poupança aparecem mesmo zeradas.
+  - **Em aberto:** o cartão de crédito principal não veio na conexão. Só apareceu um cartão com poucas transações, sem parcelas, sem pagamento de fatura (`PAGAMENTO_FATURA`) e com a lista `payments` da fatura vazia. As parcelas (D-009), o pagamento da fatura (D-008) e a soma da fatura ficam sem confirmação até essa conexão entrar.
