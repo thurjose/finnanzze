@@ -34,6 +34,7 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
         await Factory.ResetDatabaseAsync();
         Factory.Emails.Reset();
         Factory.Pushes.Reset();
+        Factory.Pluggy.Reset();
 
         if (StartsWithUser)
         {

@@ -15,6 +15,10 @@ public static class PluggyServiceCollectionExtensions
             })
             .AddHttpMessageHandler<PluggyRetryHandler>();
 
+        services.AddScoped<BankImporter>();
+        services.AddScoped<BankConnectionService>();
+        services.AddHostedService<SyncJob>();
+
         return services;
     }
 }

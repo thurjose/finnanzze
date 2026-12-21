@@ -20,6 +20,7 @@ public static class SecurityServiceCollectionExtensions
         this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddHttpContextAccessor();
+        services.AddScoped<JobUser>();
         services.AddScoped<ICurrentUser, HttpContextUser>();
 
         AddIdentity(services, environment);

@@ -47,6 +47,9 @@ public sealed class ExternalAccount : Entity
     /// <summary>The account of the app that receives the transactions, when linked.</summary>
     public Guid? AccountId { get; private set; }
 
+    /// <summary>Last day a sync read this account, so the next one only asks for the recent weeks.</summary>
+    public DateOnly? LastImportedOn { get; private set; }
+
     public static ExternalAccount Create(
         Guid userId, Guid connectionId, string externalId, string name, AccountType suggestedType,
         string? number, string currencyCode, decimal balance)
@@ -89,6 +92,15 @@ public sealed class ExternalAccount : Entity
         Choice = ExternalAccountChoice.Linked;
         return null;
     }
+
+    public void MarkImported(DateOnly today) => LastImportedOn = today;
+
+    /// <summary>
+    /// First day to ask Pluggy for: the whole history on the first import, then 30 days back, which covers late
+    /// postings and pending card purchases that settle later.
+    /// </summary>
+    public DateOnly ImportFrom(DateOnly historyFrom) =>
+        LastImportedOn is { } last && last.AddDays(-30) > historyFrom ? last.AddDays(-30) : historyFrom;
 
     public void Ignore()
     {

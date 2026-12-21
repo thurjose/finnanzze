@@ -62,4 +62,25 @@ public class ExternalAccountTests
         external.Choice.Should().Be(ExternalAccountChoice.Ignored);
         external.AccountId.Should().BeNull();
     }
+
+    [Fact]
+    public void ImportFrom_ReadsTheWholeHistoryFirstAndThenTheLast30Days()
+    {
+        var external = Create();
+        var historyFrom = new DateOnly(2025, 12, 22);
+
+        external.ImportFrom(historyFrom).Should().Be(historyFrom);
+
+        external.MarkImported(new DateOnly(2026, 12, 22));
+        external.ImportFrom(historyFrom).Should().Be(new DateOnly(2026, 11, 22));
+    }
+
+    [Fact]
+    public void ImportFrom_NeverGoesBeforeTheHistory()
+    {
+        var external = Create();
+        external.MarkImported(new DateOnly(2026, 1, 10));
+
+        external.ImportFrom(new DateOnly(2026, 1, 1)).Should().Be(new DateOnly(2026, 1, 1));
+    }
 }

@@ -10,5 +10,5 @@ public sealed class TestUser(ApiFactory factory, IHttpContextAccessor httpContex
         ? throw failure
         : httpContextAccessor.HttpContext is null
             ? ApiFactory.UserId
-            : new HttpContextUser(httpContextAccessor).Id;
+            : new HttpContextUser(httpContextAccessor, new JobUser()).Id;
 }

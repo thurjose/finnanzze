@@ -1,5 +1,7 @@
 using Finnanzze.Api.Features.Notifications;
+using Finnanzze.Api.Features.Pluggy;
 using Finnanzze.Api.IntegrationTests.Logging;
+using Finnanzze.Api.IntegrationTests.Pluggy;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -38,6 +40,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeEmailSender Emails { get; } = new();
 
     public FakePushSender Pushes { get; } = new();
+
+    /// <summary>Answers in place of the Pluggy API (D-077).</summary>
+    public FakePluggy Pluggy { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -93,6 +98,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Setup:Code", SetupCode);
         builder.UseSetting("RateLimiting:AuthAttemptsPerMinute", "100000");
         builder.UseSetting("Jobs:Enabled", "false");
+        builder.UseSetting("Pluggy:ClientId", "test-client");
+        builder.UseSetting("Pluggy:ClientSecret", "test-secret");
         builder.ConfigureTestServices(services =>
         {
             services.AddScoped<ICurrentUser>(provider =>
@@ -102,6 +109,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IPushSender>(Pushes);
+            services.AddHttpClient<PluggyClient>().ConfigurePrimaryHttpMessageHandler(() => Pluggy);
 
             // The real cost of the hash would only make each test slower
             services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);

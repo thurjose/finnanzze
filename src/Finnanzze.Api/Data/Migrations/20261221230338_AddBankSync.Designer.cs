@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Finnanzze.Api.Data.Migrations
 {
     [DbContext(typeof(FinnanzzeDbContext))]
-    [Migration("20261221230011_AddBankSync")]
+    [Migration("20261221230338_AddBankSync")]
     partial class AddBankSync
     {
         /// <inheritdoc />
@@ -579,6 +579,9 @@ namespace Finnanzze.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
+
+                    b.Property<DateOnly?>("LastImportedOn")
+                        .HasColumnType("date");
 
                     b.Property<string>("Name")
                         .IsRequired()

@@ -362,6 +362,207 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bank-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBankConnectionRequest"];
+                    "application/*+json": components["schemas"]["CreateBankConnectionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBankConnectionRequest"];
+                    "application/*+json": components["schemas"]["UpdateBankConnectionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads Pluggy now. Pluggy itself refreshes from the bank once a day. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChooseExternalAccountRequest"];
+                    "application/*+json": components["schemas"]["ChooseExternalAccountRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -1747,6 +1948,29 @@ export interface components {
         };
         /** @enum {unknown} */
         AccountType: "checking" | "savings" | "cash" | "creditCard";
+        BankConnectionResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            itemId: string;
+            /** Format: date */
+            consentExpiresOn: string;
+            /** Format: date */
+            historyFrom: string;
+            status: null | string;
+            /** Format: date-time */
+            pluggyUpdatedAt: null | string;
+            /** Format: date-time */
+            lastSyncedAt: null | string;
+            lastError: null | string;
+            accounts: components["schemas"]["ExternalAccountResponse"][];
+        };
+        BankConnectionsResponse: {
+            /** @description False while the Client ID and Secret are not set on the server. */
+            isConfigured: boolean;
+            /** @description The connections of the user, with their Pluggy accounts. */
+            connections: components["schemas"]["BankConnectionResponse"][];
+        };
         BillResponse: {
             /** Format: uuid */
             id: string;
@@ -1786,6 +2010,15 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        ChooseExternalAccountRequest: {
+            /** @description What the Pluggy account becomes. */
+            action: components["schemas"]["ExternalAccountAction"];
+            /**
+             * Format: uuid
+             * @description The account to link to, only with the Link action.
+             */
+            accountId?: null | string;
+        };
         ConfirmPasswordRequest: {
             password: string;
         };
@@ -1795,6 +2028,22 @@ export interface components {
             currencyCode: string;
             /** Format: double */
             openingBalance: number;
+        };
+        CreateBankConnectionRequest: {
+            /** @description A name the user chooses, such as the bank. */
+            name: string;
+            /** @description The id copied from the Pluggy Passport. */
+            itemId: string;
+            /**
+             * Format: date
+             * @description Last day of the authorization, which the API does not tell (D-111).
+             */
+            consentExpiresOn: string;
+            /**
+             * Format: int32
+             * @description 1, 3, 6 or 12 months back, or null for everything Pluggy has (D-113).
+             */
+            historyMonths: null | number;
         };
         CreateCategoryRequest: {
             name: string;
@@ -1855,6 +2104,23 @@ export interface components {
         DeleteScope: "all" | "future";
         EnableTwoFactorRequest: {
             code: string;
+        };
+        /** @enum {unknown} */
+        ExternalAccountAction: "create" | "link" | "ignore";
+        /** @enum {unknown} */
+        ExternalAccountChoice: "pending" | "linked" | "ignored";
+        ExternalAccountResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            suggestedType: components["schemas"]["AccountType"];
+            numberEnd: null | string;
+            currencyCode: string;
+            /** Format: double */
+            balance: number;
+            choice: components["schemas"]["ExternalAccountChoice"];
+            /** Format: uuid */
+            accountId: null | string;
         };
         ForgotPasswordRequest: {
             email: string;
@@ -2094,6 +2360,11 @@ export interface components {
             name: string;
             /** Format: double */
             openingBalance: number;
+        };
+        UpdateBankConnectionRequest: {
+            name: string;
+            /** Format: date */
+            consentExpiresOn: string;
         };
         UpdateCategoryRequest: {
             name: string;

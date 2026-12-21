@@ -13,5 +13,6 @@ public static class SyncErrors
     public static readonly DomainError InvalidItemId = new("sync.invalid_item_id");
     public static readonly DomainError InvalidConsentExpiry = new("sync.invalid_consent_expiry");
     public static readonly DomainError InvalidHistory = new("sync.invalid_history");
+    public static readonly DomainError ImportFailed = new("sync.import_failed", DomainErrorKind.Conflict);
     public static readonly DomainError CurrencyDoesNotMatch = new("sync.currency_does_not_match");
 }
