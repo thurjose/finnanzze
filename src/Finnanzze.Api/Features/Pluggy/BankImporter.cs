@@ -2,6 +2,7 @@ using Finnanzze.Api.Common;
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Data.Configurations;
 using Finnanzze.Api.Features.CreditCards;
+using Finnanzze.Api.Features.Review;
 using Finnanzze.Domain.Sync;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,8 @@ namespace Finnanzze.Api.Features.Pluggy;
 /// transactions of the linked accounts. It runs as the owner of the connection, in a request or in the job.
 /// </summary>
 public sealed partial class BankImporter(
-    FinnanzzeDbContext db, PluggyClient pluggy, BillAssigner bills, TimeProvider timeProvider, ILogger<BankImporter> logger)
+    FinnanzzeDbContext db, PluggyClient pluggy, BillAssigner bills, TransactionMerger merger, TimeProvider timeProvider,
+    ILogger<BankImporter> logger)
 {
     private static readonly TimeZoneInfo SaoPaulo = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
 
@@ -101,8 +103,50 @@ public sealed partial class BankImporter(
 
         db.AddRange(added);
         await bills.AssignByDateAsync(accountId, added, cancellationToken);
+        var merged = await MergeManualAsync(accountId, added, cancellationToken);
         external.MarkImported(timeProvider.Today());
-        return new ImportCounts(added.Count, Merged: 0);
+        return new ImportCounts(added.Count, merged);
+    }
+
+    /// <summary>
+    /// Merges the new transactions with the manual ones they stand for, only when each pair is one to one (D-068).
+    /// The others stay apart and show in the review.
+    /// </summary>
+    /// <returns>How many manual transactions were merged.</returns>
+    private async Task<int> MergeManualAsync(Guid accountId, List<Transaction> added, CancellationToken cancellationToken)
+    {
+        if (added.Count == 0)
+        {
+            return 0;
+        }
+
+        var from = added.Min(transaction => transaction.Date).AddDays(-ManualMatching.MaxDaysApart);
+        var to = added.Max(transaction => transaction.Date).AddDays(ManualMatching.MaxDaysApart);
+        var manual = await db.Transactions
+            .Where(transaction => transaction.AccountId == accountId && transaction.ExternalId == null)
+            .Where(transaction => transaction.InstallmentPurchaseId == null && transaction.KeptWithoutMatchAt == null)
+            .Where(transaction => transaction.Date >= from && transaction.Date <= to)
+            .ToListAsync(cancellationToken);
+
+        // A manual transaction that also matches an older imported one, still unmerged, is not clear: the review asks
+        var older = await db.Transactions
+            .Where(transaction => transaction.AccountId == accountId && transaction.ExternalId != null)
+            .Where(transaction => transaction.MergedAt == null && transaction.InstallmentPurchaseId == null)
+            .Where(transaction => transaction.Date >= from.AddDays(-ManualMatching.MaxDaysApart)
+                && transaction.Date <= to.AddDays(ManualMatching.MaxDaysApart))
+            .ToListAsync(cancellationToken);
+        manual.RemoveAll(item => older.Exists(imported => ManualMatching.AreCandidates(item, imported)));
+
+        var merged = 0;
+        foreach (var pair in ManualMatching.FindAutomatic(manual, added))
+        {
+            if (await merger.MergeAsync(pair.Manual, pair.Imported, cancellationToken) is null)
+            {
+                merged++;
+            }
+        }
+
+        return merged;
     }
 
     private async Task<List<ExternalAccount>> RefreshAccountsAsync(BankConnection connection, CancellationToken cancellationToken)

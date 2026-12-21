@@ -144,6 +144,29 @@ public sealed class Transaction : Entity
 
     public void AssignToBill(Guid? billId) => BillId = billId;
 
+    /// <summary>
+    /// Stops the review from asking about a manual transaction that will never come from Pluggy (D-068). Asking
+    /// again keeps the first date.
+    /// </summary>
+    /// <returns>The error that kept the transaction unchanged, or null when it is kept.</returns>
+    public DomainError? KeepWithoutMatch(DateTimeOffset now)
+    {
+        if (ExternalId is not null || InstallmentPurchaseId is not null)
+        {
+            return Sync.ReviewErrors.NotManual;
+        }
+
+        KeptWithoutMatchAt ??= now;
+        return null;
+    }
+
+    /// <summary>Takes the category of the manual transaction it replaces, when it has one (D-068).</summary>
+    internal void MarkMerged(Guid? manualCategoryId, DateTimeOffset now)
+    {
+        CategoryId = manualCategoryId ?? CategoryId;
+        MergedAt = now;
+    }
+
     internal void LinkToInstallments(Guid purchaseId, int number)
     {
         InstallmentPurchaseId = purchaseId;
