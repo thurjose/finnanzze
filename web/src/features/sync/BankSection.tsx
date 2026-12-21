@@ -1,4 +1,4 @@
-import { AlertCircle, Plus, RefreshCw } from 'lucide-react'
+import { AlertCircle, KeyRound, Plus, RefreshCw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { errorKey } from '@/api/client'
@@ -13,11 +13,15 @@ import { useAccounts } from '@/features/accounts/queries'
 import { currentDate, formatDate, formatMoney } from '@/lib/format'
 import {
   useBankConnections,
+  useChangeItem,
   useChooseAccount,
   useCreateConnection,
   useDeleteConnection,
+  usePluggySettings,
   useSyncConnection,
+  useSyncRuns,
   useUpdateConnection,
+  useUpdatePluggySettings,
   type BankConnection,
   type ExternalAccount,
 } from './queries'
@@ -30,6 +34,8 @@ export function BankSection() {
   const { t } = useTranslation()
   const connections = useBankConnections()
   const [editing, setEditing] = useState<BankConnection | 'new' | null>(null)
+  const [renewing, setRenewing] = useState<BankConnection | null>(null)
+  const [isEditingSecret, setIsEditingSecret] = useState(false)
 
   if (connections.isPending) {
     return (
@@ -63,11 +69,14 @@ export function BankSection() {
         </p>
       </div>
 
+      {isConfigured && <SecretRow onEdit={() => setIsEditingSecret(true)} />}
+
       {list.map((connection) => (
         <ConnectionCard
           key={connection.id}
           connection={connection}
           onEdit={() => setEditing(connection)}
+          onRenew={() => setRenewing(connection)}
         />
       ))}
 
@@ -87,24 +96,38 @@ export function BankSection() {
           onClose={() => setEditing(null)}
         />
       )}
+      {renewing && (
+        <RenewPanel connection={renewing} onClose={() => setRenewing(null)} />
+      )}
+      {isEditingSecret && (
+        <SecretPanel onClose={() => setIsEditingSecret(false)} />
+      )}
     </section>
   )
+}
+
+/** An instant as day and time of São Paulo, in the Brazilian format of the whole app (D-027, D-044). */
+function formatInstant(instant: string): string {
+  return new Date(instant).toLocaleString('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: 'America/Sao_Paulo',
+  })
 }
 
 function ConnectionCard({
   connection,
   onEdit,
+  onRenew,
 }: {
   connection: BankConnection
   onEdit: () => void
+  onRenew: () => void
 }) {
   const { t } = useTranslation()
   const sync = useSyncConnection()
   const lastSynced = connection.lastSyncedAt
-    ? new Date(connection.lastSyncedAt).toLocaleString('pt-BR', {
-        dateStyle: 'short',
-        timeStyle: 'short',
-      })
+    ? formatInstant(connection.lastSyncedAt)
     : null
 
   return (
@@ -125,9 +148,14 @@ function ConnectionCard({
             })}
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={onEdit}>
-          {t('bank.edit')}
-        </Button>
+        <div className="flex shrink-0 gap-1">
+          <Button variant="ghost" size="sm" onClick={onRenew}>
+            {t('bank.renew')}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onEdit}>
+            {t('bank.edit')}
+          </Button>
+        </div>
       </div>
 
       {connection.lastError && (
@@ -163,7 +191,208 @@ function ConnectionCard({
           {t(errorKey(sync.error))}
         </p>
       )}
+
+      <RunHistory connectionId={connection.id} />
     </article>
+  )
+}
+
+/** The last syncs (D-088), read only when opened, so the settings page does not wait for them. */
+function RunHistory({ connectionId }: { connectionId: string }) {
+  const { t } = useTranslation()
+  const [isOpen, setIsOpen] = useState(false)
+  const runs = useSyncRuns(connectionId, isOpen)
+
+  return (
+    <details
+      className="text-sm"
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
+    >
+      <summary className="text-muted-foreground cursor-pointer text-xs">
+        {t('bank.runs')}
+      </summary>
+      {runs.isPending && isOpen && (
+        <div role="status" aria-label={t('common.loading')} className="mt-2">
+          <Skeleton className="h-16" />
+        </div>
+      )}
+      {runs.isError && (
+        <p role="alert" className="text-destructive mt-2">
+          {t(errorKey(runs.error))}
+        </p>
+      )}
+      {runs.data?.length === 0 && (
+        <p className="text-muted-foreground mt-2 text-xs">
+          {t('bank.runsEmpty')}
+        </p>
+      )}
+      {runs.data && runs.data.length > 0 && (
+        <ul className="mt-2 divide-y">
+          {runs.data.map((run) => (
+            <li key={run.id} className="flex justify-between gap-3 py-2">
+              <span className="min-w-0">
+                <span className="block tabular-nums">
+                  {formatInstant(run.startedAt)}
+                </span>
+                <span className="text-muted-foreground block text-xs">
+                  {t(`bank.trigger.${run.trigger}`)}
+                </span>
+              </span>
+              <span
+                className={
+                  run.errorCode
+                    ? 'text-destructive text-right text-xs'
+                    : 'text-muted-foreground text-right text-xs'
+                }
+              >
+                {run.errorCode
+                  ? t('bank.runFailed', { code: run.errorCode })
+                  : run.finishedAt
+                    ? t('bank.runImported', {
+                        count: run.imported,
+                        merged: run.merged,
+                      })
+                    : t('bank.runRunning')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  )
+}
+
+/** Today plus 180 days, as a Client Secret of the Passport lasts (D-111). */
+function inHalfAYear(): string {
+  const date = new Date(`${currentDate()}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + 180)
+  return date.toISOString().slice(0, 10)
+}
+
+/** When the Client Secret ends, so the app warns 30 and 7 days before (D-113). The secret never comes here. */
+function SecretRow({ onEdit }: { onEdit: () => void }) {
+  const { t } = useTranslation()
+  const settings = usePluggySettings()
+  const expiresOn = settings.data?.clientSecretExpiresOn
+
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
+      <p className="flex min-w-0 items-center gap-2 text-sm">
+        <KeyRound className="text-muted-foreground size-4 shrink-0" />
+        {settings.isPending
+          ? t('common.loading')
+          : expiresOn
+            ? t('bank.secretExpiresOn', { date: formatDate(expiresOn) })
+            : t('bank.secretUnknown')}
+      </p>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={settings.isPending}
+        onClick={onEdit}
+      >
+        {t('bank.edit')}
+      </Button>
+    </div>
+  )
+}
+
+function SecretPanel({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const settings = usePluggySettings()
+  const update = useUpdatePluggySettings()
+  const [expiresOn, setExpiresOn] = useState(
+    settings.data?.clientSecretExpiresOn ?? inHalfAYear(),
+  )
+  // Opening the panel is to set a date; turning the notices off is the explicit choice
+  const [warns, setWarns] = useState(true)
+
+  return (
+    <EditPanel
+      title={t('bank.secretTitle')}
+      onClose={onClose}
+      onSave={() =>
+        update.mutate(
+          { clientSecretExpiresOn: warns ? expiresOn : null },
+          { onSuccess: onClose },
+        )
+      }
+      isPending={update.isPending}
+      error={update.error}
+    >
+      <p className="text-muted-foreground text-sm">{t('bank.secretHint')}</p>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="accent-primary size-4"
+          checked={warns}
+          onChange={(event) => setWarns(event.target.checked)}
+        />
+        {t('bank.secretWarn')}
+      </label>
+      {warns && (
+        <div className="grid gap-2">
+          <Label htmlFor="secret-expiry">{t('bank.secretDate')}</Label>
+          <Input
+            id="secret-expiry"
+            type="date"
+            required
+            value={expiresOn}
+            onChange={(event) => setExpiresOn(event.target.value)}
+          />
+        </div>
+      )}
+    </EditPanel>
+  )
+}
+
+/** After renewing in Meu Pluggy the item may change (D-061): the user pastes the new one and the new date. */
+function RenewPanel({
+  connection,
+  onClose,
+}: {
+  connection: BankConnection
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const change = useChangeItem(connection.id)
+  const [itemId, setItemId] = useState('')
+  const [consentExpiresOn, setConsentExpiresOn] = useState(inOneYear)
+
+  return (
+    <EditPanel
+      title={t('bank.renewTitle', { name: connection.name })}
+      onClose={onClose}
+      onSave={() =>
+        change.mutate(
+          { itemId: itemId.trim(), consentExpiresOn },
+          { onSuccess: onClose },
+        )
+      }
+      isPending={change.isPending}
+      error={change.error}
+    >
+      <p className="text-muted-foreground text-sm">{t('bank.renewHint')}</p>
+      <div className="grid gap-2">
+        <Label htmlFor="renew-item">{t('bank.newItemId')}</Label>
+        <Input
+          id="renew-item"
+          data-autofocus
+          required
+          maxLength={64}
+          autoComplete="off"
+          spellCheck={false}
+          value={itemId}
+          onChange={(event) => setItemId(event.target.value)}
+        />
+      </div>
+      <ExpiryField value={consentExpiresOn} onChange={setConsentExpiresOn} />
+      {change.isPending && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t('bank.syncing')}
+        </p>
+      )}
+    </EditPanel>
   )
 }
 

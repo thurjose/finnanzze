@@ -253,14 +253,21 @@ export const pt = {
   'notices.newDeviceBody':
     '{{device}} entrou na sua conta. Se não foi você, troque a senha e saia de todos os dispositivos.',
   'notices.unknownDevice': 'Um dispositivo',
-  'notices.syncFailed': 'A sincronização com o banco falhou',
+  'notices.syncFailed': '{{subject}}: a sincronização falhou',
   'notices.syncFailedBody': 'Podem faltar lançamentos novos.',
+  'notices.syncStale': '{{subject}}: sem dados novos desde {{date}}',
+  'notices.syncStaleBody':
+    'A Pluggy atualiza uma vez por dia. Confira a conexão.',
   'notices.authorizationExpiring':
-    'A autorização do Meu Pluggy vence em {{date}}',
+    '{{subject}}: a autorização vence em {{date}}',
   'notices.authorizationExpiringBody':
-    'Renove para os lançamentos continuarem chegando.',
-  'notices.authorizationExpired': 'A autorização do Meu Pluggy venceu',
-  'notices.authorizationExpiredBody': 'Os lançamentos pararam de chegar.',
+    'Renove no Meu Pluggy para os lançamentos continuarem chegando.',
+  'notices.authorizationExpired': '{{subject}}: a autorização venceu',
+  'notices.authorizationExpiredBody':
+    'Os lançamentos pararam de chegar. Renove e cole o item ID novo.',
+  'notices.clientSecretExpiring': 'Client Secret da Pluggy válido até {{date}}',
+  'notices.clientSecretExpiringBody':
+    'Crie um novo no Pluggy Passport e troque no servidor.',
   'notifications.title': 'Notificações',
   'notifications.hint':
     'Os avisos sempre aparecem no sino. Aqui você escolhe se eles também chegam por notificação e por e-mail.',
@@ -352,6 +359,27 @@ export const pt = {
   'bank.linkAccount': 'Conta',
   'bank.linkPick': 'Escolha uma conta',
   'bank.linkEmpty': 'Nenhuma conta livre na mesma moeda. Use "Criar conta".',
+  'bank.renew': 'Renovar',
+  'bank.renewTitle': 'Renovar {{name}}',
+  'bank.renewHint':
+    'Depois de renovar a autorização no Meu Pluggy, copie o item ID no Pluggy Passport. As contas e os lançamentos que já estão aqui continuam, sem duplicar.',
+  'bank.newItemId': 'Item ID novo',
+  'bank.runs': 'Histórico de sincronizações',
+  'bank.runsEmpty': 'Nenhuma sincronização ainda.',
+  'bank.runImported_one': '1 nova, {{merged}} juntadas',
+  'bank.runImported_other': '{{count}} novas, {{merged}} juntadas',
+  'bank.runFailed': 'Falhou ({{code}})',
+  'bank.runRunning': 'Em andamento',
+  'bank.trigger.job': 'Automática',
+  'bank.trigger.manual': 'Pedida por você',
+  'bank.trigger.webhook': 'Aviso da Pluggy',
+  'bank.secretExpiresOn': 'Client Secret válido até {{date}}',
+  'bank.secretUnknown': 'Informe até quando o Client Secret vale',
+  'bank.secretTitle': 'Client Secret da Pluggy',
+  'bank.secretHint':
+    'O Client Secret criado no Pluggy Passport vale 180 dias. O app guarda só a data, para avisar 30 e 7 dias antes; o segredo continua no servidor.',
+  'bank.secretWarn': 'Avisar antes de vencer',
+  'bank.secretDate': 'Vale até',
   'error.sync.connection_not_found': 'Esta conexão não existe mais.',
   'error.sync.external_account_not_found':
     'Esta conta da Pluggy não existe mais.',

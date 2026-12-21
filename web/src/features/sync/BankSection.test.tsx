@@ -52,6 +52,35 @@ const responses: Parameters<typeof mockApi>[0] = {
     201,
     { ...connection, id: 'conn-2', name: 'Bradesco', accounts: [] },
   ],
+  '/api/pluggy/settings': [200, { clientSecretExpiresOn: '2027-06-19' }],
+  'PUT /api/pluggy/settings': [200, { clientSecretExpiresOn: null }],
+  'PUT /api/bank-connections/conn-1/item': [
+    200,
+    { ...connection, itemId: 'item-new', consentExpiresOn: '2028-01-10' },
+  ],
+  '/api/bank-connections/conn-1/runs': [
+    200,
+    [
+      {
+        id: 'run-2',
+        trigger: 'webhook',
+        startedAt: '2026-12-21T15:00:00Z',
+        finishedAt: '2026-12-21T15:00:04Z',
+        imported: 0,
+        merged: 0,
+        errorCode: 'ITEM_NOT_FOUND',
+      },
+      {
+        id: 'run-1',
+        trigger: 'manual',
+        startedAt: '2026-12-20T13:30:00Z',
+        finishedAt: '2026-12-20T13:30:09Z',
+        imported: 12,
+        merged: 2,
+        errorCode: null,
+      },
+    ],
+  ],
   'POST /api/bank-connections/conn-1/sync': [
     200,
     { ...connection, lastError: 'ITEM_NOT_FOUND' },
@@ -165,4 +194,79 @@ test('shows the failure kept on the connection after a sync', async () => {
   expect(
     await screen.findByText(/falhou \(ITEM_NOT_FOUND\)/),
   ).toBeInTheDocument()
+})
+
+test('shows when the Client Secret ends and turns its notices off', async () => {
+  const sent = mockApi(responses)
+  renderWithApi(<BankSection />)
+
+  expect(
+    await screen.findByText('Client Secret válido até 19/06/2027'),
+  ).toBeInTheDocument()
+  await userEvent.click(screen.getAllByRole('button', { name: 'Editar' })[0]!)
+  const dialog = screen.getByRole('dialog')
+  expect(within(dialog).getByLabelText('Vale até')).toHaveValue('2027-06-19')
+  await userEvent.click(within(dialog).getByLabelText('Avisar antes de vencer'))
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+  await waitFor(() =>
+    expect(sent).toEqual([
+      { path: '/api/pluggy/settings', body: { clientSecretExpiresOn: null } },
+    ]),
+  )
+  expect(
+    await screen.findByText('Informe até quando o Client Secret vale'),
+  ).toBeInTheDocument()
+})
+
+test('renews a connection with the new item', async () => {
+  const sent = mockApi(responses)
+  renderWithApi(<BankSection />)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Renovar' }))
+  const dialog = screen.getByRole('dialog', { name: 'Renovar Inter' })
+  await userEvent.type(
+    within(dialog).getByLabelText('Item ID novo'),
+    ' item-new ',
+  )
+  await userEvent.clear(within(dialog).getByLabelText('A autorização vence em'))
+  await userEvent.type(
+    within(dialog).getByLabelText('A autorização vence em'),
+    '2028-01-10',
+  )
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }))
+
+  await waitFor(() =>
+    expect(sent).toEqual([
+      {
+        path: '/api/bank-connections/conn-1/item',
+        body: { itemId: 'item-new', consentExpiresOn: '2028-01-10' },
+      },
+    ]),
+  )
+  expect(
+    await screen.findByText(/autorização até 10\/01\/2028/),
+  ).toBeInTheDocument()
+})
+
+test('reads the history of syncs only when opened', async () => {
+  mockApi(responses)
+  renderWithApi(<BankSection />)
+  const fetch = vi.mocked(globalThis.fetch)
+
+  const card = await screen.findByRole('article', { name: 'Inter' })
+  const asked = () =>
+    fetch.mock.calls.some(([request]) =>
+      (request as Request).url.endsWith('/runs'),
+    )
+  expect(asked()).toBe(false)
+  await userEvent.click(within(card).getByText('Histórico de sincronizações'))
+
+  expect(
+    await within(card).findByText('12 novas, 2 juntadas'),
+  ).toBeInTheDocument()
+  expect(within(card).getByText('Falhou (ITEM_NOT_FOUND)')).toBeInTheDocument()
+  expect(within(card).getByText('Aviso da Pluggy')).toBeInTheDocument()
+  // 13:30 UTC is 10:30 in São Paulo
+  expect(within(card).getByText('20/12/2026, 10:30')).toBeInTheDocument()
 })

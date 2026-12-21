@@ -254,13 +254,20 @@ export const en: Record<keyof typeof pt, string> = {
   'notices.newDeviceBody':
     '{{device}} signed in to your account. If it was not you, change your password and sign out everywhere.',
   'notices.unknownDevice': 'A device',
-  'notices.syncFailed': 'Bank sync failed',
+  'notices.syncFailed': '{{subject}}: sync failed',
   'notices.syncFailedBody': 'New transactions may be missing.',
-  'notices.authorizationExpiring': 'Meu Pluggy authorization ends on {{date}}',
+  'notices.syncStale': '{{subject}}: no new data since {{date}}',
+  'notices.syncStaleBody': 'Pluggy refreshes once a day. Check the connection.',
+  'notices.authorizationExpiring':
+    '{{subject}}: authorization ends on {{date}}',
   'notices.authorizationExpiringBody':
-    'Renew it so the transactions keep coming.',
-  'notices.authorizationExpired': 'Meu Pluggy authorization ended',
-  'notices.authorizationExpiredBody': 'Transactions stopped coming.',
+    'Renew it in Meu Pluggy so the transactions keep coming.',
+  'notices.authorizationExpired': '{{subject}}: authorization ended',
+  'notices.authorizationExpiredBody':
+    'Transactions stopped coming. Renew it and paste the new item ID.',
+  'notices.clientSecretExpiring': 'Pluggy Client Secret valid until {{date}}',
+  'notices.clientSecretExpiringBody':
+    'Create a new one in the Pluggy Passport and change it on the server.',
   'notifications.title': 'Notifications',
   'notifications.hint':
     'Notices always show in the bell. Here you choose whether they also arrive as notifications and by email.',
@@ -352,6 +359,27 @@ export const en: Record<keyof typeof pt, string> = {
   'bank.linkPick': 'Choose an account',
   'bank.linkEmpty':
     'No free account in the same currency. Use "Create account".',
+  'bank.renew': 'Renew',
+  'bank.renewTitle': 'Renew {{name}}',
+  'bank.renewHint':
+    'After renewing the authorization in Meu Pluggy, copy the item ID from the Pluggy Passport. The accounts and transactions already here stay, without duplicates.',
+  'bank.newItemId': 'New item ID',
+  'bank.runs': 'Sync history',
+  'bank.runsEmpty': 'No sync yet.',
+  'bank.runImported_one': '1 new, {{merged}} merged',
+  'bank.runImported_other': '{{count}} new, {{merged}} merged',
+  'bank.runFailed': 'Failed ({{code}})',
+  'bank.runRunning': 'Running',
+  'bank.trigger.job': 'Automatic',
+  'bank.trigger.manual': 'Asked by you',
+  'bank.trigger.webhook': 'Pluggy notice',
+  'bank.secretExpiresOn': 'Client Secret valid until {{date}}',
+  'bank.secretUnknown': 'Tell until when the Client Secret is valid',
+  'bank.secretTitle': 'Pluggy Client Secret',
+  'bank.secretHint':
+    'The Client Secret created in the Pluggy Passport lasts 180 days. The app keeps only the date, to warn 30 and 7 days before; the secret stays on the server.',
+  'bank.secretWarn': 'Warn before it ends',
+  'bank.secretDate': 'Valid until',
   'error.sync.connection_not_found': 'This connection no longer exists.',
   'error.sync.external_account_not_found':
     'This Pluggy account no longer exists.',

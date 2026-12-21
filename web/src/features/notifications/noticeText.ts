@@ -18,9 +18,11 @@ export function noticeText(t: TFunction, notice: Notice) {
     billClosing: '/cards',
     billDue: '/cards',
     newDevice: '/settings',
-    syncFailed: undefined,
-    authorizationExpiring: undefined,
-    authorizationExpired: undefined,
+    syncFailed: '/settings',
+    syncStale: '/settings',
+    authorizationExpiring: '/settings',
+    authorizationExpired: '/settings',
+    clientSecretExpiring: '/settings',
   }[notice.type]
 
   return {
