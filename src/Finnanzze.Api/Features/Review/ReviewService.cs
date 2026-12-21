@@ -98,8 +98,9 @@ public sealed class ReviewService(
             return ReviewErrors.InvalidPair;
         }
 
-        // Not a bill payment chosen on the card screen, so no bill is marked as paid (PaidBillId stays empty)
-        var transfer = Transfer.Create(pair.Outgoing.Transaction, pair.Incoming.Transaction);
+        // Money that enters a card pays its oldest closed bill still open (D-115); other accounts have no bills
+        var paidBillId = await OldestOpenBillAsync(pair.Incoming.Transaction, cancellationToken);
+        var transfer = Transfer.Create(pair.Outgoing.Transaction, pair.Incoming.Transaction, paidBillId);
         if (!transfer.IsSuccess)
         {
             return ReviewErrors.InvalidPair;
@@ -111,6 +112,23 @@ public sealed class ReviewService(
         await db.SaveChangesAsync(cancellationToken);
         return null;
     }
+
+    /// <summary>
+    /// The bill closed by the day of the payment whose purchases are not covered yet by the payments that point to it,
+    /// the same sums the card screen shows.
+    /// </summary>
+    private Task<Guid?> OldestOpenBillAsync(Transaction incoming, CancellationToken cancellationToken) =>
+        db.Bills
+            .Where(bill => bill.AccountId == incoming.AccountId && bill.ClosingDate <= incoming.Date)
+            .Where(bill =>
+                -db.Transactions.Where(item => item.BillId == bill.Id).Sum(item => item.Amount)
+                > (from transfer in db.Transfers
+                   where transfer.PaidBillId == bill.Id
+                   join paid in db.Transactions on transfer.IncomingTransactionId equals paid.Id
+                   select paid.Amount).Sum())
+            .OrderBy(bill => bill.ClosingDate)
+            .Select(bill => (Guid?)bill.Id)
+            .FirstOrDefaultAsync(cancellationToken);
 
     /// <summary>Stops suggesting a pair the user said is not a transfer. Dismissing it again changes nothing.</summary>
     /// <returns>The error that prevented it, or null when the pair is dismissed.</returns>

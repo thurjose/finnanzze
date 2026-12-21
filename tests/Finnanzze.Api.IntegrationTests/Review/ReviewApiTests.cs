@@ -10,6 +10,7 @@ using Finnanzze.Api.IntegrationTests.Features;
 using Finnanzze.Api.IntegrationTests.Pluggy;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
+using Finnanzze.Domain.CreditCards;
 using Finnanzze.Domain.Installments;
 using Finnanzze.Domain.Rules;
 using Finnanzze.Domain.Sync;
@@ -298,6 +299,37 @@ public sealed class ReviewApiTests(ApiFactory factory) : IntegrationTest(factory
 
         using var again = await PostAsync("/transfers", new TransferPairRequest(outgoing.Id, incoming.Id));
         await again.ShouldFailAsync(HttpStatusCode.BadRequest, "review.invalid_pair");
+    }
+
+    [Fact]
+    public async Task A_confirmed_payment_to_a_card_pays_its_oldest_open_bill()
+    {
+        var checking = NewAccount("Inter");
+        var cardAccount = Account.Create(UserId, "Cartão", AccountType.CreditCard, "BRL", 0m).Value;
+        var card = CreditCard.Create(UserId, cardAccount.Id, 5000m, closingDay: 1, dueDay: 10).Value;
+        var paidBill = card.NewBill(Today.AddDays(-60));
+        var openBill = card.NewBill(Today.AddDays(-30));
+        var futureBill = card.NewBill(Today.AddDays(5));
+        Transaction Purchase(Bill bill, decimal amount, int daysAgo)
+        {
+            var purchase = Manual(cardAccount, amount, daysAgo);
+            purchase.AssignToBill(bill.Id);
+            return purchase;
+        }
+
+        var paidOut = Manual(checking, -100m, daysAgo: 50);
+        var paidIn = Manual(cardAccount, 100m, daysAgo: 50);
+        var outgoing = Manual(checking, -200m, daysAgo: 2);
+        var incoming = Imported(cardAccount, 200m, daysAgo: 1);
+        await SaveAsync(checking, cardAccount, card, paidBill, openBill, futureBill,
+            Purchase(paidBill, -100m, 70), Purchase(openBill, -200m, 40), Purchase(futureBill, -50m, 1),
+            paidOut, paidIn, Transfer.Create(paidOut, paidIn, paidBill.Id).Value, outgoing, incoming);
+
+        using var confirm = await PostAsync("/transfers", new TransferPairRequest(outgoing.Id, incoming.Id));
+
+        confirm.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var transfer = await WithDbAsync(db => db.Transfers.SingleAsync(item => item.IncomingTransactionId == incoming.Id, CancellationToken));
+        transfer.PaidBillId.Should().Be(openBill.Id, "the older bill is paid and the newer one has not closed");
     }
 
     [Fact]
