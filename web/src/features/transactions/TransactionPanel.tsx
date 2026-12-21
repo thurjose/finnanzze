@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useCategories } from '@/features/categories/queries'
 import { formatMoney } from '@/lib/format'
+import { AlwaysUseOffer } from './AlwaysUseOffer'
 import { InstallmentBox } from './InstallmentBox'
 import { KindPicker } from './KindPicker'
 import {
@@ -41,11 +42,26 @@ export function TransactionPanel({
   const [categoryId, setCategoryId] = useState(transaction.categoryId)
   const [description, setDescription] = useState(transaction.description)
   const [date, setDate] = useState(transaction.date)
+  // After a change of category is saved, the panel asks whether it becomes a rule (D-065)
+  const [offer, setOffer] = useState<{
+    category: Schemas['CategoryResponse']
+    description: string
+  } | null>(null)
 
   const { transferId, installmentPurchaseId } = transaction
   const options = categories.data?.filter(
     ({ kind }) => kind === (isIncome ? 'income' : 'expense'),
   )
+
+  if (offer) {
+    return (
+      <AlwaysUseOffer
+        category={offer.category}
+        description={offer.description}
+        onClose={onClose}
+      />
+    )
+  }
 
   return (
     <EditPanel
@@ -59,7 +75,18 @@ export function TransactionPanel({
             date,
             description,
           },
-          { onSuccess: onClose },
+          {
+            onSuccess: () => {
+              const category =
+                categoryId !== transaction.categoryId &&
+                categories.data?.find(({ id }) => id === categoryId)
+              if (category) {
+                setOffer({ category, description })
+              } else {
+                onClose()
+              }
+            },
+          },
         )
       }
       onDelete={

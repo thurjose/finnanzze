@@ -89,6 +89,16 @@ const responses: Parameters<typeof mockApi>[0] = {
     ],
   ],
   '/api/installment-purchases': [200, []],
+  '/api/review': [
+    200,
+    {
+      uncategorized: [],
+      transfers: [],
+      ambiguous: [],
+      unmatched: [],
+      count: 0,
+    },
+  ],
 }
 
 beforeEach(() => i18n.changeLanguage('pt'))
@@ -161,4 +171,35 @@ test('projects the open bill and the next ones that installments fill', async ()
   expect(
     screen.getByText('Limite usado: R$ 1.000,00 de R$ 5.000,00'),
   ).toBeInTheDocument()
+})
+
+test('leads to the review only when something waits there', async () => {
+  mockApi({
+    ...responses,
+    '/api/review': [
+      200,
+      {
+        uncategorized: [],
+        transfers: [],
+        ambiguous: [],
+        unmatched: [],
+        count: 3,
+      },
+    ],
+  })
+  renderWithApi(<HomePage />)
+
+  expect(
+    await screen.findByRole('link', { name: /3 itens para revisar/ }),
+  ).toHaveAttribute('href', '/review')
+})
+
+test('has no review card when nothing waits', async () => {
+  mockApi(responses)
+  renderWithApi(<HomePage />)
+
+  expect(await screen.findByText('iFood')).toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: /para revisar/ }),
+  ).not.toBeInTheDocument()
 })

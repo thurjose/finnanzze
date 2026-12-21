@@ -1,4 +1,5 @@
 import {
+  ClipboardCheck,
   CreditCard,
   House,
   List,
@@ -40,6 +41,13 @@ export function AppShell() {
           to="/transactions"
           icon={List}
           label={t('transactions.title')}
+        />
+        {/* On the phone the review opens from the card on the home screen, as the bar is full (D-114) */}
+        <NavItem
+          to="/review"
+          icon={ClipboardCheck}
+          label={t('review.title')}
+          desktopOnly
         />
         <Button
           className="mx-auto size-12 rounded-2xl md:-order-1 md:mx-0 md:mb-2 md:h-10 md:w-full md:rounded-lg"

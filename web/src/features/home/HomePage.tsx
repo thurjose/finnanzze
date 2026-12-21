@@ -8,6 +8,7 @@ import { CategorySpending } from './CategorySpending'
 import { HomeBlock } from './HomeBlock'
 import { MonthSummary } from './MonthSummary'
 import { RecentTransactions } from './RecentTransactions'
+import { ReviewCard } from './ReviewCard'
 import { useSummary } from './queries'
 
 /** Answers "how am I doing this month?" and "what will I pay?" in one screen (D-021). */
@@ -22,6 +23,7 @@ export function HomePage() {
         {monthName(currentMonth(), i18n.language)}
       </h1>
       <div className="grid grid-cols-1 gap-4">
+        <ReviewCard />
         {summary.isError ? (
           <p role="alert" className="text-destructive">
             {t(errorKey(summary.error))}

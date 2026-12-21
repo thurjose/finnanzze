@@ -55,6 +55,10 @@ test('turns an expense into income, with a category of the new type', async () =
   expect(screen.getByLabelText('Categoria')).toHaveDisplayValue('Sem categoria')
   await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Salário')
   await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  // A new category also brings the offer of a rule (D-065)
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Agora não' }),
+  )
 
   await waitFor(() => expect(onClose).toHaveBeenCalled())
   expect(sent).toEqual([
@@ -125,4 +129,116 @@ test('locks the date of an installment and deletes only the future ones when ask
       body: null,
     },
   ])
+})
+
+const withMarket = {
+  ...responses,
+  '/api/categories': [
+    200,
+    [
+      category('food', 'Alimentação', 'expense'),
+      category('market', 'Mercado', 'expense'),
+      category('pay', 'Salário', 'income'),
+    ],
+  ],
+  'POST /api/category-rules': [201, { rule: {}, categorized: 2 }],
+} satisfies Parameters<typeof mockApi>[0]
+
+test('after a change of category, offers a rule with the description and creates it', async () => {
+  const sent = mockApi(withMarket)
+  const onClose = vi.fn()
+  renderWithApi(
+    <TransactionPanel
+      transaction={{ ...transaction, description: 'PAG*Mercado Bom Preço' }}
+      onClose={onClose}
+    />,
+  )
+  await waitFor(() =>
+    expect(screen.getByLabelText('Categoria')).toHaveDisplayValue(
+      'Alimentação',
+    ),
+  )
+
+  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Mercado')
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+  const text = await screen.findByLabelText('Para descrições com')
+  expect(
+    screen.getByRole('heading', { name: 'Sempre usar Mercado?' }),
+  ).toBeInTheDocument()
+  expect(text).toHaveValue('PAG*Mercado Bom Preço')
+  expect(onClose).not.toHaveBeenCalled()
+
+  await userEvent.clear(text)
+  await userEvent.type(text, 'Mercado Bom')
+  await userEvent.click(screen.getByRole('button', { name: 'Criar regra' }))
+
+  expect(
+    await screen.findByText('2 transações sem categoria foram categorizadas.'),
+  ).toBeInTheDocument()
+  expect(sent.map(({ path, body }) => ({ path, body }))).toEqual([
+    {
+      path: '/api/transactions/t',
+      body: {
+        categoryId: 'market',
+        amount: -48.9,
+        date: '2026-12-02',
+        description: 'PAG*Mercado Bom Preço',
+      },
+    },
+    {
+      path: '/api/category-rules',
+      body: { categoryId: 'market', descriptionContains: 'Mercado Bom' },
+    },
+  ])
+  await userEvent.click(screen.getAllByRole('button', { name: 'Fechar' })[1]!)
+  expect(onClose).toHaveBeenCalled()
+})
+
+test('declining the offer closes without creating a rule', async () => {
+  const sent = mockApi(withMarket)
+  const onClose = vi.fn()
+  renderWithApi(
+    <TransactionPanel transaction={transaction} onClose={onClose} />,
+  )
+  await waitFor(() =>
+    expect(screen.getByLabelText('Categoria')).toHaveDisplayValue(
+      'Alimentação',
+    ),
+  )
+
+  await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'Mercado')
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Agora não' }),
+  )
+
+  expect(onClose).toHaveBeenCalled()
+  expect(sent.map(({ path }) => path)).toEqual(['/api/transactions/t'])
+})
+
+test('closes without an offer when the category did not change or was removed', async () => {
+  mockApi(withMarket)
+  const onClose = vi.fn()
+  renderWithApi(
+    <TransactionPanel transaction={transaction} onClose={onClose} />,
+  )
+  await waitFor(() =>
+    expect(screen.getByLabelText('Categoria')).toHaveDisplayValue(
+      'Alimentação',
+    ),
+  )
+
+  await userEvent.clear(screen.getByLabelText('Descrição'))
+  await userEvent.type(screen.getByLabelText('Descrição'), 'iFood almoço')
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
+
+  await userEvent.selectOptions(
+    screen.getByLabelText('Categoria'),
+    'Sem categoria',
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await waitFor(() => expect(onClose).toHaveBeenCalledTimes(2))
+  expect(screen.queryByText('Para descrições com')).not.toBeInTheDocument()
 })

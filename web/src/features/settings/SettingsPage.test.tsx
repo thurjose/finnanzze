@@ -99,3 +99,12 @@ test('opens with the last choice of this device, before asking the server', () =
     brand: 'teal',
   })
 })
+
+test('opens the categorization rules, which are not in the menu', async () => {
+  mockApi({ ...notificationSettings, '/api/preferences': [200, saved] })
+  renderWithApi(<SettingsPage />)
+
+  expect(
+    await screen.findByRole('link', { name: 'Regras de categorização' }),
+  ).toHaveAttribute('href', '/rules')
+})

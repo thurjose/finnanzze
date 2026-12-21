@@ -44,7 +44,6 @@ function useConnectionChange<T>(
       void queryClient.invalidateQueries({ queryKey: ['accounts'] })
       void queryClient.invalidateQueries({ queryKey: ['transactions'] })
       void queryClient.invalidateQueries({ queryKey: ['cards'] })
-      void queryClient.invalidateQueries({ queryKey: ['review'] })
     },
   })
 }

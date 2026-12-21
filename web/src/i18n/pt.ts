@@ -395,4 +395,115 @@ export const pt = {
   'error.sync.import_failed':
     'A Pluggy não respondeu. Tente de novo em alguns minutos.',
   'error.sync.currency_does_not_match': 'A conta escolhida tem outra moeda.',
+  // Review
+  'review.title': 'Revisão',
+  'review.hint':
+    'O que a sincronização com os bancos não conseguiu resolver sozinha.',
+  'review.empty': 'Nada para revisar.',
+  'review.emptyHint':
+    'Quando uma transação do banco precisar de você, ela aparece aqui.',
+  'review.seeTransactions': 'Ver lançamentos',
+  'review.card_one': '1 item para revisar',
+  'review.card_other': '{{count}} itens para revisar',
+  'review.open': 'Revisar',
+  'review.transfers': 'Transferências entre suas contas',
+  'review.transfersHint':
+    'Uma saída e uma entrada de mesmo valor, com até 3 dias de diferença. Transferências não contam como gasto nem como receita.',
+  'review.outgoing': 'Saída',
+  'review.incoming': 'Entrada',
+  'review.samePerson': 'Mesmo CPF ou CNPJ nos dois lados',
+  'review.confirmTransfer': 'É transferência',
+  'review.dismissTransfer': 'Não é transferência',
+  'review.ambiguous': 'Lançamentos para juntar',
+  'review.ambiguousHint':
+    'Seus lançamentos e os do banco têm o mesmo valor e datas próximas. Escolha um de cada lado para juntar, um par por vez.',
+  'review.manual': 'Seus lançamentos',
+  'review.imported': 'Do banco',
+  'review.mergeHint':
+    'Ao juntar, fica a transação do banco com a categoria do seu lançamento.',
+  'review.merge': 'Juntar',
+  'review.keep': 'Manter o meu sem par',
+  'review.uncategorized': 'Sem categoria',
+  'review.uncategorizedHint':
+    'Transações do banco que nenhuma regra nem a Pluggy conseguiram categorizar.',
+  'review.categoryOf': 'Categoria de {{description}}',
+  'review.pickCategory': 'Escolha uma categoria',
+  'review.unmatched': 'Lançamentos sem par no banco',
+  'review.unmatchedHint':
+    'Lançamentos seus que não apareceram no banco depois de 5 dias. Mantenha os que estão certos e exclua os lançados por engano.',
+  'review.keepOne': 'Manter',
+  'error.review.invalid_pair':
+    'Estes dois lançamentos não formam mais uma transferência.',
+  'error.review.invalid_merge':
+    'Estes dois lançamentos não podem ser juntados.',
+  'error.review.not_manual':
+    'Só um lançamento feito por você pode ficar sem par.',
+  // Rules
+  'rules.open': 'Regras de categorização',
+  'rules.title': 'Regras',
+  'rules.new': 'Nova regra',
+  'rules.edit': 'Editar regra',
+  'rules.hint':
+    'As transações que chegam da Pluggy recebem a categoria da primeira regra da lista que bater. Todas as condições de uma regra precisam bater.',
+  'rules.empty':
+    'Nenhuma regra ainda. Crie uma aqui ou ao corrigir a categoria de um lançamento.',
+  'rules.categorized_one': '1 transação sem categoria foi categorizada.',
+  'rules.categorized_other':
+    '{{count}} transações sem categoria foram categorizadas.',
+  'rules.moveUp': 'Subir a regra {{position}}',
+  'rules.moveDown': 'Descer a regra {{position}}',
+  'rules.category': 'Categoria',
+  'rules.categoryPick': 'Escolha uma categoria',
+  'rules.conditions': 'Condições',
+  'rules.conditionsHint': 'Preencha pelo menos uma. As vazias não contam.',
+  'rules.contains': 'A descrição contém',
+  'rules.startsWith': 'A descrição começa com',
+  'rules.textHint': 'Maiúsculas e acentos não fazem diferença.',
+  'rules.document': 'CPF ou CNPJ da outra parte',
+  'rules.documentHint': 'Pode digitar com ou sem pontos; só os números contam.',
+  'rules.account': 'Conta',
+  'rules.anyAccount': 'Qualquer conta',
+  'rules.direction': 'Entrada ou saída',
+  'rules.direction.both': 'Ambas',
+  'rules.direction.income': 'Entrada',
+  'rules.direction.expense': 'Saída',
+  'rules.minAmount': 'Valor mínimo',
+  'rules.maxAmount': 'Valor máximo',
+  'rules.amountHint': 'Os valores contam sem o sinal. Em zero, não limitam.',
+  'rules.deleteHint': 'As transações que ela já categorizou não mudam.',
+  'rules.summary.contains': 'contém "{{text}}"',
+  'rules.summary.startsWith': 'começa com "{{text}}"',
+  'rules.summary.document': 'CPF/CNPJ {{document}}',
+  'rules.summary.someAccount': 'uma conta',
+  'rules.summary.income': 'entradas',
+  'rules.summary.expense': 'saídas',
+  'rules.summary.between': 'de {{min}} a {{max}}',
+  'rules.summary.from': 'a partir de {{min}}',
+  'rules.summary.upTo': 'até {{max}}',
+  'rules.mapping.title': 'Categorias da Pluggy',
+  'rules.mapping.hint':
+    'A Pluggy manda uma categoria em cada transação. Escolha qual categoria sua ela vira; as regras acima vêm antes. A mudança vale para as próximas importações.',
+  'rules.mapping.suggestion': 'sugestão',
+  'rules.mapping.review': 'Mandar para a revisão',
+  'rules.mapping.label': 'Categoria para {{name}}',
+  'rules.offer.title': 'Sempre usar {{category}}?',
+  'rules.offer.hint':
+    'Uma regra coloca esta categoria nas próximas transações com o trecho abaixo e nas que estão sem categoria.',
+  'rules.offer.text': 'Para descrições com',
+  'rules.offer.accept': 'Criar regra',
+  'rules.offer.decline': 'Agora não',
+  'rules.offer.created': 'Regra criada',
+  'rules.offer.createdHint': 'Ela vale para as próximas transações.',
+  'error.rule.not_found': 'Esta regra não existe mais.',
+  'error.rule.no_condition': 'Preencha pelo menos uma condição.',
+  'error.rule.invalid_text': 'Digite um trecho com até 100 caracteres.',
+  'error.rule.invalid_document':
+    'Digite um CPF (11 números) ou um CNPJ (14 números).',
+  'error.rule.invalid_amount_range':
+    'O valor máximo não pode ser menor que o mínimo.',
+  'error.rule.category_not_found': 'Esta categoria não existe mais.',
+  'error.rule.account_not_found': 'Esta conta não existe mais.',
+  'error.rule.invalid_order':
+    'As regras mudaram em outro lugar. Recarregue a página.',
+  'error.rule.mapping_not_found': 'Esta categoria da Pluggy não existe mais.',
 }
