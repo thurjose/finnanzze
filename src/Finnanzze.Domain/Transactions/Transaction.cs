@@ -5,6 +5,9 @@ namespace Finnanzze.Domain.Transactions;
 public sealed class Transaction : Entity
 {
     public const int DescriptionMaxLength = 200;
+    public const int ExternalIdMaxLength = 64;
+    public const int DocumentMaxLength = 14;
+    public const int ExternalCategoryIdMaxLength = 16;
 
     // Keeps a typing mistake, such as the year 0202, from creating centuries of bills
     public static readonly DateOnly MinDate = new(2000, 1, 1);
@@ -34,6 +37,21 @@ public sealed class Transaction : Entity
 
     public int? InstallmentNumber { get; private set; }
 
+    /// <summary>The id at Pluggy, which stays the same between syncs (D-061). Null for manual transactions.</summary>
+    public string? ExternalId { get; private set; }
+
+    /// <summary>Not yet settled at the bank, such as a card purchase outside a closed bill. It can still change.</summary>
+    public bool IsPending { get; private set; }
+
+    /// <summary>CPF or CNPJ of the other party, only digits (D-113). Never written to the logs (D-090).</summary>
+    public string? CounterpartDocument { get; private set; }
+
+    /// <summary>Payer and receiver have the same document, the strongest sign of a transfer between own accounts.</summary>
+    public bool SamePerson { get; private set; }
+
+    /// <summary>Pluggy's category id, kept so the category mapping can be applied again later (D-064).</summary>
+    public string? ExternalCategoryId { get; private set; }
+
     public static Result<Transaction> Create(
         Guid userId, Guid accountId, decimal amount, DateOnly date, string description)
     {
@@ -42,6 +60,40 @@ public sealed class Transaction : Entity
         return transaction.Update(amount, date, description) is { } error
             ? Result.Failure<Transaction>(error)
             : Result.Success(transaction);
+    }
+
+    /// <summary>A transaction read from Pluggy, already converted by the import rules.</summary>
+    public static Result<Transaction> CreateImported(Guid userId, Guid accountId, ImportedData data)
+    {
+        var created = Create(userId, accountId, data.Amount, data.Date, data.Description);
+        if (!created.IsSuccess)
+        {
+            return created;
+        }
+
+        var transaction = created.Value;
+        transaction.ExternalId = data.ExternalId;
+        transaction.IsPending = data.IsPending;
+        transaction.CounterpartDocument = data.CounterpartDocument;
+        transaction.SamePerson = data.SamePerson;
+        transaction.ExternalCategoryId = data.ExternalCategoryId;
+        return Result.Success(transaction);
+    }
+
+    /// <summary>
+    /// Applies a newer read of the same transaction. Only a pending one changes, since the bank may still adjust
+    /// it; a settled one keeps what the user may have edited.
+    /// </summary>
+    /// <returns>True when something changed.</returns>
+    public bool RefreshImported(ImportedData data)
+    {
+        if (!IsPending || InstallmentPurchaseId is not null || Update(data.Amount, data.Date, data.Description) is not null)
+        {
+            return false;
+        }
+
+        IsPending = data.IsPending;
+        return true;
     }
 
     /// <returns>The error that kept the transaction unchanged, or null when it was updated.</returns>
@@ -86,3 +138,14 @@ public sealed class Transaction : Entity
         InstallmentNumber = number;
     }
 }
+
+/// <summary>What the import keeps of a Pluggy transaction, with the sign and the day of the app.</summary>
+public sealed record ImportedData(
+    string ExternalId,
+    decimal Amount,
+    DateOnly Date,
+    string Description,
+    bool IsPending,
+    string? CounterpartDocument,
+    bool SamePerson,
+    string? ExternalCategoryId);
