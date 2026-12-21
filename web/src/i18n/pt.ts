@@ -313,4 +313,58 @@ export const pt = {
   'error.notification.not_found': 'Este aviso não existe mais.',
   'error.push.invalid_endpoint': 'O navegador mandou um endereço inválido.',
   'error.push.invalid_key': 'O navegador mandou uma chave inválida.',
+  'bank.title': 'Bancos (Meu Pluggy)',
+  'bank.hint':
+    'As transações entram sozinhas a cada 6 horas. A Pluggy atualiza com o banco uma vez por dia.',
+  'bank.notConfigured':
+    'Para conectar bancos, configure o Client ID e o Client Secret da Pluggy no servidor. O README explica como.',
+  'bank.add': 'Conectar um banco',
+  'bank.addHint':
+    'Copie o item ID da conexão no Passport da Pluggy (passport.pluggy.ai).',
+  'bank.namePlaceholder': 'Ex.: Inter',
+  'bank.itemId': 'Item ID',
+  'bank.history': 'Trazer o histórico de',
+  'bank.historyAll': 'Tudo o que a Pluggy tiver',
+  'bank.historyMonths_one': '1 mês',
+  'bank.historyMonths_other': '{{count}} meses',
+  'bank.consentExpiresOn': 'A autorização vence em',
+  'bank.consentHint':
+    'A autorização do Open Finance vale 1 ano. A Pluggy não informa a data, então confira no Meu Pluggy.',
+  'bank.edit': 'Editar',
+  'bank.deleteHint':
+    'As contas e as transações já importadas continuam no app.',
+  'bank.lastSynced': 'Sincronizado em {{date}}',
+  'bank.neverSynced': 'Ainda não sincronizado',
+  'bank.expiresOn': 'autorização até {{date}}',
+  'bank.failed': 'A última sincronização falhou ({{code}}).',
+  'bank.syncNow': 'Buscar agora',
+  'bank.syncing': 'Buscando na Pluggy…',
+  'bank.importing': 'Importando as transações…',
+  'bank.choice.pending': 'Escolha o que fazer com esta conta',
+  'bank.choice.ignored': 'Ignorada',
+  'bank.linkedTo': 'Entra em {{name}}',
+  'bank.create': 'Criar conta',
+  'bank.link': 'Usar uma conta minha',
+  'bank.ignore': 'Ignorar',
+  'bank.linkTitle': 'Usar uma conta para {{name}}',
+  'bank.linkHint':
+    'As transações desta conta da Pluggy vão entrar na conta escolhida. O saldo inicial dela não muda.',
+  'bank.linkAccount': 'Conta',
+  'bank.linkPick': 'Escolha uma conta',
+  'bank.linkEmpty': 'Nenhuma conta livre na mesma moeda. Use "Criar conta".',
+  'error.sync.connection_not_found': 'Esta conexão não existe mais.',
+  'error.sync.external_account_not_found':
+    'Esta conta da Pluggy não existe mais.',
+  'error.sync.duplicate_item': 'Este item ID já está conectado.',
+  'error.sync.not_configured': 'A Pluggy não está configurada no servidor.',
+  'error.sync.account_already_linked':
+    'Outra conta da Pluggy já entra nesta conta.',
+  'error.sync.invalid_name': 'Digite um nome com até 40 caracteres.',
+  'error.sync.invalid_item_id': 'Cole o item ID sem espaços.',
+  'error.sync.invalid_consent_expiry':
+    'A data de vencimento não pode ser antes do início do histórico.',
+  'error.sync.invalid_history': 'Escolha um período da lista.',
+  'error.sync.import_failed':
+    'A Pluggy não respondeu. Tente de novo em alguns minutos.',
+  'error.sync.currency_does_not_match': 'A conta escolhida tem outra moeda.',
 }

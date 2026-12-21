@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLogout } from '@/features/auth/session'
 import { NotificationSection } from '@/features/notifications/NotificationSection'
+import { BankSection } from '@/features/sync/BankSection'
 import { useChangePreferences, usePreferences } from './preferences'
 import { SecuritySection } from './SecuritySection'
 
@@ -142,6 +143,8 @@ export function SettingsPage() {
             ))}
           </div>
         </Section>
+
+        <BankSection />
 
         <NotificationSection />
 

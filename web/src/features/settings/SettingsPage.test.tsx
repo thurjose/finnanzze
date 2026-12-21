@@ -12,6 +12,7 @@ const notificationSettings: Parameters<typeof mockApi>[0] = {
     200,
     { pushAvailable: false, emailAvailable: false, topics: [] },
   ],
+  '/api/bank-connections': [200, { isConfigured: false, connections: [] }],
 }
 
 beforeEach(async () => {

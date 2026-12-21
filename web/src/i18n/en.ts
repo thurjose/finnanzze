@@ -312,4 +312,60 @@ export const en: Record<keyof typeof pt, string> = {
   'error.notification.not_found': 'This notice no longer exists.',
   'error.push.invalid_endpoint': 'The browser sent an invalid address.',
   'error.push.invalid_key': 'The browser sent an invalid key.',
+  'bank.title': 'Banks (Meu Pluggy)',
+  'bank.hint':
+    'Transactions come in on their own every 6 hours. Pluggy refreshes from the bank once a day.',
+  'bank.notConfigured':
+    'To connect banks, set the Pluggy Client ID and Client Secret on the server. The README explains how.',
+  'bank.add': 'Connect a bank',
+  'bank.addHint':
+    'Copy the item ID of the connection from the Pluggy Passport (passport.pluggy.ai).',
+  'bank.namePlaceholder': 'E.g. Inter',
+  'bank.itemId': 'Item ID',
+  'bank.history': 'Bring the history of',
+  'bank.historyAll': 'Everything Pluggy has',
+  'bank.historyMonths_one': '1 month',
+  'bank.historyMonths_other': '{{count}} months',
+  'bank.consentExpiresOn': 'The authorization ends on',
+  'bank.consentHint':
+    'An Open Finance authorization lasts 1 year. Pluggy does not tell the date, so check it in Meu Pluggy.',
+  'bank.edit': 'Edit',
+  'bank.deleteHint':
+    'The accounts and the transactions already imported stay in the app.',
+  'bank.lastSynced': 'Synced on {{date}}',
+  'bank.neverSynced': 'Not synced yet',
+  'bank.expiresOn': 'authorized until {{date}}',
+  'bank.failed': 'The last sync failed ({{code}}).',
+  'bank.syncNow': 'Sync now',
+  'bank.syncing': 'Reading Pluggy…',
+  'bank.importing': 'Importing the transactions…',
+  'bank.choice.pending': 'Choose what to do with this account',
+  'bank.choice.ignored': 'Ignored',
+  'bank.linkedTo': 'Goes into {{name}}',
+  'bank.create': 'Create account',
+  'bank.link': 'Use one of my accounts',
+  'bank.ignore': 'Ignore',
+  'bank.linkTitle': 'Use an account for {{name}}',
+  'bank.linkHint':
+    'The transactions of this Pluggy account will go into the chosen account. Its opening balance does not change.',
+  'bank.linkAccount': 'Account',
+  'bank.linkPick': 'Choose an account',
+  'bank.linkEmpty':
+    'No free account in the same currency. Use "Create account".',
+  'error.sync.connection_not_found': 'This connection no longer exists.',
+  'error.sync.external_account_not_found':
+    'This Pluggy account no longer exists.',
+  'error.sync.duplicate_item': 'This item ID is already connected.',
+  'error.sync.not_configured': 'Pluggy is not set up on the server.',
+  'error.sync.account_already_linked':
+    'Another Pluggy account already goes into this account.',
+  'error.sync.invalid_name': 'Type a name with up to 40 characters.',
+  'error.sync.invalid_item_id': 'Paste the item ID without spaces.',
+  'error.sync.invalid_consent_expiry':
+    'The end date cannot be before the start of the history.',
+  'error.sync.invalid_history': 'Choose a period from the list.',
+  'error.sync.import_failed':
+    'Pluggy did not answer. Try again in a few minutes.',
+  'error.sync.currency_does_not_match':
+    'The chosen account has another currency.',
 }
