@@ -1007,6 +1007,119 @@
         }
       }
     },
+    "/api/pluggy/settings": {
+      "get": {
+        "tags": [
+          "PluggySettings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluggySettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PluggySettings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePluggySettingsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePluggySettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluggySettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pluggy/webhook": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/notifications": {
       "get": {
         "tags": [
@@ -3157,7 +3270,9 @@
           "authorizationExpired",
           "billClosing",
           "billDue",
-          "newDevice"
+          "newDevice",
+          "clientSecretExpiring",
+          "syncStale"
         ],
         "description": "What happened. Each type belongs to one topic, whose preferences decide where it goes."
       },
@@ -3188,6 +3303,23 @@
         },
         "additionalProperties": false
       },
+      "PluggySettingsResponse": {
+        "required": [
+          "clientSecretExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "clientSecretExpiresOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last day of the Client Secret, or null while unknown (D-113).",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "PreferencesDto": {
         "required": [
           "theme",
@@ -3208,6 +3340,43 @@
         },
         "additionalProperties": false,
         "description": "The same fields are read and saved, so one record serves both."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "QuickTextRequest": {
         "required": [
@@ -3968,6 +4137,23 @@
         },
         "additionalProperties": false
       },
+      "UpdatePluggySettingsRequest": {
+        "required": [
+          "clientSecretExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "clientSecretExpiresOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last day of the Client Secret, or null to stop the notices.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateTopicSettingRequest": {
         "required": [
           "isEnabled",
@@ -4047,6 +4233,12 @@
     },
     {
       "name": "BankConnections"
+    },
+    {
+      "name": "PluggySettings"
+    },
+    {
+      "name": "Webhook"
     },
     {
       "name": "Notifications"

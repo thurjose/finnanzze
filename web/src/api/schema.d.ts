@@ -1075,6 +1075,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pluggy/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PluggySettingsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePluggySettingsRequest"];
+                    "application/*+json": components["schemas"]["UpdatePluggySettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PluggySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pluggy/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/notifications": {
         parameters: {
             query?: never;
@@ -2791,7 +2928,7 @@ export interface components {
          * @description What happened. Each type belongs to one topic, whose preferences decide where it goes.
          * @enum {unknown}
          */
-        NotificationType: "syncFailed" | "authorizationExpiring" | "authorizationExpired" | "billClosing" | "billDue" | "newDevice";
+        NotificationType: "syncFailed" | "authorizationExpiring" | "authorizationExpired" | "billClosing" | "billDue" | "newDevice" | "clientSecretExpiring" | "syncStale";
         PayBillRequest: {
             /** Format: uuid */
             fromAccountId: string;
@@ -2801,11 +2938,26 @@ export interface components {
             date: string;
             description: string;
         };
+        PluggySettingsResponse: {
+            /**
+             * Format: date
+             * @description Last day of the Client Secret, or null while unknown (D-113).
+             */
+            clientSecretExpiresOn: null | string;
+        };
         /** @description The same fields are read and saved, so one record serves both. */
         PreferencesDto: {
             theme: components["schemas"]["ThemePreference"];
             color: components["schemas"]["BrandColor"];
             language: components["schemas"]["LanguagePreference"];
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
         };
         QuickTextRequest: {
             text: string;
@@ -3036,6 +3188,13 @@ export interface components {
             name: string;
             icon: string;
             color: string;
+        };
+        UpdatePluggySettingsRequest: {
+            /**
+             * Format: date
+             * @description Last day of the Client Secret, or null to stop the notices.
+             */
+            clientSecretExpiresOn: null | string;
         };
         UpdateTopicSettingRequest: {
             isEnabled: boolean;
