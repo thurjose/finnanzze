@@ -145,6 +145,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-112: Compras no cartão: lançamento manual e importação da fatura](#d-112-compras-no-cartão-lançamento-manual-e-importação-da-fatura)
 - [D-113: Sincronização com a Pluggy](#d-113-sincronização-com-a-pluggy)
 - [D-114: Revisão, regras e histórico da sincronização](#d-114-revisão-regras-e-histórico-da-sincronização)
+- [D-115: Detalhes da revisão, do webhook e dos avisos da sincronização](#d-115-detalhes-da-revisão-do-webhook-e-dos-avisos-da-sincronização)
 
 ---
 
@@ -1497,3 +1498,21 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - A consulta da revisão é mais pesada, o que não importa com um usuário por instância.
   - Uma categoria errada já escolhida não muda quando se cria uma regra; o usuário corrige essa transação à mão.
 
+
+### D-115: Detalhes da revisão, do webhook e dos avisos da sincronização
+- **Data:** 2026-12-21
+- **Status:** decidida (os itens marcados foram decididos por recomendação)
+- **Decisão:**
+  - **Pagamento de fatura confirmado na revisão:** paga a fatura fechada mais antiga do cartão que ainda não está coberta pelos pagamentos, a mesma conta que a tela de cartões faz.
+  - **Webhook (muda a D-060):** a assinatura HMAC da Pluggy é a única checagem; o `clientId` da mensagem não é mais conferido. Sem `Pluggy:WebhookSecret`, o endpoint não existe (404).
+  - **Avisos:** com a autorização vencida, o app não manda "sem dados novos", só o aviso de autorização. O último dia da autorização ainda conta como válido; "venceu" sai no dia seguinte (decidido por recomendação).
+  - **Categoria apagada:** as regras dela são apagadas e as categorias da Pluggy ligadas a ela voltam para "Mandar para a revisão". A confirmação de exclusão diz isso em texto fixo, sem a contagem (decidido por recomendação: a contagem pediria um campo novo na API).
+  - **Junção automática conservadora (decidido por recomendação):** a importação só junta quando há exatamente um lançamento manual candidato e ele não serve também para outra transação importada ainda não juntada. O resto vai para a revisão.
+  - **Fila do webhook (decidido por recomendação):** em memória, com até 100 itens; avisos do mesmo item que chegam em 5 segundos viram uma sincronização só; fila cheia responde 503 para a Pluggy tentar de novo. O que se perder num reinício é coberto pela sincronização a cada 6 horas.
+  - **Telas (decidido por recomendação):** a categoria na revisão é salva por botão, não ao trocar o seletor (WCAG 3.2.2); "Sempre usar…" aparece depois de salvar uma troca de categoria, com o trecho da descrição editável; valor mínimo ou máximo zero numa regra quer dizer "sem limite".
+- **Alternativas consideradas:** o usuário escolher a fatura, ou nenhuma; manter o `clientId` ou criar `Pluggy:WebhookClientId`; mandar os dois avisos; bloquear a exclusão da categoria; fila do webhook no banco.
+- **Motivo:** a fatura mais antiga acerta o caso comum sem tela nova e para os lembretes de vencimento. O segredo da assinatura é de uma aplicação só, e a Pluggy diz que ela é a prova de verdade; conferir o `clientId` só derrubaria os avisos se o webhook ficasse numa aplicação diferente da do Passport.
+- **Consequências:**
+  - Pagar faturas fora de ordem marca a fatura errada; o usuário corrige na tela de cartões.
+  - Na troca do segredo do webhook, os avisos falham com 401 por alguns minutos; a sincronização a cada 6 horas cobre.
+  - O cartão de crédito principal não vem pela Pluggy (D-112), então a regra da fatura vale para cartões que vierem.
