@@ -45,7 +45,8 @@ public sealed class SyncNoticeService(FinnanzzeDbContext db, Notifier notifier)
             notices.Add(SyncNotices.ForAuthorization(
                 connection.UserId, connection.Id, connection.Name, connection.ConsentExpiresOn, today));
             notices.Add(SyncNotices.ForStale(
-                connection.UserId, connection.Id, connection.Name, connection.CreatedAt, connection.LastSyncedAt,
+                connection.UserId, connection.Id, connection.Name, connection.ConsentExpiresOn, connection.CreatedAt,
+                connection.LastSyncedAt,
                 connection.PluggyUpdatedAt, now, SaoPaulo));
             notices.Add(SyncNotices.ForFailure(
                 connection.UserId, connection.Id, connection.Name, connection.LastError, today));

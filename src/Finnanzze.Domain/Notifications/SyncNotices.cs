@@ -16,11 +16,14 @@ public static class SyncNotices
     public static readonly TimeSpan StaleAfter = TimeSpan.FromHours(48);
 
     /// <summary>Which warning an end date calls for today.</summary>
-    /// <returns>30 or 7 inside that window, 0 from the day itself on, and null while it is still far.</returns>
+    /// <returns>
+    /// 30 or 7 inside that window (the last day itself still counts as valid), 0 from the day after on, and null
+    /// while it is still far.
+    /// </returns>
     public static int? ExpiryStage(DateOnly expiresOn, DateOnly today) =>
         (expiresOn.DayNumber - today.DayNumber) switch
         {
-            <= 0 => 0,
+            < 0 => 0,
             <= LastWarningDays => LastWarningDays,
             <= FirstWarningDays => FirstWarningDays,
             _ => null,
@@ -86,19 +89,23 @@ public static class SyncNotices
     /// <summary>
     /// A connection without new data. The instant it stopped is in the key, so one stop warns once, however many
     /// rounds it lasts, and the next stop, after new data, warns again. The day of the last data is shown in the
-    /// time zone given, São Paulo in the app (D-044).
+    /// time zone given, São Paulo in the app (D-044). Once the authorization has ended, its own notice already
+    /// explains why nothing comes, so this one stays quiet (D-115).
     /// </summary>
     public static Notification? ForStale(
         Guid userId,
         Guid connectionId,
         string connectionName,
+        DateOnly consentExpiresOn,
         DateTimeOffset createdAt,
         DateTimeOffset? lastSyncedAt,
         DateTimeOffset? pluggyUpdatedAt,
         DateTimeOffset now,
         TimeZoneInfo timeZone)
     {
-        if (StaleSince(createdAt, lastSyncedAt, pluggyUpdatedAt, now) is not { } since)
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, timeZone).DateTime);
+        if (ExpiryStage(consentExpiresOn, today) == 0
+            || StaleSince(createdAt, lastSyncedAt, pluggyUpdatedAt, now) is not { } since)
         {
             return null;
         }

@@ -18,7 +18,7 @@ namespace Finnanzze.Api.Features.Pluggy;
 [IgnoreAntiforgeryToken]
 [EnableRateLimiting(PluggyWebhookServiceCollectionExtensions.RateLimit)]
 public sealed partial class WebhookController(
-    WebhookInbox inbox, IOptions<WebhookOptions> webhookOptions, IOptions<PluggyOptions> pluggyOptions,
+    WebhookInbox inbox, IOptions<WebhookOptions> webhookOptions,
     TimeProvider timeProvider, ILogger<WebhookController> logger) : ApiController
 {
     public const string InvalidSignatureCode = "webhook.invalid_signature";
@@ -74,13 +74,6 @@ public sealed partial class WebhookController(
             return Problem(
                 statusCode: StatusCodes.Status400BadRequest,
                 extensions: new Dictionary<string, object?> { [ProblemCodes.Extension] = ProblemCodes.Malformed });
-        }
-
-        // The guide asks to ignore the notices of another application, as D-060 decided
-        if (!string.Equals(notice.ClientId, pluggyOptions.Value.ClientId, StringComparison.Ordinal))
-        {
-            LogOtherClient(logger);
-            return Accepted();
         }
 
         if (notice.Event is null || !SyncEvents.Contains(notice.Event))
@@ -141,8 +134,8 @@ public sealed partial class WebhookController(
                 return null;
             }
 
-            return new Notice(
-                Text(document.RootElement, "event"), Text(document.RootElement, "itemId"), Text(document.RootElement, "clientId"));
+            // The clientId is not checked: the signature, made with the secret of one application, already proves it (D-115)
+            return new Notice(Text(document.RootElement, "event"), Text(document.RootElement, "itemId"));
         }
         catch (JsonException)
         {
@@ -153,13 +146,11 @@ public sealed partial class WebhookController(
             root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
     }
 
-    private sealed record Notice(string? Event, string? ItemId, string? ClientId);
+    private sealed record Notice(string? Event, string? ItemId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A Pluggy webhook was refused: missing or wrong signature")]
     private static partial void LogRefused(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "A Pluggy webhook of another application was ignored")]
-    private static partial void LogOtherClient(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "A Pluggy webhook without news of an item was ignored")]
     private static partial void LogIgnored(ILogger logger);

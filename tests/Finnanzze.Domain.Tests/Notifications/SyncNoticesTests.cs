@@ -18,16 +18,17 @@ public class SyncNoticesTests
     [InlineData("2027-03-23", 30)]
     [InlineData("2027-03-24", 7)]
     [InlineData("2027-03-30", 7)]
-    [InlineData("2027-03-31", 0)]
+    [InlineData("2027-03-31", 7)]
+    [InlineData("2027-04-01", 0)]
     [InlineData("2027-05-01", 0)]
-    public void ExpiryStage_Is30Then7ThenZero_FromTheDayItself(string today, int? stage) =>
+    public void ExpiryStage_Is30Then7ThenZero_FromTheDayAfterTheLastOne(string today, int? stage) =>
         SyncNotices.ExpiryStage(ExpiresOn, Parse(today)).Should().Be(stage);
 
     [Theory]
     [InlineData("2027-02-28", null)]
     [InlineData("2027-03-01", NotificationType.AuthorizationExpiring)]
-    [InlineData("2027-03-30", NotificationType.AuthorizationExpiring)]
-    [InlineData("2027-03-31", NotificationType.AuthorizationExpired)]
+    [InlineData("2027-03-31", NotificationType.AuthorizationExpiring)]
+    [InlineData("2027-04-01", NotificationType.AuthorizationExpired)]
     [InlineData("2027-06-01", NotificationType.AuthorizationExpired)]
     public void ForAuthorization_WarnsBeforeAndAfterTheLastDay(string today, NotificationType? type) =>
         SyncNotices.ForAuthorization(UserId, ConnectionId, "Inter", ExpiresOn, Parse(today))?.Type
@@ -41,7 +42,7 @@ public class SyncNoticesTests
 
         KeyOn("2027-03-01").Should().Be(KeyOn("2027-03-23"));
         KeyOn("2027-03-24").Should().Be(KeyOn("2027-03-30")).And.NotBe(KeyOn("2027-03-23"));
-        KeyOn("2027-03-31").Should().Be(KeyOn("2027-04-15")).And.NotBe(KeyOn("2027-03-30"));
+        KeyOn("2027-04-01").Should().Be(KeyOn("2027-04-15")).And.NotBe(KeyOn("2027-03-31"));
     }
 
     [Fact]
@@ -135,7 +136,7 @@ public class SyncNoticesTests
     {
         var pluggyUpdatedAt = Now.AddHours(-49);
         Notification? On(DateTimeOffset now, DateTimeOffset updatedAt) => SyncNotices.ForStale(
-            UserId, ConnectionId, "Inter", Now.AddDays(-30), lastSyncedAt: now.AddHours(-1), updatedAt, now, SaoPaulo);
+            UserId, ConnectionId, "Inter", ExpiresOn, Now.AddDays(-30), lastSyncedAt: now.AddHours(-1), updatedAt, now, SaoPaulo);
 
         var first = On(Now, pluggyUpdatedAt)!;
         var later = On(Now.AddHours(12), pluggyUpdatedAt)!;
@@ -150,6 +151,19 @@ public class SyncNoticesTests
             Subject = "Inter",
             Date = (DateOnly?)new DateOnly(2026, 12, 19), // 14:00 UTC is 11:00 in São Paulo
         });
+    }
+
+    [Theory]
+    [InlineData("2026-12-22", true)]
+    [InlineData("2026-12-21", true)]
+    [InlineData("2026-12-20", false)]
+    public void ForStale_StaysQuiet_OnceTheAuthorizationHasEnded(string consentExpiresOn, bool warns)
+    {
+        var notice = SyncNotices.ForStale(
+            UserId, ConnectionId, "Inter", Parse(consentExpiresOn), Now.AddDays(-30), lastSyncedAt: Now.AddDays(-3),
+            pluggyUpdatedAt: null, Now, SaoPaulo);
+
+        (notice is not null).Should().Be(warns, "only the notice of the authorization explains an ended one");
     }
 
     [Fact]

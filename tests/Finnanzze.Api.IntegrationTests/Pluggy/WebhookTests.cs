@@ -114,17 +114,16 @@ public sealed class WebhookTests(ApiFactory factory) : IntegrationTest(factory)
     }
 
     [Fact]
-    public async Task Other_events_and_other_applications_are_accepted_and_ignored()
+    public async Task Other_events_are_accepted_and_ignored()
     {
         await AddConnectionAsync(ItemId);
         AnswerWithSamples(ItemId);
 
         using var connector = await PostAsync("""{"event":"connector/status_updated","eventId":"e-1","clientId":"test-client","connectorId":200,"data":{"status":"ONLINE"}}""");
         using var created = await PostAsync(Notice("item/created", ItemId));
-        using var otherClient = await PostAsync(Notice("item/updated", ItemId, clientId: "other-client"));
         using var noItem = await PostAsync("""{"event":"item/updated","eventId":"e-2","clientId":"test-client"}""");
 
-        new[] { connector, created, otherClient, noItem }.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.Accepted);
+        new[] { connector, created, noItem }.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.Accepted);
         await Task.Delay(Quiet, CancellationToken);
         (await WithDbAsync(db => db.SyncRuns.CountAsync(CancellationToken))).Should().Be(0);
         Pluggy.Requests.Should().BeEmpty();
