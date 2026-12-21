@@ -18,6 +18,12 @@ public enum NotificationType
     BillClosing = 4,
     BillDue = 5,
     NewDevice = 6,
+
+    /// <summary>The Client Secret of Pluggy, which lasts 180 days (D-111), is about to end.</summary>
+    ClientSecretExpiring = 7,
+
+    /// <summary>A connection has gone more than 48 hours without new data (D-113).</summary>
+    SyncStale = 8,
 }
 
 /// <summary>Where a notice is sent besides the app, which always shows it (D-070).</summary>
@@ -33,9 +39,9 @@ public static class NotificationTypeExtensions
 {
     public static NotificationTopic Topic(this NotificationType type) => type switch
     {
-        NotificationType.SyncFailed => NotificationTopic.Sync,
-        NotificationType.AuthorizationExpiring or NotificationType.AuthorizationExpired =>
-            NotificationTopic.Authorization,
+        NotificationType.SyncFailed or NotificationType.SyncStale => NotificationTopic.Sync,
+        NotificationType.AuthorizationExpiring or NotificationType.AuthorizationExpired
+            or NotificationType.ClientSecretExpiring => NotificationTopic.Authorization,
         NotificationType.BillClosing or NotificationType.BillDue => NotificationTopic.Bills,
         NotificationType.NewDevice => NotificationTopic.NewDevice,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),

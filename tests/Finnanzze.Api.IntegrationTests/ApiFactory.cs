@@ -25,6 +25,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Email = "owner@finnanzze.example";
     public const string Password = "correct horse battery";
     public const string SetupCode = "TEST-SETUP-CODE";
+    public const string WebhookSecret = "whsec_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     /// <summary>Id of the user that most tests sign in with.</summary>
     public static readonly Guid UserId = Guid.CreateVersion7();
@@ -100,6 +101,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("Pluggy:ClientId", "test-client");
         builder.UseSetting("Pluggy:ClientSecret", "test-secret");
+        builder.UseSetting("Pluggy:WebhookSecret", WebhookSecret);
         builder.ConfigureTestServices(services =>
         {
             services.AddScoped<ICurrentUser>(provider =>

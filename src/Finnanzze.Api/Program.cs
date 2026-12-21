@@ -48,6 +48,7 @@ builder.Services.AddNotifications(builder.Configuration);
 builder.Services.AddPluggy(builder.Configuration);
 builder.Services.AddReview();
 builder.Services.AddRules();
+builder.Services.AddPluggyWebhooks(builder.Configuration);
 builder.Services.AddSingleton<SetupCode>();
 builder.Services.AddScoped<SetupService>();
 builder.Services.AddScoped<LoginService>();

@@ -17,6 +17,7 @@ public static class NotificationServiceCollectionExtensions
         services.AddScoped<Notifier>();
         services.AddScoped<NotificationService>();
         services.AddScoped<BillReminderService>();
+        services.AddScoped<SyncNoticeService>();
         services.AddScoped<DeviceRecognizer>();
         services.AddHostedService<NotificationJob>();
 
