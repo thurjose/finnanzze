@@ -3,9 +3,11 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using Finnanzze.Api.Features.Categories;
 using Finnanzze.Domain.Accounts;
+using Finnanzze.Domain.Rules;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using CategoryMapping = Finnanzze.Domain.Rules.CategoryMapping;
 
 namespace Finnanzze.Api.IntegrationTests.Features;
 
@@ -39,6 +41,24 @@ public sealed class CategoriesApiTests(ApiFactory factory) : IntegrationTest(fac
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await WithDbAsync(db => db.Transactions.SingleAsync(CancellationToken))).CategoryId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Delete_RemovesItsRules_AndSendsItsPluggyCategoriesToTheReview()
+    {
+        var category = await CreateAsync();
+        var other = await CreateAsync();
+        var rule = CategoryRule.Create(UserId, 0, new CategoryRuleData(category.Id, "ifood", null, null, null, null, null, null)).Value;
+        var otherRule = CategoryRule.Create(UserId, 1, new CategoryRuleData(other.Id, "uber", null, null, null, null, null, null)).Value;
+        await SaveAsync(rule, otherRule, CategoryMapping.Create(UserId, "05000000", category.Id), CategoryMapping.Create(UserId, "06000000", other.Id));
+
+        using var response = await Client.DeleteAsync($"{Url}/{category.Id}", CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await WithDbAsync(db => db.CategoryRules.Select(item => item.Id).ToListAsync(CancellationToken))).Should().Equal(otherRule.Id);
+        (await WithDbAsync(db => db.CategoryMappings.OrderBy(item => item.PluggyCategoryId)
+                .Select(item => item.CategoryId).ToListAsync(CancellationToken)))
+            .Should().Equal(null, other.Id);
     }
 
     [Theory]

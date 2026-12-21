@@ -107,7 +107,8 @@ export const en: Record<keyof typeof pt, string> = {
   'categories.kind.income': 'Income',
   'categories.color': 'Color',
   'categories.icon': 'Icon',
-  'categories.deleteHint': 'Its transactions are left without a category.',
+  'categories.deleteHint':
+    'Its transactions are left without a category, its rules are deleted and the Pluggy categories mapped to it go back to the review.',
   'error.account.invalid_name': 'Enter a name with up to 80 characters.',
   'error.account.has_transactions':
     'This account has transactions and cannot be deleted.',

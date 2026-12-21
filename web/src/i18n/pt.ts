@@ -104,7 +104,8 @@ export const pt = {
   'categories.kind.income': 'Entradas',
   'categories.color': 'Cor',
   'categories.icon': 'Ícone',
-  'categories.deleteHint': 'Os lançamentos dela ficam sem categoria.',
+  'categories.deleteHint':
+    'Os lançamentos dela ficam sem categoria, as regras dela são apagadas e as categorias da Pluggy ligadas a ela voltam para a revisão.',
   'error.account.invalid_name': 'Digite um nome com até 80 caracteres.',
   'error.account.has_transactions':
     'Esta conta tem lançamentos e não pode ser excluída.',
