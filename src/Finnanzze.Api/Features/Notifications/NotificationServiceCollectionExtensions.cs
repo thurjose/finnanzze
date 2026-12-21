@@ -11,7 +11,8 @@ public static class NotificationServiceCollectionExtensions
         services.Configure<JobOptions>(configuration.GetSection("Jobs"));
 
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
-        services.AddHttpClient<IPushSender, WebPushSender>();
+        // The default logs of HttpClient would write the push address of each device (D-090)
+        services.AddHttpClient<IPushSender, WebPushSender>().RemoveAllLoggers();
 
         services.AddScoped<Notifier>();
         services.AddScoped<NotificationService>();

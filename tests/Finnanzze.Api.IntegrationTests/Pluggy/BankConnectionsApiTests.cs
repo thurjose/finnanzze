@@ -63,6 +63,19 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
     }
 
     [Fact]
+    public async Task The_ids_of_the_bank_never_reach_the_logs()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await ChooseAsync(connection, "Conta Corrente", new { action = "create" });
+
+        Factory.Logs.AllText.Should().Contain("/api/bank-connections", "the requests must have been logged")
+            .And.NotContain(ItemId)
+            .And.NotContain("acc-checking")
+            .And.NotContain("11111111000111");
+    }
+
+    [Fact]
     public async Task The_same_item_cannot_be_added_twice()
     {
         AnswerWithSamples();

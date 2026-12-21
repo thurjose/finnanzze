@@ -13,7 +13,10 @@ public static class PluggyServiceCollectionExtensions
                 http.BaseAddress = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PluggyOptions>>().Value.BaseUrl;
                 http.Timeout = TimeSpan.FromSeconds(60);
             })
-            .AddHttpMessageHandler<PluggyRetryHandler>();
+            .AddHttpMessageHandler<PluggyRetryHandler>()
+
+            // The default logs of HttpClient write the whole address, with the item and account ids (D-090)
+            .RemoveAllLoggers();
 
         services.AddScoped<BankImporter>();
         services.AddScoped<BankConnectionService>();
