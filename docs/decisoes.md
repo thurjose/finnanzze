@@ -143,6 +143,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-110: Imagem Docker, migrations e backup](#d-110-imagem-docker-migrations-e-backup)
 - [D-111: Resultado da prova da Pluggy](#d-111-resultado-da-prova-da-pluggy)
 - [D-112: Compras no cartão: lançamento manual e importação da fatura](#d-112-compras-no-cartão-lançamento-manual-e-importação-da-fatura)
+- [D-113: Sincronização com a Pluggy](#d-113-sincronização-com-a-pluggy)
 
 ---
 
@@ -788,7 +789,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-060: Sincronização agendada a cada 6h + webhook opcional
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida (detalhada na D-113)
 - **Decisão:** um `BackgroundService` (D-038) consulta a Pluggy **a cada 6 horas**. Se a instância tiver URL pública com HTTPS, um endpoint de **webhook** antecipa a sincronização para os eventos `transactions/created`, `transactions/updated`, `transactions/deleted`, `item/updated` e `item/error`.
 - **Alternativas consideradas:** só agendada; só webhook.
 - **Motivo:** funciona até numa instância sem acesso externo, e o webhook só acelera. O Meu Pluggy atualiza a cada 24h.
@@ -816,7 +817,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-062: Aviso de expiração da autorização do Meu Pluggy
 - **Data:** 2026-12-02
-- **Status:** decidida; revisar na etapa 9, porque o Meu Pluggy não informa a validade da autorização (D-111)
+- **Status:** substituída em parte pela D-113 (o Meu Pluggy não informa a validade, D-111; os avisos de 30 e 7 dias continuam)
 - **Decisão:** um job diário consulta o `consentExpiresAt` (`GET /items/{id}`) e avisa **30 e 7 dias antes** de expirar (banner no app e notificação, bloco I). O evento `item/error` e o erro `USER_AUTHORIZATION_EXPIRED` geram um **alerta vermelho** com o passo a passo da renovação.
 - **Alternativas consideradas:** avisar só quando der erro.
 - **Motivo:** depois que a autorização expira, as leituras voltam vazias sem dar erro até a próxima atualização, então sem aviso antecipado a perda é silenciosa.
@@ -824,7 +825,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-063: Histórico da primeira importação escolhido na configuração
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida (detalhada na D-113)
 - **Decisão:** ao conectar o Meu Pluggy, o usuário escolhe quanto histórico importar: **1, 3, 6 ou 12 meses** (a Pluggy oferece até 12).
 - **Alternativas consideradas:** 12 meses com revisão só do mês atual (recomendada); só a partir de hoje.
 - **Motivo:** dá flexibilidade a quem instalar o app.
@@ -840,7 +841,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-065: Regras de categorização criadas a partir das correções
 - **Data:** 2026-12-02
-- **Status:** decidida
+- **Status:** decidida (detalhada na D-113)
 - **Decisão:** quando o usuário muda a categoria de uma transação, o app oferece "Sempre usar <categoria> para descrições com <trecho>?". Existe também uma tela para criar, editar, ordenar e apagar regras.
 - **Alternativas consideradas:** só a tela de regras; aprender sem perguntar.
 - **Motivo:** as regras nascem do uso, sem esforço e sem regra errada criada em silêncio.
@@ -1454,3 +1455,26 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - O formato do arquivo (PDF, OFX ou CSV) depende do que o banco oferece para o cartão adicional, e o autor confere antes da etapa começar. PDF é o mais trabalhoso de ler e o mais frágil quando o banco muda o layout.
   - A fatura só chega depois do fechamento, então no meio do mês o cartão mostra só o que foi lançado à mão.
   - A D-067 continua valendo: o atalho do iPhone fica fora do roadmap.
+
+### D-113: Sincronização com a Pluggy
+- **Data:** 2026-12-22
+- **Status:** decidida (os itens marcados foram decididos por recomendação)
+- **Decisão:**
+  - **Conexões:** ficam numa tela em Configurações > Pluggy, onde o usuário cola cada `itemId` e vê o status, a última sincronização e os erros. O Client ID e o Client Secret continuam em variáveis de ambiente (D-054), nunca no banco nem no front.
+  - **Contas:** na primeira sincronização, cada conta da Pluggy aparece para o usuário escolher: criar uma conta nova, ligar a uma conta existente ou ignorar.
+  - **Vencimentos (substitui o mecanismo da D-062):** ao cadastrar uma conexão, o app guarda a data de vencimento da autorização (hoje mais 12 meses, editável). Para o Client Secret, guarda só a data de vencimento (hoje mais 180 dias, editável), nunca o segredo. Os dois avisam 30 e 7 dias antes. Além disso, o app avisa quando uma conexão passa de 48 horas sem atualizar ou dá erro.
+  - **Dados de terceiros:** o app guarda, em cada transação, se quem pagou e quem recebeu têm o mesmo documento e o CPF ou CNPJ da outra parte. Os nomes e a resposta bruta da Pluggy são descartados.
+  - **Histórico:** a primeira importação oferece 1, 3, 6 ou 12 meses, ou tudo o que a Pluggy tiver. O padrão é 12 meses.
+  - **Revisão:** entra só o que precisa do usuário: transação sem categoria, transferência sugerida (D-011), junção ambígua (D-068) e lançamento manual sem par depois de 5 dias. A categoria vinda de uma regra ou da Pluggy entra direto.
+  - **Regras (detalha a D-065):** as condições são: a descrição contém ou começa com um trecho, o documento da outra parte, a conta, entrada ou saída, e uma faixa de valor. A primeira regra da lista que bate vence, e a regra vence a categoria da Pluggy.
+  - **Webhook:** entra já, com o endpoint, a verificação da assinatura e a fila, testado com chamadas falsas. A sincronização a cada 6 horas continua (D-060).
+  - **Retentativas (D-061):** um `DelegatingHandler` próprio tenta de novo até 3 vezes em 429 e 5xx, respeitando o `Retry-After`. Nenhum pacote novo.
+- **Alternativas consideradas:** itemIds em variável de ambiente; criar todas as contas sozinho; avisar só quando os dados param; guardar só o indicador de mesma pessoa, ou o JSON inteiro; revisar tudo o que chega; regras só com "contém" e documento, ou com expressões regulares; deixar o webhook para depois do deploy; o pacote Microsoft.Extensions.Http.Resilience.
+- **Motivo:** renovar a autorização pode trocar o `itemId` todo ano, então ele precisa ser editável sem reiniciar o servidor. Escolher cada conta evita duplicar as contas manuais e deixa de fora as poupanças zeradas e o cartão antigo. A data guardada dá aviso antecipado, e a detecção de dados parados é a rede de segurança. O documento permite regras por pagador. A fila curta mantém o app automático.
+- **Consequências:**
+  - Na revisão, entram os itens pendentes de todos os meses importados, não só do mês atual (decidido por recomendação: como a categoria vem da Pluggy, a fila continua curta).
+  - Todas as condições de uma regra precisam bater ao mesmo tempo. Para "isto ou aquilo", cria-se outra regra (decidido por recomendação).
+  - O CPF ou CNPJ da outra parte é dado pessoal de terceiros: nunca aparece nos logs (D-090) e vai no backup cifrado (D-110).
+  - A data de vencimento fica errada se o usuário renovar no banco sem atualizar no app. A tela de conexões mostra a data para ele conferir.
+  - O webhook só funciona depois do deploy, com HTTPS, e se a Pluggy permitir registrá-lo com as credenciais do Passport, o que a documentação não diz.
+  - A etapa sai em quatro PRs (decidido por recomendação): (a) cliente, conexões, contas e importação; (b) junção, transferências e revisão; (c) regras e mapeamento de categorias; (d) webhook e avisos de vencimento.
