@@ -11,12 +11,20 @@ public sealed class CreateBankConnectionValidator : AbstractValidator<CreateBank
     {
         RuleFor(request => request.Name).ConnectionName();
         RuleFor(request => request.ItemId)
-            .Must(itemId => itemId.Trim().Length is > 0 and <= BankConnection.ItemIdMaxLength && !itemId.Trim().Any(char.IsWhiteSpace))
+            .Must(itemId => BankConnection.IsValidItemId(itemId.Trim()))
             .WithErrorCode(SyncErrors.InvalidItemId.Code);
         RuleFor(request => request.HistoryMonths)
             .Must(months => months is null || HistoryChoices.Contains(months.Value))
             .WithErrorCode(SyncErrors.InvalidHistory.Code);
     }
+}
+
+public sealed class ChangeItemValidator : AbstractValidator<ChangeItemRequest>
+{
+    public ChangeItemValidator() =>
+        RuleFor(request => request.ItemId)
+            .Must(itemId => BankConnection.IsValidItemId(itemId.Trim()))
+            .WithErrorCode(SyncErrors.InvalidItemId.Code);
 }
 
 public sealed class UpdateBankConnectionValidator : AbstractValidator<UpdateBankConnectionRequest>

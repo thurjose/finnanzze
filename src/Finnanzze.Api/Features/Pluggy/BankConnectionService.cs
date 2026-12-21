@@ -71,6 +71,33 @@ public sealed class BankConnectionService(
         return await GetAsync(id, cancellationToken);
     }
 
+    /// <summary>
+    /// Points the connection at the item of a renewed authorization and syncs it, which matches the new accounts
+    /// and transactions to the old ones (D-061).
+    /// </summary>
+    public async Task<Result<BankConnectionResponse>> ChangeItemAsync(
+        Guid id, ChangeItemRequest request, CancellationToken cancellationToken)
+    {
+        if (await FindAsync(id, cancellationToken) is not { } connection)
+        {
+            return Result.Failure<BankConnectionResponse>(SyncErrors.ConnectionNotFound);
+        }
+
+        var itemId = request.ItemId.Trim();
+        if (await db.BankConnections.AnyAsync(other => other.ItemId == itemId && other.Id != id, cancellationToken))
+        {
+            return Result.Failure<BankConnectionResponse>(SyncErrors.DuplicateItem);
+        }
+
+        if (connection.ChangeItem(itemId, request.ConsentExpiresOn) is { } error)
+        {
+            return Result.Failure<BankConnectionResponse>(error);
+        }
+
+        await importer.SyncAsync(connection, SyncTrigger.Manual, cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
     public async Task<Result<BankConnectionResponse>> SyncAsync(Guid id, CancellationToken cancellationToken)
     {
         if (await FindAsync(id, cancellationToken) is not { } connection)

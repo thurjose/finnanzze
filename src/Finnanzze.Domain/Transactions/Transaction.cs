@@ -144,6 +144,9 @@ public sealed class Transaction : Entity
 
     public void AssignToBill(Guid? billId) => BillId = billId;
 
+    /// <summary>Takes the id the same transaction has in a renewed item (D-061), so it is not imported again.</summary>
+    public void ReplaceExternalId(string externalId) => ExternalId = externalId;
+
     /// <summary>
     /// Stops the review from asking about a manual transaction that will never come from Pluggy (D-068). Asking
     /// again keeps the first date.

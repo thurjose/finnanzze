@@ -80,9 +80,20 @@ public sealed partial class BankImporter(
             .Where(transaction => transaction.AccountId == accountId && transaction.ExternalId != null)
             .ToDictionaryAsync(transaction => transaction.ExternalId!, cancellationToken);
 
+        var idsInThisImport = transactions.Select(transaction => transaction.Id).ToHashSet();
         var added = new List<Transaction>();
         foreach (var data in transactions.Select(ToData))
         {
+            // After a renewal the same transaction comes with a new id; the old row takes it instead of a copy (D-061)
+            if (!known.ContainsKey(data.ExternalId)
+                && Reconciliation.PreviousTransaction(known.Values, idsInThisImport, data.Amount, data.Date, data.Description)
+                    is { ExternalId: { } oldId } previous)
+            {
+                known.Remove(oldId);
+                previous.ReplaceExternalId(data.ExternalId);
+                known[data.ExternalId] = previous;
+            }
+
             if (known.TryGetValue(data.ExternalId, out var existing))
             {
                 if (existing.DeletedAt is null)
@@ -164,9 +175,22 @@ public sealed partial class BankImporter(
             .Where(account => account.ConnectionId == connection.Id)
             .ToListAsync(cancellationToken);
 
+        // The accounts Pluggy no longer lists; after a renewal they come back with new ids (D-061)
+        var missing = saved.Where(existing => fromPluggy.All(account => account.Id != existing.ExternalId)).ToList();
+
         foreach (var account in fromPluggy)
         {
-            if (saved.Find(existing => existing.ExternalId == account.Id) is { } existing)
+            var existing = saved.Find(item => item.ExternalId == account.Id);
+            if (existing is null && Reconciliation.PreviousAccount(
+                    missing, ExternalAccount.TypeFor(account.Type, account.Subtype), account.CurrencyCode.ToUpperInvariant(),
+                    ExternalAccount.EndOf(account.Number)) is { } previous)
+            {
+                previous.Reattach(account.Id);
+                missing.Remove(previous);
+                existing = previous;
+            }
+
+            if (existing is not null)
             {
                 existing.Refresh(account.Name, account.Number, account.CurrencyCode, account.Balance);
                 continue;

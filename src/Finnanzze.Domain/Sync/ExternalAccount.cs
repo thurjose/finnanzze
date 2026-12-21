@@ -70,12 +70,15 @@ public sealed class ExternalAccount : Entity
     {
         name = name.Trim();
         Name = name.Length > NameMaxLength ? name[..NameMaxLength] : name;
-        NumberEnd = number is { Length: > 0 } ? number[^Math.Min(4, number.Length)..] : null;
+        NumberEnd = EndOf(number);
         CurrencyCode = currencyCode.ToUpperInvariant();
         Balance = balance;
     }
 
     /// <returns>The error that kept the link unchanged, or null when it was linked.</returns>
+    /// <summary>The last 4 characters of the account number, all the app keeps of it.</summary>
+    public static string? EndOf(string? number) => number is { Length: > 0 } ? number[^Math.Min(4, number.Length)..] : null;
+
     /// <summary>Takes the id the same account has in a renewed item (D-061), keeping the user's choice.</summary>
     public void Reattach(string externalId) => ExternalId = externalId;
 

@@ -27,6 +27,15 @@ public sealed class BankConnectionsController(BankConnectionService service) : A
         return result.IsSuccess ? result.Value : Problem(result.Error);
     }
 
+    /// <summary>After renewing the authorization, which can give the connection a new item id.</summary>
+    [HttpPut("{id:guid}/item")]
+    public async Task<ActionResult<BankConnectionResponse>> ChangeItem(
+        Guid id, ChangeItemRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.ChangeItemAsync(id, request, cancellationToken);
+        return result.IsSuccess ? result.Value : Problem(result.Error);
+    }
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken) =>

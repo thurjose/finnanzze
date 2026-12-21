@@ -219,6 +219,69 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
     }
 
     [Fact]
+    public async Task A_renewed_item_with_new_ids_keeps_the_accounts_and_does_not_duplicate()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await ChooseAsync(connection, "Conta Corrente", new { action = "create" });
+
+        // The new item has the same accounts and transactions, all with new ids
+        const string NewItem = "0b8f9f5e-2222-4c1a-9d0e-000000000002";
+        Pluggy.Reset();
+        Pluggy.OnAuth()
+            .On($"GET /items/{NewItem}", FakePluggy.Sample("item.json"))
+            .On($"GET /accounts?itemId={NewItem}&pageSize=500&page=1", FakePluggy.Sample("accounts.json").Replace("\"acc-", "\"new-acc-", StringComparison.Ordinal))
+            .On("GET /v2/transactions?accountId=new-acc-checking&dateFrom=*", FakePluggy.Sample("transactions-page1.json")
+                .Replace("\"tx-1\"", "\"new-tx-1\"", StringComparison.Ordinal)
+                .Replace("accountId=acc-checking&after=cursor-2", "accountId=new-acc-checking&after=cursor-2", StringComparison.Ordinal))
+            .On("GET /v2/transactions?accountId=new-acc-checking&after=cursor-2", FakePluggy.Sample("transactions-page2.json")
+                .Replace("\"tx-2\"", "\"new-tx-2\"", StringComparison.Ordinal))
+            .On("GET /v2/transactions?accountId=new-acc-card&dateFrom=*", """{"results":[],"next":null}""");
+
+        using var renew = await Client.PutAsJsonAsync(
+            $"{Url}/{connection.Id}/item", new { itemId = NewItem, consentExpiresOn = "2028-12-22" }, CancellationToken);
+
+        var renewed = await renew.ReadAsync<BankConnectionResponse>(HttpStatusCode.OK);
+        renewed.Should().BeEquivalentTo(new { ItemId = NewItem, LastError = (string?)null });
+        renewed.Accounts.Should().HaveCount(2);
+        renewed.Accounts.Single(account => account.Name == "Conta Corrente").Choice.Should().Be(ExternalAccountChoice.Linked);
+        (await WithDbAsync(db => db.Transactions.Select(item => item.ExternalId).OrderBy(id => id).ToListAsync(CancellationToken)))
+            .Should().Equal("new-tx-1", "new-tx-2");
+    }
+
+    [Fact]
+    public async Task A_renewal_cannot_use_the_item_of_another_connection()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await SaveAsync(BankConnection.Create(UserId, "Bradesco", "item-taken", new DateOnly(2027, 12, 22), new DateOnly(2025, 12, 22)).Value);
+
+        using var renew = await Client.PutAsJsonAsync(
+            $"{Url}/{connection.Id}/item", new { itemId = "item-taken", consentExpiresOn = "2028-12-22" }, CancellationToken);
+
+        await renew.ShouldFailAsync(HttpStatusCode.Conflict, "sync.duplicate_item");
+    }
+
+    [Fact]
+    public async Task Every_sync_is_kept_in_the_history_of_the_connection()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await ChooseAsync(connection, "Conta Corrente", new { action = "create" });
+        Pluggy.Reset();
+        Pluggy.OnAuth().On($"GET /items/{ItemId}", """{"code":404,"codeDescription":"ITEM_NOT_FOUND"}""", HttpStatusCode.NotFound);
+        using var failed = await Client.PostAsync($"{Url}/{connection.Id}/sync", null, CancellationToken);
+
+        var runs = await Client.GetFromJsonAsync<SyncRunResponse[]>($"{Url}/{connection.Id}/runs", ApiAssertions.Json, CancellationToken);
+
+        runs!.Select(run => (run.Trigger, run.Imported, run.ErrorCode)).Should().Equal(
+            (SyncTrigger.Manual, 0, "ITEM_NOT_FOUND"),
+            (SyncTrigger.Manual, 2, null),
+            (SyncTrigger.Manual, 0, null));
+        runs.Should().OnlyContain(run => run.FinishedAt != null);
+    }
+
+    [Fact]
     public async Task The_job_syncs_as_the_owner_of_the_connection()
     {
         AnswerWithSamples();
