@@ -144,6 +144,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-111: Resultado da prova da Pluggy](#d-111-resultado-da-prova-da-pluggy)
 - [D-112: Compras no cartão: lançamento manual e importação da fatura](#d-112-compras-no-cartão-lançamento-manual-e-importação-da-fatura)
 - [D-113: Sincronização com a Pluggy](#d-113-sincronização-com-a-pluggy)
+- [D-114: Revisão, regras e histórico da sincronização](#d-114-revisão-regras-e-histórico-da-sincronização)
 
 ---
 
@@ -1478,3 +1479,21 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - A data de vencimento fica errada se o usuário renovar no banco sem atualizar no app. A tela de conexões mostra a data para ele conferir.
   - O webhook só funciona depois do deploy, com HTTPS, e se a Pluggy permitir registrá-lo com as credenciais do Passport, o que a documentação não diz.
   - A etapa sai em quatro PRs (decidido por recomendação): (a) cliente, conexões, contas e importação; (b) junção, transferências e revisão; (c) regras e mapeamento de categorias; (d) webhook e avisos de vencimento.
+
+### D-114: Revisão, regras e histórico da sincronização
+- **Data:** 2026-12-22
+- **Status:** decidida (os itens marcados foram decididos por recomendação)
+- **Decisão:**
+  - **Fila de revisão:** calculada na hora, a cada pedido, a partir das transações. O banco guarda só o que o usuário dispensou: o par que não é transferência e o lançamento manual mantido sem par.
+  - **Onde a revisão aparece:** um cartão "N itens para revisar" na tela Início (só quando há itens) e um item "Revisão" no menu lateral do desktop. A barra do celular não muda.
+  - **Regras:** página própria (`/rules`), aberta por um botão em Configurações, com as regras ordenáveis e, abaixo, o mapeamento das categorias da Pluggy.
+  - **Regra nova:** vale também para as transações que ainda estão sem categoria, nunca muda uma categoria já escolhida.
+  - **Junção (decidido por recomendação):** a transação importada fica e o lançamento manual sai. A importada recebe a categoria do manual, ocupa o lugar dele numa transferência e é marcada como juntada, para não servir de par para outro manual. Parcelas não entram na junção.
+  - **Regra nova no topo (decidido por recomendação):** uma regra criada entra em primeiro lugar, porque a regra criada a partir de uma correção precisa vencer a regra antiga que errou.
+  - **Histórico (decidido por recomendação):** cada sincronização guarda início, fim, quantas transações entraram, quantas foram juntadas e o código do erro (D-088). A tela mostra as 20 últimas.
+- **Alternativas consideradas:** guardar os itens da revisão numa tabela; revisão dentro de Lançamentos ou no lugar de Cartões na barra do celular; regras como seção de Configurações ou dentro de Categorias; regra só daqui para frente ou perguntando a cada vez; manter o lançamento manual e apagar o importado; regra nova no fim da lista.
+- **Motivo:** a fila calculada nunca fica desatualizada quando o usuário edita ou apaga uma transação. Manter a importada deixa o `ExternalId` sempre numa linha vinda da Pluggy, o que simplifica a importação e a renovação.
+- **Consequências:**
+  - A consulta da revisão é mais pesada, o que não importa com um usuário por instância.
+  - Uma categoria errada já escolhida não muda quando se cria uma regra; o usuário corrige essa transação à mão.
+
