@@ -142,6 +142,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-109: Notificações, e-mail e recuperação de senha](#d-109-notificações-e-mail-e-recuperação-de-senha)
 - [D-110: Imagem Docker, migrations e backup](#d-110-imagem-docker-migrations-e-backup)
 - [D-111: Resultado da prova da Pluggy](#d-111-resultado-da-prova-da-pluggy)
+- [D-112: Compras no cartão: lançamento manual e importação da fatura](#d-112-compras-no-cartão-lançamento-manual-e-importação-da-fatura)
 
 ---
 
@@ -1440,4 +1441,16 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - **Compras no débito** aparecem na conta corrente com `operationType` `OUTROS`.
   - O `paymentData` traz o CPF ou CNPJ, e às vezes o nome, de quem pagou e de quem recebeu. Se o app guarda esses dados de terceiros é decidido na etapa 9 (privacidade, D-090).
   - Nas contas, todas as transações vieram `POSTED`. As contas poupança aparecem mesmo zeradas.
-  - **Em aberto:** o cartão de crédito principal não veio na conexão. Só apareceu um cartão com poucas transações, sem parcelas, sem pagamento de fatura (`PAGAMENTO_FATURA`) e com a lista `payments` da fatura vazia. As parcelas (D-009), o pagamento da fatura (D-008) e a soma da fatura ficam sem confirmação até essa conexão entrar.
+  - **Cartão (resolvido na D-112):** o cartão de crédito principal não veio na conexão. Só apareceu um cartão com poucas transações, sem parcelas, sem pagamento de fatura (`PAGAMENTO_FATURA`) e com a lista `payments` da fatura vazia. As parcelas (D-009), o pagamento da fatura (D-008) e a soma da fatura ficam sem confirmação até essa conexão entrar.
+
+### D-112: Compras no cartão: lançamento manual e importação da fatura
+- **Data:** 2026-12-21
+- **Status:** decidida (formato do arquivo: decidir quando a etapa começar; momento no roadmap: decidido por recomendação)
+- **Decisão:** as compras no cartão de crédito entram de dois jeitos: o **lançamento manual** que já existe (painel rápido, texto rápido e parcelas, D-028 e D-107) e a **importação do arquivo da fatura**, que sai da v3 (D-004) e entra no MVP logo depois da sincronização da Pluggy (etapa 9).
+- **Alternativas consideradas:** trazer de volta o atalho do iPhone (D-067), que era a recomendação; só o lançamento manual; decidir na etapa 9.
+- **Motivo:** a prova (D-111) mostrou que o cartão usado no dia a dia, um cartão adicional de uma conta de outra pessoa, não vem pela Pluggy. O Meu Pluggy só lê dados do próprio titular, então conectar a conta do titular não é uma opção. O lançamento manual cobre o dia a dia, e a fatura confirma e completa o mês, com parcelas e compras online.
+- **Consequências:**
+  - A importação reaproveita a junção da D-068: o lançamento manual fica provisório até casar com a linha da fatura, e o que não tiver par entra como lançamento novo para revisão.
+  - O formato do arquivo (PDF, OFX ou CSV) depende do que o banco oferece para o cartão adicional, e o autor confere antes da etapa começar. PDF é o mais trabalhoso de ler e o mais frágil quando o banco muda o layout.
+  - A fatura só chega depois do fechamento, então no meio do mês o cartão mostra só o que foi lançado à mão.
+  - A D-067 continua valendo: o atalho do iPhone fica fora do roadmap.
