@@ -41,6 +41,25 @@ public sealed class PluggyClient(HttpClient http, PluggyApiKeyStore keys, IOptio
     }
 
     /// <summary>
+    /// Pluggy's whole category tree (D-064). It comes in numbered pages of up to 500, like the accounts; each
+    /// category points to its parent through parentId.
+    /// </summary>
+    public async Task<IReadOnlyList<PluggyCategory>> GetCategoriesAsync(CancellationToken cancellationToken)
+    {
+        var categories = new List<PluggyCategory>();
+        for (var page = 1; ; page++)
+        {
+            var body = await GetAsync<PluggyPage<PluggyCategory>>("/categories", $"/categories?pageSize=500&page={page}", cancellationToken);
+            categories.AddRange(body.Results);
+
+            if (page >= body.TotalPages)
+            {
+                return categories;
+            }
+        }
+    }
+
+    /// <summary>
     /// Transactions of an account from a day on, through the cursor endpoint (the old GET /transactions ends on
     /// 2026-12-31). Each page brings in "next" the query of the following one, ready to use.
     /// </summary>

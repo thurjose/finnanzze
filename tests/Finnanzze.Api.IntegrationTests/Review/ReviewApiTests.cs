@@ -11,6 +11,7 @@ using Finnanzze.Api.IntegrationTests.Pluggy;
 using Finnanzze.Domain.Accounts;
 using Finnanzze.Domain.Categories;
 using Finnanzze.Domain.Installments;
+using Finnanzze.Domain.Rules;
 using Finnanzze.Domain.Sync;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
@@ -136,6 +137,24 @@ public sealed class ReviewApiTests(ApiFactory factory) : IntegrationTest(factory
         var run = await WithDbAsync(db => db.SyncRuns.OrderByDescending(item => item.StartedAt).FirstAsync(CancellationToken));
         run.Should().BeEquivalentTo(new { Imported = 2, Merged = 2 });
         (await GetReviewAsync()).Count.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task The_import_categorizes_by_rule_and_a_merge_keeps_the_manual_category()
+    {
+        var inter = NewAccount("Inter");
+        var categories = DefaultCategories.CreateFor(UserId, "pt-BR");
+        var food = categories[0];
+        var typed = Manual(inter, -8m, daysAgo: 1);
+        typed.Categorize(categories[1].Id);
+        await SaveAsync([inter, .. categories, typed]);
+        await SaveAsync(CategoryRule.Create(UserId, 0, new CategoryRuleData(food.Id, "PIX", null, null, null, null, null, null)).Value);
+
+        await LinkThroughPluggyAsync(
+            inter, PluggyTransaction("tx-rule", -50m, Today.AddDays(-3)), PluggyTransaction("tx-merged", -8m, Today.AddDays(-1)));
+
+        (await FindAsync("tx-rule")).CategoryId.Should().Be(food.Id);
+        (await FindAsync("tx-merged")).CategoryId.Should().Be(categories[1].Id, "the category the user chose wins over a rule");
     }
 
     [Fact]

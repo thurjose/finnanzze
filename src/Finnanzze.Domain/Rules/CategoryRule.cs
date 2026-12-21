@@ -92,6 +92,27 @@ public sealed class CategoryRule : Entity
 
     public void MoveTo(int position) => Position = position;
 
+    /// <summary>Whether every condition that is set matches the transaction (D-113); the others are ignored.</summary>
+    public bool Matches(RuleSubject subject)
+    {
+        var absolute = Math.Abs(subject.Amount);
+
+        return (AccountId is null || AccountId == subject.AccountId)
+            && Direction switch
+            {
+                RuleDirection.Income => subject.Amount > 0,
+                RuleDirection.Expense => subject.Amount < 0,
+                _ => true,
+            }
+            && (MinAmount is null || absolute >= MinAmount)
+            && (MaxAmount is null || absolute <= MaxAmount)
+            && (CounterpartDocument is null || CounterpartDocument == subject.DocumentDigits)
+            && (DescriptionStartsWith is null
+                || subject.NormalizedDescription.StartsWith(RuleText.Normalize(DescriptionStartsWith), StringComparison.Ordinal))
+            && (DescriptionContains is null
+                || subject.NormalizedDescription.Contains(RuleText.Normalize(DescriptionContains), StringComparison.Ordinal));
+    }
+
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }
 

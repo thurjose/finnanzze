@@ -57,6 +57,13 @@ public sealed record PluggyCreditCardMetadata(
     DateTimeOffset? PurchaseDate,
     string? BillId);
 
+/// <summary>A category of Pluggy's tree (D-064), from GET /categories.</summary>
+/// <param name="Id">Such as 05000000.</param>
+/// <param name="Description">The name in English.</param>
+/// <param name="DescriptionTranslated">The name in Portuguese, optional in the documentation.</param>
+/// <param name="ParentId">The category one level up, absent at the top of the tree.</param>
+public sealed record PluggyCategory(string Id, string Description, string? DescriptionTranslated, string? ParentId);
+
 /// <summary>Accounts come in numbered pages.</summary>
 internal sealed record PluggyPage<T>(IReadOnlyList<T> Results, int TotalPages);
 

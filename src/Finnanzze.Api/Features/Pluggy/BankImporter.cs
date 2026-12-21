@@ -3,6 +3,7 @@ using Finnanzze.Api.Data;
 using Finnanzze.Api.Data.Configurations;
 using Finnanzze.Api.Features.CreditCards;
 using Finnanzze.Api.Features.Review;
+using Finnanzze.Api.Features.Rules;
 using Finnanzze.Domain.Sync;
 using Finnanzze.Domain.Transactions;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace Finnanzze.Api.Features.Pluggy;
 /// transactions of the linked accounts. It runs as the owner of the connection, in a request or in the job.
 /// </summary>
 public sealed partial class BankImporter(
-    FinnanzzeDbContext db, PluggyClient pluggy, BillAssigner bills, TransactionMerger merger, TimeProvider timeProvider,
+    FinnanzzeDbContext db, PluggyClient pluggy, BillAssigner bills, TransactionMerger merger, TransactionCategorizer categorizer, TimeProvider timeProvider,
     ILogger<BankImporter> logger)
 {
     private static readonly TimeZoneInfo SaoPaulo = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
@@ -99,6 +100,13 @@ public sealed partial class BankImporter(
                 added.Add(created.Value);
                 known[data.ExternalId] = created.Value;
             }
+        }
+
+        // The rules first, then the Pluggy category (D-113); a merge below can still give the manual one's category
+        if (added.Count > 0)
+        {
+            var chooser = await categorizer.LoadAsync(cancellationToken);
+            added.ForEach(transaction => transaction.Categorize(chooser.For(transaction)));
         }
 
         db.AddRange(added);

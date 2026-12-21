@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Finnanzze.Api.Data;
+using Finnanzze.Api.Features.Rules;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +36,9 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
         Factory.Emails.Reset();
         Factory.Pushes.Reset();
         Factory.Pluggy.Reset();
+
+        // Pluggy's category tree is kept for a day in a singleton, so a test never sees the one of another
+        Factory.Services.GetRequiredService<PluggyCategoryCatalogue>().Forget();
 
         if (StartsWithUser)
         {
