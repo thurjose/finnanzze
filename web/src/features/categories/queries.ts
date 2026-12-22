@@ -38,11 +38,15 @@ export function useDeleteCategory() {
   return useMutation({
     mutationFn: (id: string) =>
       api.DELETE('/api/categories/{id}', { params: { path: { id } } }),
-    // Its transactions were left without a category
+    // Its transactions were left without a category, its rules deleted and its mappings sent to the review (D-115)
     onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey }),
-        queryClient.invalidateQueries({ queryKey: ['transactions'] }),
-      ]),
+      Promise.all(
+        [
+          queryKey,
+          ['transactions'],
+          ['category-rules'],
+          ['category-mappings'],
+        ].map((key) => queryClient.invalidateQueries({ queryKey: key })),
+      ),
   })
 }
