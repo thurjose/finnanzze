@@ -236,7 +236,7 @@ export const pt = {
   'home.billsChart': 'Faturas: {{bills}}',
   'home.recent': 'Últimas transações',
   'home.seeAll': 'Ver todas',
-  'home.toReview_one': '1 lançamento sem categoria este mês',
+  'home.toReview_one': '{{count}} lançamento sem categoria este mês',
   'home.toReview_other': '{{count}} lançamentos sem categoria este mês',
   'home.review': 'Revisar',
   'notices.title': 'Avisos',
@@ -333,7 +333,7 @@ export const pt = {
   'bank.itemId': 'Item ID',
   'bank.history': 'Trazer o histórico de',
   'bank.historyAll': 'Tudo o que a Pluggy tiver',
-  'bank.historyMonths_one': '1 mês',
+  'bank.historyMonths_one': '{{count}} mês',
   'bank.historyMonths_other': '{{count}} meses',
   'bank.consentExpiresOn': 'A autorização vence em',
   'bank.consentHint':
@@ -367,7 +367,7 @@ export const pt = {
   'bank.newItemId': 'Item ID novo',
   'bank.runs': 'Histórico de sincronizações',
   'bank.runsEmpty': 'Nenhuma sincronização ainda.',
-  'bank.runImported_one': '1 nova, {{merged}} juntadas',
+  'bank.runImported_one': '{{count}} nova, {{merged}} juntadas',
   'bank.runImported_other': '{{count}} novas, {{merged}} juntadas',
   'bank.runFailed': 'Falhou ({{code}})',
   'bank.runRunning': 'Em andamento',
@@ -404,7 +404,7 @@ export const pt = {
   'review.emptyHint':
     'Quando uma transação do banco precisar de você, ela aparece aqui.',
   'review.seeTransactions': 'Ver lançamentos',
-  'review.card_one': '1 item para revisar',
+  'review.card_one': '{{count}} item para revisar',
   'review.card_other': '{{count}} itens para revisar',
   'review.open': 'Revisar',
   'review.transfers': 'Transferências entre suas contas',
@@ -448,7 +448,8 @@ export const pt = {
     'As transações que chegam da Pluggy recebem a categoria da primeira regra da lista que bater. Todas as condições de uma regra precisam bater.',
   'rules.empty':
     'Nenhuma regra ainda. Crie uma aqui ou ao corrigir a categoria de um lançamento.',
-  'rules.categorized_one': '1 transação sem categoria foi categorizada.',
+  'rules.categorized_one':
+    '{{count}} transação sem categoria foi categorizada.',
   'rules.categorized_other':
     '{{count}} transações sem categoria foram categorizadas.',
   'rules.moveUp': 'Subir a regra {{position}}',
@@ -507,4 +508,57 @@ export const pt = {
   'error.rule.invalid_order':
     'As regras mudaram em outro lugar. Recarregue a página.',
   'error.rule.mapping_not_found': 'Esta categoria da Pluggy não existe mais.',
+
+  // Bill import
+  'billImport.open': 'Importar fatura (PDF)',
+  'billImport.title': 'Importar fatura',
+  'billImport.hint':
+    'Use o PDF da fatura baixado no site do Bradesco. O PDF exportado pelo app do celular é uma imagem e não pode ser lido. O arquivo não fica guardado.',
+  'billImport.file': 'PDF da fatura',
+  'billImport.password': 'Senha do PDF (se tiver)',
+  'billImport.passwordHint':
+    'Usada só para abrir o arquivo agora; não fica guardada.',
+  'billImport.read': 'Ler fatura',
+  'billImport.reading': 'Lendo a fatura…',
+  'billImport.due': 'Vence em {{date}}',
+  'billImport.compare':
+    'Soma das linhas lidas. Confira com o total impresso na fatura antes de importar.',
+  'billImport.summary': 'Resumo da leitura',
+  'billImport.count.new_one': '{{count}} nova',
+  'billImport.count.new_other': '{{count}} novas',
+  'billImport.count.manual_one': '{{count}} casa com um lançamento seu',
+  'billImport.count.manual_other': '{{count}} casam com lançamentos seus',
+  'billImport.count.installment_one': '{{count}} parcela já lançada',
+  'billImport.count.installment_other': '{{count}} parcelas já lançadas',
+  'billImport.count.ambiguous_one': '{{count}} vai para a revisão',
+  'billImport.count.ambiguous_other': '{{count}} vão para a revisão',
+  'billImport.count.imported_one': '{{count}} já importada',
+  'billImport.count.imported_other': '{{count}} já importadas',
+  'billImport.status.new': 'Nova',
+  'billImport.status.manual': 'Casa com o seu',
+  'billImport.status.installment': 'Parcela já lançada',
+  'billImport.status.ambiguous': 'Revisão',
+  'billImport.status.imported': 'Já importada',
+  'billImport.foreign': 'em dólar',
+  'billImport.empty': 'A fatura não tem lançamentos.',
+  'billImport.back': 'Escolher outro PDF',
+  'billImport.confirm_one': 'Importar {{count}} linha',
+  'billImport.confirm_other': 'Importar {{count}} linhas',
+  'billImport.saving': 'Importando…',
+  'billImport.nothing': 'Nada novo para importar',
+  'billImport.done':
+    'Pronto: {{created}} novas, {{merged}} juntadas com lançamentos seus, {{confirmed}} parcelas confirmadas e {{skipped}} já importadas antes.',
+  'billImport.close': 'Fechar',
+  'error.bill_import.too_large':
+    'O arquivo é grande demais para uma fatura (até 5 MB).',
+  'error.bill_import.invalid_file': 'Este arquivo não é um PDF válido.',
+  'error.bill_import.password_required':
+    'Este PDF tem senha. Digite a senha e leia de novo.',
+  'error.bill_import.wrong_password': 'A senha não abre este PDF.',
+  'error.bill_import.no_text':
+    'Este PDF é uma imagem, sem texto. Baixe a fatura no site do Bradesco.',
+  'error.bill_import.unknown_layout':
+    'Não reconheci este PDF como uma fatura do Bradesco.',
+  'error.bill_import.invalid_lines':
+    'As linhas da prévia vieram com erro. Leia o PDF de novo.',
 }

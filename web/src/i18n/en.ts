@@ -506,4 +506,56 @@ export const en: Record<keyof typeof pt, string> = {
   'error.rule.invalid_order':
     'The rules changed somewhere else. Reload the page.',
   'error.rule.mapping_not_found': 'This Pluggy category no longer exists.',
+
+  // Bill import
+  'billImport.open': 'Import bill (PDF)',
+  'billImport.title': 'Import bill',
+  'billImport.hint':
+    'Use the bill PDF downloaded from the Bradesco website. The PDF the phone app exports is a picture and cannot be read. The file is not kept.',
+  'billImport.file': 'Bill PDF',
+  'billImport.password': 'PDF password (if any)',
+  'billImport.passwordHint': 'Used only to open the file now; it is not kept.',
+  'billImport.read': 'Read bill',
+  'billImport.reading': 'Reading the bill…',
+  'billImport.due': 'Due on {{date}}',
+  'billImport.compare':
+    'Sum of the lines read. Compare it with the total printed on the bill before importing.',
+  'billImport.summary': 'Summary of the reading',
+  'billImport.count.new_one': '1 new',
+  'billImport.count.new_other': '{{count}} new',
+  'billImport.count.manual_one': '1 matches one of yours',
+  'billImport.count.manual_other': '{{count}} match yours',
+  'billImport.count.installment_one': '1 installment already typed',
+  'billImport.count.installment_other': '{{count}} installments already typed',
+  'billImport.count.ambiguous_one': '1 goes to the review',
+  'billImport.count.ambiguous_other': '{{count}} go to the review',
+  'billImport.count.imported_one': '1 already imported',
+  'billImport.count.imported_other': '{{count}} already imported',
+  'billImport.status.new': 'New',
+  'billImport.status.manual': 'Matches yours',
+  'billImport.status.installment': 'Installment already typed',
+  'billImport.status.ambiguous': 'Review',
+  'billImport.status.imported': 'Already imported',
+  'billImport.foreign': 'in dollars',
+  'billImport.empty': 'The bill has no transactions.',
+  'billImport.back': 'Choose another PDF',
+  'billImport.confirm_one': 'Import 1 line',
+  'billImport.confirm_other': 'Import {{count}} lines',
+  'billImport.saving': 'Importing…',
+  'billImport.nothing': 'Nothing new to import',
+  'billImport.done':
+    'Done: {{created}} new, {{merged}} merged with yours, {{confirmed}} installments confirmed and {{skipped}} imported before.',
+  'billImport.close': 'Close',
+  'error.bill_import.too_large':
+    'The file is too large for a bill (up to 5 MB).',
+  'error.bill_import.invalid_file': 'This file is not a valid PDF.',
+  'error.bill_import.password_required':
+    'This PDF has a password. Type it and read again.',
+  'error.bill_import.wrong_password': 'The password does not open this PDF.',
+  'error.bill_import.no_text':
+    'This PDF is a picture, with no text. Download the bill from the Bradesco website.',
+  'error.bill_import.unknown_layout':
+    'This PDF does not look like a Bradesco bill.',
+  'error.bill_import.invalid_lines':
+    'The lines of the preview came back wrong. Read the PDF again.',
 }
