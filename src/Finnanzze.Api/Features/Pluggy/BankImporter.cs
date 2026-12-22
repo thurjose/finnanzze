@@ -202,6 +202,11 @@ public sealed partial class BankImporter(
         return merged;
     }
 
+    /// <returns>
+    /// The accounts Pluggy lists now, old ones matched by their new ids. One it stopped listing, and that no new one
+    /// matched, is left out: asking for its transactions would fail the whole sync, and its link stays until the user
+    /// changes it.
+    /// </returns>
     private async Task<List<ExternalAccount>> RefreshAccountsAsync(BankConnection connection, CancellationToken cancellationToken)
     {
         var fromPluggy = await pluggy.GetAccountsAsync(connection.ItemId, cancellationToken);
@@ -237,7 +242,7 @@ public sealed partial class BankImporter(
             saved.Add(created);
         }
 
-        return saved;
+        return saved.FindAll(account => missing.All(gone => gone.Id != account.Id));
     }
 
     /// <summary>Turns a Pluggy transaction into what the app keeps, with the rules seen in the real data (D-111).</summary>

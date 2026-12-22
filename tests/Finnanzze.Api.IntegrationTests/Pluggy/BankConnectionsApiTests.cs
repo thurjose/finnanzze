@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using AwesomeAssertions;
 using Finnanzze.Api.Data;
 using Finnanzze.Api.Features.Pluggy;
@@ -316,6 +317,34 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
         var after = await Client.GetFromJsonAsync<BankConnectionsResponse>(Url, ApiAssertions.Json, CancellationToken);
         after!.Connections.Single().Accounts.Single(account => account.Name == "Cartao Ficticio")
             .Should().BeEquivalentTo(new { Choice = ExternalAccountChoice.Pending, AccountId = (Guid?)null });
+    }
+
+    [Fact]
+    public async Task A_linked_account_that_Pluggy_stopped_listing_does_not_fail_the_sync()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await ChooseAsync(connection, "Conta Corrente", new { action = "create" });
+
+        // Pluggy now lists only the card, with a number that no old account has
+        var onlyCard = JsonSerializer.Serialize(new
+        {
+            results = new[]
+            {
+                new { id = "acc-other", type = "CREDIT", subtype = "CREDIT_CARD", name = "Outro", number = "9999", balance = 0m, currencyCode = "BRL" },
+            },
+            totalPages = 1,
+        });
+        Pluggy.Reset();
+        Pluggy.OnAuth()
+            .On($"GET /items/{ItemId}", FakePluggy.Sample("item.json"))
+            .On($"GET /accounts?itemId={ItemId}&pageSize=500&page=1", onlyCard);
+
+        using var sync = await Client.PostAsync($"{Url}/{connection.Id}/sync", null, CancellationToken);
+
+        var synced = await sync.ReadAsync<BankConnectionResponse>(HttpStatusCode.OK);
+        synced.LastError.Should().BeNull();
+        Pluggy.Requests.Should().NotContain(request => request.Route.Contains("acc-checking", StringComparison.Ordinal));
     }
 
     [Fact]
