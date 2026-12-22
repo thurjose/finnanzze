@@ -29,6 +29,9 @@ public sealed record ParsedBill(DateOnly DueDate, IReadOnlyList<BillLine> Lines)
 
 public static class BillImportErrors
 {
+    /// <summary>The file is larger than a bill can be.</summary>
+    public static readonly DomainError TooLarge = new("bill_import.too_large");
+
     /// <summary>The file is not a PDF, or it is damaged.</summary>
     public static readonly DomainError InvalidFile = new("bill_import.invalid_file");
 
