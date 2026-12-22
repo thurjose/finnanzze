@@ -303,6 +303,22 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
     }
 
     [Fact]
+    public async Task Deleting_a_linked_account_sends_its_Pluggy_account_back_to_the_choice()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        var linked = await ChooseAsync(connection, "Cartao Ficticio", new { action = "create" });
+        var accountId = linked.Accounts.Single(account => account.Name == "Cartao Ficticio").AccountId;
+
+        using var delete = await Client.DeleteAsync($"/api/accounts/{accountId}", CancellationToken);
+
+        delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var after = await Client.GetFromJsonAsync<BankConnectionsResponse>(Url, ApiAssertions.Json, CancellationToken);
+        after!.Connections.Single().Accounts.Single(account => account.Name == "Cartao Ficticio")
+            .Should().BeEquivalentTo(new { Choice = ExternalAccountChoice.Pending, AccountId = (Guid?)null });
+    }
+
+    [Fact]
     public async Task The_job_syncs_as_the_owner_of_the_connection()
     {
         AnswerWithSamples();

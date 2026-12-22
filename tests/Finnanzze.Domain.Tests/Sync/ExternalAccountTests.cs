@@ -64,6 +64,23 @@ public class ExternalAccountTests
     }
 
     [Fact]
+    public void Unlink_WaitsForANewChoice_AndForgetsWhatWasImported()
+    {
+        var external = Create();
+        external.LinkTo(Account.Create(UserId, "Inter", AccountType.Checking, "BRL", 0m).Value);
+        external.MarkImported(new DateOnly(2026, 12, 21));
+
+        external.Unlink();
+
+        external.Should().BeEquivalentTo(new
+        {
+            Choice = ExternalAccountChoice.Pending,
+            AccountId = (Guid?)null,
+            LastImportedOn = (DateOnly?)null,
+        });
+    }
+
+    [Fact]
     public void ImportFrom_ReadsTheWholeHistoryFirstAndThenTheLast30Days()
     {
         var external = Create();

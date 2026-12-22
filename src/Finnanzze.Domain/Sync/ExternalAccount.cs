@@ -108,6 +108,17 @@ public sealed class ExternalAccount : Entity
     public DateOnly ImportFrom(DateOnly historyFrom) =>
         LastImportedOn is { } last && last.AddDays(-30) > historyFrom ? last.AddDays(-30) : historyFrom;
 
+    /// <summary>
+    /// The account of the app it fed was deleted: it waits for the user to choose again, and a new link brings the
+    /// whole history into the new account.
+    /// </summary>
+    public void Unlink()
+    {
+        AccountId = null;
+        LastImportedOn = null;
+        Choice = ExternalAccountChoice.Pending;
+    }
+
     public void Ignore()
     {
         AccountId = null;
