@@ -43,7 +43,11 @@ public static class DemoSeeder
         var bankB = Account.Create(userId, "Banco B", AccountType.Checking, "BRL", 150.00m).Value;
         var card = Account.Create(userId, "Cartão Banco B", AccountType.CreditCard, "BRL", 0m).Value;
 
-        var creditCard = CreditCard.Create(userId, card.Id, 5000.00m, closingDay: 25, dueDay: 5).Value;
+        // The bill closed a few days ago and is due in a few days, whatever the day of the seed, so the demo
+        // always has a closed bill to pay. Day 28 at most, so every month has the day.
+        var closingDay = Math.Min(today.AddDays(-3).Day, 28);
+        var dueDay = Math.Min(today.AddDays(7).Day, 28);
+        var creditCard = CreditCard.Create(userId, card.Id, 5000.00m, closingDay, dueDay == closingDay ? dueDay - 1 : dueDay).Value;
         var bills = new List<Bill>();
         var cardTransactions = new List<Transaction>();
 
