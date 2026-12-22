@@ -1520,13 +1520,19 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 
 ### D-116: Importação da fatura do cartão em PDF
 - **Data:** 2026-12-21
-- **Status:** decidida (o layout do PDF: decidir depois da prova)
+- **Status:** decidida (os itens marcados foram decididos por recomendação)
 - **Decisão:**
   - **Formato:** PDF, o que o Bradesco oferece para o cartão adicional (detalha a D-112).
   - **Biblioteca:** PdfPig 0.1.16 (Apache-2.0), que lê o texto com a posição de cada palavra e abre PDF com senha.
   - **Layout sem dados reais:** uma prova em `probe/` (fora do Git, como na etapa 2) lê o PDF e grava um relatório mascarado: dígitos viram 9 e toda palavra fora de uma lista de rótulos comuns de fatura vira X. O Claude lê só o relatório.
   - **Senha do PDF:** pedida a cada importação, usada só em memória, nunca gravada nem levada aos logs.
-  - **Fluxo:** na fatura do cartão, "Importar PDF" mostra uma prévia (linhas lidas, quais casam com os lançamentos manuais, quais são novas e o total conferido com o da fatura) e só grava ao confirmar. O PDF nunca é guardado.
+  - **Fluxo:** na fatura do cartão, "Importar PDF" mostra uma prévia (linhas lidas, quais casam com os lançamentos manuais, quais são novas e a soma) e só grava ao confirmar. O PDF nunca é guardado.
+  - **Layout (visto na prova, com um PDF do site do Bradesco):** a tabela tem Data, Lançamentos, Valor (US$), Cotação (US$) e Valor (R$). O dia aparece acima da linha e o mês abreviado ("DEZ") abaixo, só na primeira compra do dia; a parcela vem no fim da descrição, como "( 02/10 )"; as datas não têm ano, que sai da data de vencimento. O PDF exportado pelo app do celular é só imagem e não serve.
+  - **Parcelas:** uma linha "( k/n )" casa com a parcela k de uma compra parcelada já lançada com o mesmo valor; sem ela, entra só a parcela do mês, como lançamento comum.
+  - **Créditos:** um valor com menos antes ("-45,90") é estorno ou crédito e entra positivo.
+  - **Total:** o total não está no texto do PDF (fica numa imagem), então a prévia mostra a soma das linhas para o usuário comparar com o impresso.
+  - **Confirmar:** o front reenvia as linhas da prévia, e o servidor refaz a junção antes de gravar; nada fica guardado entre os dois passos, e o PDF e a senha trafegam uma vez só.
+  - **Linha importada (decidido por recomendação):** cada linha vira uma transação importada da conta do cartão, com um id calculado da data, do valor, da descrição e da posição entre linhas iguais. Importar o mesmo PDF de novo não duplica nada, e a junção, as regras e a revisão da etapa 9 valem para ela.
 - **Alternativas consideradas:** iText e PDFsharp (AGPL, não combinam com a licença MIT, D-092); Docnet.Core (parada desde 2023); o autor descrever o layout ou montar um PDF falso; guardar a senha cifrada ou tirar a senha antes; gravar direto e mandar o resto para a revisão.
 - **Motivo:** a PdfPig é a única opção permissiva e mantida que dá as posições, de que um leitor de colunas precisa. A prévia mostra um erro de leitura antes de ele entrar no banco, e a senha pedida a cada vez evita guardar um dado ligado ao CPF.
 - **Consequências:**
