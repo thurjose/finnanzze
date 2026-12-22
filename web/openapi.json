@@ -1692,6 +1692,113 @@
         }
       }
     },
+    "/api/credit-cards/{accountId}/bill-import/preview": {
+      "post": {
+        "tags": [
+          "BillImport"
+        ],
+        "summary": "Reads the PDF and says what each line would become. Nothing is saved, not even the file.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "description": "The account of the card.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Ends the request.",
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "password": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/credit-cards/{accountId}/bill-import": {
+      "post": {
+        "tags": [
+          "BillImport"
+        ],
+        "summary": "Saves the lines of the preview, matched again against what the card has now.",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmBillImportRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmBillImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillImportResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/auth/session": {
       "get": {
         "tags": [
@@ -2367,6 +2474,152 @@
         },
         "additionalProperties": false
       },
+      "BillImportLine": {
+        "required": [
+          "date",
+          "description",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Day of the purchase.",
+            "format": "date"
+          },
+          "description": {
+            "type": "string",
+            "description": "Text of the line, without the installment mark."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Signed amount in reais: negative for a purchase, positive for a credit.",
+            "format": "double"
+          },
+          "installmentNumber": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The k of \"k of n\", when it is an installment.",
+            "format": "int32"
+          },
+          "installmentCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "The n of \"k of n\", when it is an installment.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A line of the bill as the preview shows it and the confirmation sends it back (D-116)."
+      },
+      "BillImportResultResponse": {
+        "required": [
+          "created",
+          "merged",
+          "confirmed",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer",
+            "description": "New transactions.",
+            "format": "int32"
+          },
+          "merged": {
+            "type": "integer",
+            "description": "Manual transactions the bill took the place of.",
+            "format": "int32"
+          },
+          "confirmed": {
+            "type": "integer",
+            "description": "Installments already typed that the bill confirmed.",
+            "format": "int32"
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Lines of an earlier import, left out.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BillLineStatus": {
+        "enum": [
+          "new",
+          "manual",
+          "installment",
+          "imported",
+          "ambiguous"
+        ],
+        "description": "What a line of the bill is to the transactions the card already has (D-112, D-116)."
+      },
+      "BillPreviewLine": {
+        "required": [
+          "line",
+          "isForeign",
+          "status",
+          "matchedTransactionId"
+        ],
+        "type": "object",
+        "properties": {
+          "line": {
+            "description": "What the bill says.",
+            "$ref": "#/components/schemas/BillImportLine"
+          },
+          "isForeign": {
+            "type": "boolean",
+            "description": "The line also has an amount in dollars."
+          },
+          "status": {
+            "description": "What the confirmation does with it.",
+            "$ref": "#/components/schemas/BillLineStatus"
+          },
+          "matchedTransactionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The manual transaction or installment it matches, when there is one.",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A line of the preview with what will happen to it."
+      },
+      "BillPreviewResponse": {
+        "required": [
+          "dueDate",
+          "total",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "dueDate": {
+            "type": "string",
+            "description": "The due date printed on the bill.",
+            "format": "date"
+          },
+          "total": {
+            "type": "number",
+            "description": "The purchases minus the credits, to compare with the printed total, which the text lacks.",
+            "format": "double"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillPreviewLine"
+            },
+            "description": "The lines in the order printed."
+          }
+        },
+        "additionalProperties": false,
+        "description": "What the PDF says, before anything is saved."
+      },
       "BillResponse": {
         "required": [
           "id",
@@ -2665,6 +2918,22 @@
           }
         },
         "additionalProperties": false
+      },
+      "ConfirmBillImportRequest": {
+        "required": [
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillImportLine"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "The lines of the preview, sent back as they came (D-116)."
       },
       "ConfirmPasswordRequest": {
         "required": [
@@ -3009,6 +3278,10 @@
           }
         },
         "additionalProperties": false
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
       },
       "InstallmentPurchaseResponse": {
         "required": [
@@ -4254,6 +4527,9 @@
     },
     {
       "name": "Categories"
+    },
+    {
+      "name": "BillImport"
     },
     {
       "name": "Auth"

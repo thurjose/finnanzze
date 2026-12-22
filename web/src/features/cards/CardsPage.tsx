@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react'
+import { FileUp, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -6,6 +6,7 @@ import { errorKey, type Schemas } from '@/api/client'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate, formatMoney } from '@/lib/format'
+import { BillImportPanel } from './BillImportPanel'
 import { BillPanel } from './BillPanel'
 import { CardSettingsPanel } from './CardSettingsPanel'
 import { InstallmentProgress } from './InstallmentProgress'
@@ -90,6 +91,7 @@ function CardDetails({ card, limit }: { card: Card; limit: number }) {
   const bills = useBills(card.accountId)
   const purchases = useInstallmentPurchases()
   const [openBillId, setOpenBillId] = useState<string | null>(null)
+  const [isImporting, setIsImporting] = useState(false)
 
   if (bills.isError || purchases.isError) {
     return (
@@ -204,11 +206,28 @@ function CardDetails({ card, limit }: { card: Card; limit: number }) {
         </div>
       )}
 
+      {/* The due date of the PDF says which bill it is, so the import starts from the card (D-116) */}
+      <Button
+        variant="outline"
+        className="justify-self-start"
+        onClick={() => setIsImporting(true)}
+      >
+        <FileUp />
+        {t('billImport.open')}
+      </Button>
+
       {openBill && (
         <BillPanel
           bill={openBill}
           currency={card.currencyCode}
           onClose={() => setOpenBillId(null)}
+        />
+      )}
+      {isImporting && (
+        <BillImportPanel
+          accountId={card.accountId}
+          currency={card.currencyCode}
+          onClose={() => setIsImporting(false)}
         />
       )}
     </div>

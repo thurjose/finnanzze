@@ -93,3 +93,38 @@ export function useDeleteInstallments(id: string) {
     onSuccess,
   })
 }
+
+export type BillPreview = Schemas['BillPreviewResponse']
+
+/** Reads the PDF of a bill (D-116). The file and the password go once, in this request only. */
+export function useBillPreview(accountId: string) {
+  return useMutation({
+    mutationFn: ({ file, password }: { file: File; password: string }) => {
+      const form = new FormData()
+      form.append('file', file)
+      if (password) form.append('password', password)
+      return read(
+        api.POST('/api/credit-cards/{accountId}/bill-import/preview', {
+          params: { path: { accountId } },
+          // The browser sets the multipart type and its boundary for a FormData
+          body: form as never,
+        }),
+      )
+    },
+  })
+}
+
+/** Saves the lines of the preview, sent back as they came. */
+export function useConfirmBillImport(accountId: string) {
+  const onSuccess = useCardChange()
+  return useMutation({
+    mutationFn: (lines: Schemas['BillImportLine'][]) =>
+      read(
+        api.POST('/api/credit-cards/{accountId}/bill-import', {
+          params: { path: { accountId } },
+          body: { lines },
+        }),
+      ),
+    onSuccess,
+  })
+}

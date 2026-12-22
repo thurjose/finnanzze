@@ -1911,6 +1911,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/credit-cards/{accountId}/bill-import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads the PDF and says what each line would become. Nothing is saved, not even the file. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The account of the card. */
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            /** @description Ends the request. */
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    } & {
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillPreviewResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/credit-cards/{accountId}/bill-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saves the lines of the preview, matched again against what the card has now. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ConfirmBillImportRequest"];
+                    "application/*+json": components["schemas"]["ConfirmBillImportRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillImportResultResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/session": {
         parameters: {
             query?: never;
@@ -2625,6 +2716,87 @@ export interface components {
             /** @description The connections of the user, with their Pluggy accounts. */
             connections: components["schemas"]["BankConnectionResponse"][];
         };
+        /** @description A line of the bill as the preview shows it and the confirmation sends it back (D-116). */
+        BillImportLine: {
+            /**
+             * Format: date
+             * @description Day of the purchase.
+             */
+            date: string;
+            /** @description Text of the line, without the installment mark. */
+            description: string;
+            /**
+             * Format: double
+             * @description Signed amount in reais: negative for a purchase, positive for a credit.
+             */
+            amount: number;
+            /**
+             * Format: int32
+             * @description The k of "k of n", when it is an installment.
+             */
+            installmentNumber?: null | number;
+            /**
+             * Format: int32
+             * @description The n of "k of n", when it is an installment.
+             */
+            installmentCount?: null | number;
+        };
+        BillImportResultResponse: {
+            /**
+             * Format: int32
+             * @description New transactions.
+             */
+            created: number;
+            /**
+             * Format: int32
+             * @description Manual transactions the bill took the place of.
+             */
+            merged: number;
+            /**
+             * Format: int32
+             * @description Installments already typed that the bill confirmed.
+             */
+            confirmed: number;
+            /**
+             * Format: int32
+             * @description Lines of an earlier import, left out.
+             */
+            skipped: number;
+        };
+        /**
+         * @description What a line of the bill is to the transactions the card already has (D-112, D-116).
+         * @enum {unknown}
+         */
+        BillLineStatus: "new" | "manual" | "installment" | "imported" | "ambiguous";
+        /** @description A line of the preview with what will happen to it. */
+        BillPreviewLine: {
+            /** @description What the bill says. */
+            line: components["schemas"]["BillImportLine"];
+            /** @description The line also has an amount in dollars. */
+            isForeign: boolean;
+            /** @description What the confirmation does with it. */
+            status: components["schemas"]["BillLineStatus"];
+            /**
+             * Format: uuid
+             * @description The manual transaction or installment it matches, when there is one.
+             */
+            matchedTransactionId: null | string;
+        };
+        /** @description What the PDF says, before anything is saved. */
+        BillPreviewResponse: {
+            /**
+             * Format: date
+             * @description The due date printed on the bill.
+             */
+            dueDate: string;
+            /**
+             * Format: double
+             * @description The purchases minus the credits, to compare with the printed total, which the text lacks.
+             */
+            total: number;
+            /** @description The lines in the order printed. */
+            lines: components["schemas"]["BillPreviewLine"][];
+        };
         BillResponse: {
             /** Format: uuid */
             id: string;
@@ -2718,6 +2890,10 @@ export interface components {
              * @description The account to link to, only with the Link action.
              */
             accountId?: null | string;
+        };
+        /** @description The lines of the preview, sent back as they came (D-116). */
+        ConfirmBillImportRequest: {
+            lines: components["schemas"]["BillImportLine"][];
         };
         ConfirmPasswordRequest: {
             password: string;
@@ -2825,6 +3001,8 @@ export interface components {
         ForgotPasswordRequest: {
             email: string;
         };
+        /** Format: binary */
+        IFormFile: string;
         /** @description An installment is charged when its bill closes. The remaining amount is what was not charged yet. */
         InstallmentPurchaseResponse: {
             /** Format: uuid */
