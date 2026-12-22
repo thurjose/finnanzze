@@ -29,6 +29,9 @@ dist/
 *.tsbuildinfo
 npm-debug.log*
 
+# Prova descartável da Pluggy (etapa 2): lê o extrato real, então nada dela vai para o Git
+probe/
+
 # Dados locais: banco e dumps nunca vão para o repositório
 *.dump
 *.sql.gz

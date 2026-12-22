@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
+using Finnanzze.Api.Common;
 using Finnanzze.Api.Features.Preferences;
 using Finnanzze.Api.Features.QuickText;
 using Finnanzze.Domain.Accounts;
@@ -66,7 +67,8 @@ public sealed class PreferencesAndQuickTextApiTests(ApiFactory factory) : Integr
 
         Transaction NewTransaction(Category category)
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            // The day in São Paulo, as the API counts it (D-044); the UTC day is already tomorrow after 21:00
+            var today = TimeProvider.System.Today();
             var transaction = Transaction.Create(UserId, account.Id, -1m, today, "Test").Value;
             transaction.Categorize(category.Id);
             return transaction;
