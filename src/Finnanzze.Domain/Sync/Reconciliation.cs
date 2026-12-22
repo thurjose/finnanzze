@@ -26,7 +26,9 @@ public static class Reconciliation
 
     /// <summary>
     /// The old imported transaction that a new one is: same account, amount, day and description, and an id this
-    /// import did not bring, which means it came from the old item. Only one possible answer counts.
+    /// import did not bring, which means it came from the old item. Old ones that match are equal in every attribute
+    /// that counts, so any of them will do: the first is taken, and the caller gives it the new id, which takes it out
+    /// of the next search. Two equal Pix of the same day thus take one old row each, and none is imported again.
     /// </summary>
     /// <param name="known">The imported transactions of the account, deleted ones included.</param>
     /// <param name="idsInThisImport">Every id Pluggy returned in this import.</param>
@@ -40,14 +42,13 @@ public static class Reconciliation
         DateOnly date,
         string description)
     {
-        var matches = known
+        return known
             .Where(transaction => transaction.ExternalId is { } id
                 && !idsInThisImport.Contains(id)
                 && transaction.Amount == amount
                 && transaction.Date == date
                 && transaction.Description == description)
-            .Take(2)
-            .ToList();
-        return matches.Count == 1 ? matches[0] : null;
+            .OrderBy(transaction => transaction.ExternalId, StringComparer.Ordinal)
+            .FirstOrDefault();
     }
 }

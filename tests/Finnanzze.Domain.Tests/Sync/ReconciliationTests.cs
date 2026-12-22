@@ -66,7 +66,18 @@ public class ReconciliationTests
         Reconciliation.PreviousTransaction([Imported("old-tx")], new HashSet<string>(), amount, Day, description).Should().BeNull();
 
     [Fact]
-    public void PreviousTransaction_AssumesNothingWithTwoPossibleAnswers() =>
-        Reconciliation.PreviousTransaction([Imported("old-1"), Imported("old-2")], new HashSet<string>(), -50m, Day, "COMPRA")
-            .Should().BeNull();
+    public void PreviousTransaction_GivesEachOfTwoEqualNewOnesItsOwnOldRow()
+    {
+        var known = new List<Finnanzze.Domain.Transactions.Transaction> { Imported("old-1"), Imported("old-2") };
+        var idsInThisImport = new HashSet<string> { "new-1", "new-2" };
+
+        var first = Reconciliation.PreviousTransaction(known, idsInThisImport, -50m, Day, "COMPRA")!;
+        first.ReplaceExternalId("new-1");
+        var second = Reconciliation.PreviousTransaction(known, idsInThisImport, -50m, Day, "COMPRA")!;
+        second.ReplaceExternalId("new-2");
+
+        new[] { first, second }.Should().OnlyHaveUniqueItems();
+        Reconciliation.PreviousTransaction(known, new HashSet<string> { "new-1", "new-2", "new-3" }, -50m, Day, "COMPRA")
+            .Should().BeNull("a third equal transaction is a new one");
+    }
 }
