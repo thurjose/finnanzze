@@ -50,5 +50,16 @@ public sealed class Notification : Entity
             Subject = device,
         };
 
+    /// <summary>A notice about a Pluggy connection or credential, whose key <see cref="SyncNotices"/> builds.</summary>
+    internal static Notification ForSync(Guid userId, NotificationType type, string key, string subject, DateOnly? date) =>
+        new()
+        {
+            UserId = userId,
+            Type = type,
+            Key = key,
+            Subject = subject,
+            Date = date,
+        };
+
     public void MarkAsRead(DateTimeOffset now) => ReadAt ??= now;
 }

@@ -1,4 +1,4 @@
-import { Check, LogOut, Tags, Wallet } from 'lucide-react'
+import { Check, ListFilter, LogOut, Tags, Wallet } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useLogout } from '@/features/auth/session'
 import { NotificationSection } from '@/features/notifications/NotificationSection'
+import { BankSection } from '@/features/sync/BankSection'
 import { useChangePreferences, usePreferences } from './preferences'
 import { SecuritySection } from './SecuritySection'
 
@@ -142,6 +143,16 @@ export function SettingsPage() {
             ))}
           </div>
         </Section>
+
+        <BankSection />
+
+        {/* On every screen size, as the rules are not in the menu (D-114) */}
+        <Button asChild variant="outline" size="lg">
+          <Link to="/rules">
+            <ListFilter />
+            {t('rules.open')}
+          </Link>
+        </Button>
 
         <NotificationSection />
 

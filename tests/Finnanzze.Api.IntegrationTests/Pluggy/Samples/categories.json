@@ -1,0 +1,16 @@
+{
+  "page": 1,
+  "total": 9,
+  "totalPages": 1,
+  "results": [
+    { "id": "01000000", "description": "Income", "descriptionTranslated": "Renda" },
+    { "id": "01010000", "description": "Salary", "descriptionTranslated": "Salário", "parentId": "01000000", "parentDescription": "Income" },
+    { "id": "05000000", "description": "Transfers", "descriptionTranslated": "Transferências" },
+    { "id": "05070000", "description": "Transfer - PIX", "descriptionTranslated": "Transferência - PIX", "parentId": "05000000", "parentDescription": "Transfers" },
+    { "id": "08000000", "description": "Shopping", "descriptionTranslated": "Compras" },
+    { "id": "08010000", "description": "Online shopping", "descriptionTranslated": "Compras online", "parentId": "08000000", "parentDescription": "Shopping" },
+    { "id": "19000000", "description": "Transportation", "descriptionTranslated": "Transporte" },
+    { "id": "19100000", "description": "Automotive", "descriptionTranslated": "Automotivo", "parentId": "19000000", "parentDescription": "Transportation" },
+    { "id": "19100100", "description": "Gas stations", "parentId": "19100000", "parentDescription": "Automotive" }
+  ]
+}

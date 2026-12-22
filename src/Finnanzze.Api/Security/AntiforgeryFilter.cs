@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 
 namespace Finnanzze.Api.Security;
 
@@ -16,6 +17,13 @@ public sealed class AntiforgeryFilter(IAntiforgery antiforgery, ProblemDetailsFa
 
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
+        // Only an endpoint called by another server, which proves itself in its own way, opts out with
+        // [IgnoreAntiforgeryToken]: the Pluggy webhook, which checks the signature of each request
+        if (context.FindEffectivePolicy<IAntiforgeryPolicy>() is IgnoreAntiforgeryTokenAttribute)
+        {
+            return;
+        }
+
         // Safe methods, such as GET, are always valid here
         if (await antiforgery.IsRequestValidAsync(context.HttpContext))
         {

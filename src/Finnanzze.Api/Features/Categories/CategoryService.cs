@@ -87,9 +87,14 @@ public sealed class CategoryService(FinnanzzeDbContext db, ICurrentUser currentU
             .ToListAsync(cancellationToken);
 
         transactions.ForEach(transaction => transaction.Categorize(null));
+
+        // Its rules go away and its Pluggy categories go back to the review, so no import falls in it (D-115)
+        db.RemoveRange(await db.CategoryRules.Where(rule => rule.CategoryId == id).ToListAsync(cancellationToken));
+        var mappings = await db.CategoryMappings.Where(mapping => mapping.CategoryId == id).ToListAsync(cancellationToken);
+        mappings.ForEach(mapping => mapping.ChangeTo(null));
         db.Remove(category);
 
-        // A single save, so the category never disappears with the transactions still pointing to it
+        // A single save, so the category never disappears with something still pointing to it
         await db.SaveChangesAsync(cancellationToken);
         return null;
     }

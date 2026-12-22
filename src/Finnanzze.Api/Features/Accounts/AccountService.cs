@@ -72,6 +72,9 @@ public sealed class AccountService(FinnanzzeDbContext db, ICurrentUser currentUs
             return AccountErrors.HasTransactions;
         }
 
+        // A Pluggy account that fed it would import into an account nobody sees, so it waits for a new choice
+        var linked = await db.ExternalAccounts.Where(external => external.AccountId == id).ToListAsync(cancellationToken);
+        linked.ForEach(external => external.Unlink());
         db.Remove(account);
         await db.SaveChangesAsync(cancellationToken);
         return null;

@@ -263,6 +263,438 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/category-mappings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every category of Pluggy and the category of the user it becomes. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryMappingResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/category-mappings/{pluggyCategoryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes the category a Pluggy category becomes; none sends its transactions to the review. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    pluggyCategoryId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCategoryMappingRequest"];
+                    "application/*+json": components["schemas"]["UpdateCategoryMappingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryMappingResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/category-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rules in their order: the first that matches gives the category. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryRuleResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Adds a rule at the top of the list and applies it to the transactions without a category. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveCategoryRuleRequest"];
+                    "application/*+json": components["schemas"]["SaveCategoryRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavedCategoryRuleResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/category-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Changes a rule and applies it to the transactions without a category. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveCategoryRuleRequest"];
+                    "application/*+json": components["schemas"]["SaveCategoryRuleRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavedCategoryRuleResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/category-rules/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Puts the rules in a new order; the list must have every rule once. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReorderRulesRequest"];
+                    "application/*+json": components["schemas"]["ReorderRulesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CategoryRuleResponse"][];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What waits for the user after the syncs (D-113), worked out now (D-114). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/merges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merges a manual transaction with the imported one the user picked (D-068). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MergeRequest"];
+                    "application/*+json": components["schemas"]["MergeRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirms a suggested transfer between own accounts (D-011). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TransferPairRequest"];
+                    "application/*+json": components["schemas"]["TransferPairRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/transfers/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops suggesting a pair that is not a transfer. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TransferPairRequest"];
+                    "application/*+json": components["schemas"]["TransferPairRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/review/unmatched/{id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stops asking about a manual transaction that has no pair at Pluggy. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quick-text": {
         parameters: {
             query?: never;
@@ -356,6 +788,424 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateBankConnectionRequest"];
+                    "application/*+json": components["schemas"]["CreateBankConnectionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateBankConnectionRequest"];
+                    "application/*+json": components["schemas"]["UpdateBankConnectionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/item": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** After renewing the authorization, which can give the connection a new item id. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeItemRequest"];
+                    "application/*+json": components["schemas"]["ChangeItemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reads Pluggy now. Pluggy itself refreshes from the bank once a day. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SyncRunResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bank-connections/{id}/accounts/{accountId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    accountId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChooseExternalAccountRequest"];
+                    "application/*+json": components["schemas"]["ChooseExternalAccountRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BankConnectionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pluggy/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PluggySettingsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePluggySettingsRequest"];
+                    "application/*+json": components["schemas"]["UpdatePluggySettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PluggySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pluggy/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Accepted */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Service Unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1747,6 +2597,34 @@ export interface components {
         };
         /** @enum {unknown} */
         AccountType: "checking" | "savings" | "cash" | "creditCard";
+        /** @description A group of the same account and amount, close in date, where the pairs are not clear. */
+        AmbiguousMatch: {
+            imported: components["schemas"]["ReviewTransaction"][];
+            manual: components["schemas"]["ReviewTransaction"][];
+        };
+        BankConnectionResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            itemId: string;
+            /** Format: date */
+            consentExpiresOn: string;
+            /** Format: date */
+            historyFrom: string;
+            status: null | string;
+            /** Format: date-time */
+            pluggyUpdatedAt: null | string;
+            /** Format: date-time */
+            lastSyncedAt: null | string;
+            lastError: null | string;
+            accounts: components["schemas"]["ExternalAccountResponse"][];
+        };
+        BankConnectionsResponse: {
+            /** @description False while the Client ID and Secret are not set on the server. */
+            isConfigured: boolean;
+            /** @description The connections of the user, with their Pluggy accounts. */
+            connections: components["schemas"]["BankConnectionResponse"][];
+        };
         BillResponse: {
             /** Format: uuid */
             id: string;
@@ -1768,6 +2646,24 @@ export interface components {
         BrandColor: "indigo" | "blue" | "teal" | "slate" | "violet" | "plum" | "graphite";
         /** @enum {unknown} */
         CategoryKind: "expense" | "income";
+        /** @description One category of Pluggy and the category of the user it becomes (D-064). */
+        CategoryMappingResponse: {
+            /** @description The id at Pluggy, such as 05010000. */
+            pluggyCategoryId: string;
+            /** @description Pluggy's descriptionTranslated. */
+            namePortuguese: string;
+            /** @description Pluggy's description. */
+            nameEnglish: string;
+            /** @description The id of the parent category at Pluggy, for grouping. */
+            parentId: null | string;
+            /**
+             * Format: uuid
+             * @description The category of the user, or null to send the transactions to the review.
+             */
+            categoryId: null | string;
+            /** @description True while the user has not changed it and the app's suggestion applies. */
+            isSuggestion: boolean;
+        };
         CategoryResponse: {
             /** Format: uuid */
             id: string;
@@ -1776,15 +2672,52 @@ export interface components {
             icon: string;
             color: string;
         };
+        CategoryRuleResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** Format: int32 */
+            position: number;
+            descriptionContains: null | string;
+            descriptionStartsWith: null | string;
+            counterpartDocument: null | string;
+            /** Format: uuid */
+            accountId: null | string;
+            direction: null | components["schemas"]["RuleDirection"];
+            /** Format: double */
+            minAmount: null | number;
+            /** Format: double */
+            maxAmount: null | number;
+        };
         CategorySpendingResponse: {
             /** Format: uuid */
             categoryId: null | string;
             /** Format: double */
             amount: number;
         };
+        /** @description A renewed authorization can come with another itemId (D-061). */
+        ChangeItemRequest: {
+            /** @description The new id copied from the Pluggy Passport. */
+            itemId: string;
+            /**
+             * Format: date
+             * @description Last day of the new authorization.
+             */
+            consentExpiresOn: string;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
+        };
+        ChooseExternalAccountRequest: {
+            /** @description What the Pluggy account becomes. */
+            action: components["schemas"]["ExternalAccountAction"];
+            /**
+             * Format: uuid
+             * @description The account to link to, only with the Link action.
+             */
+            accountId?: null | string;
         };
         ConfirmPasswordRequest: {
             password: string;
@@ -1795,6 +2728,22 @@ export interface components {
             currencyCode: string;
             /** Format: double */
             openingBalance: number;
+        };
+        CreateBankConnectionRequest: {
+            /** @description A name the user chooses, such as the bank. */
+            name: string;
+            /** @description The id copied from the Pluggy Passport. */
+            itemId: string;
+            /**
+             * Format: date
+             * @description Last day of the authorization, which the API does not tell (D-111).
+             */
+            consentExpiresOn: string;
+            /**
+             * Format: int32
+             * @description 1, 3, 6 or 12 months back, or null for everything Pluggy has (D-113).
+             */
+            historyMonths: null | number;
         };
         CreateCategoryRequest: {
             name: string;
@@ -1856,6 +2805,23 @@ export interface components {
         EnableTwoFactorRequest: {
             code: string;
         };
+        /** @enum {unknown} */
+        ExternalAccountAction: "create" | "link" | "ignore";
+        /** @enum {unknown} */
+        ExternalAccountChoice: "pending" | "linked" | "ignored";
+        ExternalAccountResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            suggestedType: components["schemas"]["AccountType"];
+            numberEnd: null | string;
+            currencyCode: string;
+            /** Format: double */
+            balance: number;
+            choice: components["schemas"]["ExternalAccountChoice"];
+            /** Format: uuid */
+            accountId: null | string;
+        };
         ForgotPasswordRequest: {
             email: string;
         };
@@ -1887,6 +2853,12 @@ export interface components {
         };
         /** @enum {unknown} */
         LoginStatus: "signedIn" | "twoFactorRequired";
+        MergeRequest: {
+            /** Format: uuid */
+            manualId: string;
+            /** Format: uuid */
+            importedId: string;
+        };
         /** @description The current month up to today, in reais (D-108). */
         MonthSummaryResponse: {
             /**
@@ -1956,7 +2928,7 @@ export interface components {
          * @description What happened. Each type belongs to one topic, whose preferences decide where it goes.
          * @enum {unknown}
          */
-        NotificationType: "syncFailed" | "authorizationExpiring" | "authorizationExpired" | "billClosing" | "billDue" | "newDevice";
+        NotificationType: "syncFailed" | "authorizationExpiring" | "authorizationExpired" | "billClosing" | "billDue" | "newDevice" | "clientSecretExpiring" | "syncStale";
         PayBillRequest: {
             /** Format: uuid */
             fromAccountId: string;
@@ -1966,11 +2938,26 @@ export interface components {
             date: string;
             description: string;
         };
+        PluggySettingsResponse: {
+            /**
+             * Format: date
+             * @description Last day of the Client Secret, or null while unknown (D-113).
+             */
+            clientSecretExpiresOn: null | string;
+        };
         /** @description The same fields are read and saved, so one record serves both. */
         PreferencesDto: {
             theme: components["schemas"]["ThemePreference"];
             color: components["schemas"]["BrandColor"];
             language: components["schemas"]["LanguagePreference"];
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number;
+            detail?: null | string;
+            instance?: null | string;
         };
         QuickTextRequest: {
             text: string;
@@ -1988,12 +2975,64 @@ export interface components {
         RecoveryCodesResponse: {
             recoveryCodes: string[];
         };
+        ReorderRulesRequest: {
+            /** @description Every rule of the user, in the new order. */
+            ids: string[];
+        };
         /** @description The user id and the token come from the link in the email. */
         ResetPasswordRequest: {
             /** Format: uuid */
             userId: string;
             token: string;
             newPassword: string;
+        };
+        /** @description What needs the user after a sync (D-113), worked out from the transactions on each request (D-114). */
+        ReviewResponse: {
+            /** @description Imported transactions without a category and outside a transfer. */
+            uncategorized: components["schemas"]["ReviewTransaction"][];
+            /** @description Pairs that look like a transfer between own accounts (D-011, D-066). */
+            transfers: components["schemas"]["TransferSuggestion"][];
+            /** @description Manual and imported transactions that could be merged in more than one way (D-068). */
+            ambiguous: components["schemas"]["AmbiguousMatch"][];
+            /** @description Manual transactions of synced accounts still without a pair after 5 days. */
+            unmatched: components["schemas"]["ReviewTransaction"][];
+            /**
+             * Format: int32
+             * @description How many items wait, for the card on the home screen.
+             */
+            count: number;
+        };
+        /** @description A transaction in the review. IsImported is true when it came from Pluggy, false when the user typed it. */
+        ReviewTransaction: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            accountName: string;
+            /** Format: double */
+            amount: number;
+            currencyCode: string;
+            /** Format: date */
+            date: string;
+            description: string;
+            isImported: boolean;
+        };
+        /** @enum {unknown} */
+        RuleDirection: "income" | "expense" | null;
+        /** @description Every condition left empty is ignored; at least one must be set. Amounts are absolute values. */
+        SaveCategoryRuleRequest: {
+            /** Format: uuid */
+            categoryId: string;
+            descriptionContains?: null | string;
+            descriptionStartsWith?: null | string;
+            counterpartDocument?: null | string;
+            /** Format: uuid */
+            accountId?: null | string;
+            direction?: null | components["schemas"]["RuleDirection"];
+            /** Format: double */
+            minAmount?: null | number;
+            /** Format: double */
+            maxAmount?: null | number;
         };
         SaveCreditCardRequest: {
             /** Format: double */
@@ -2002,6 +3041,15 @@ export interface components {
             closingDay: number;
             /** Format: int32 */
             dueDay: number;
+        };
+        SavedCategoryRuleResponse: {
+            /** @description The rule as saved. */
+            rule: components["schemas"]["CategoryRuleResponse"];
+            /**
+             * Format: int32
+             * @description Transactions without a category that the rule categorized right away (D-114).
+             */
+            categorized: number;
         };
         /** @description What the browser gives when it subscribes (PushSubscription.toJSON()). */
         SavePushSubscriptionRequest: {
@@ -2029,6 +3077,26 @@ export interface components {
             password: string;
             language: string;
         };
+        /** @description One sync of a connection, for its history (D-088). */
+        SyncRunResponse: {
+            /** Format: uuid */
+            id: string;
+            trigger: components["schemas"]["SyncTrigger"];
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int32 */
+            imported: number;
+            /** Format: int32 */
+            merged: number;
+            errorCode: null | string;
+        };
+        /**
+         * @description What started a sync, shown in the history of the connection.
+         * @enum {unknown}
+         */
+        SyncTrigger: "job" | "manual" | "webhook";
         TestNotificationResponse: {
             /** Format: int32 */
             devices: number;
@@ -2072,6 +3140,12 @@ export interface components {
             /** Format: int32 */
             installmentCount: null | number;
         };
+        TransferPairRequest: {
+            /** Format: uuid */
+            outgoingId: string;
+            /** Format: uuid */
+            incomingId: string;
+        };
         TransferResponse: {
             /** Format: uuid */
             id: string;
@@ -2079,6 +3153,12 @@ export interface components {
             outgoingTransactionId: string;
             /** Format: uuid */
             incomingTransactionId: string;
+        };
+        /** @description A likely transfer. SamePerson means payer and receiver have the same document, the strongest sign. */
+        TransferSuggestion: {
+            outgoing: components["schemas"]["ReviewTransaction"];
+            incoming: components["schemas"]["ReviewTransaction"];
+            samePerson: boolean;
         };
         TwoFactorLoginRequest: {
             code: string;
@@ -2095,10 +3175,26 @@ export interface components {
             /** Format: double */
             openingBalance: number;
         };
+        UpdateBankConnectionRequest: {
+            name: string;
+            /** Format: date */
+            consentExpiresOn: string;
+        };
+        UpdateCategoryMappingRequest: {
+            /** Format: uuid */
+            categoryId: null | string;
+        };
         UpdateCategoryRequest: {
             name: string;
             icon: string;
             color: string;
+        };
+        UpdatePluggySettingsRequest: {
+            /**
+             * Format: date
+             * @description Last day of the Client Secret, or null to stop the notices.
+             */
+            clientSecretExpiresOn: null | string;
         };
         UpdateTopicSettingRequest: {
             isEnabled: boolean;

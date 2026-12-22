@@ -42,4 +42,26 @@ public sealed class Transfer : Entity
             PaidBillId = paidBillId,
         });
     }
+
+    /// <summary>
+    /// Puts another transaction in the place of one side, when an imported transaction replaces the manual one
+    /// (D-068). The amount and the account are the same, so the transfer still adds up.
+    /// </summary>
+    /// <returns>True when the transaction was a side of this transfer.</returns>
+    public bool ReplaceSide(Guid transactionId, Guid replacementId)
+    {
+        if (OutgoingTransactionId == transactionId)
+        {
+            OutgoingTransactionId = replacementId;
+            return true;
+        }
+
+        if (IncomingTransactionId == transactionId)
+        {
+            IncomingTransactionId = replacementId;
+            return true;
+        }
+
+        return false;
+    }
 }

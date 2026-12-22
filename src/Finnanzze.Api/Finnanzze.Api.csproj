@@ -21,6 +21,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The tests reach constructors made only for them, such as the one that records the retry waits -->
+    <InternalsVisibleTo Include="Finnanzze.Api.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Finnanzze.Domain\Finnanzze.Domain.csproj" />
   </ItemGroup>
 

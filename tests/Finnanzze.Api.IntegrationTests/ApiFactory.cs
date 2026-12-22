@@ -1,5 +1,7 @@
 using Finnanzze.Api.Features.Notifications;
+using Finnanzze.Api.Features.Pluggy;
 using Finnanzze.Api.IntegrationTests.Logging;
+using Finnanzze.Api.IntegrationTests.Pluggy;
 using Finnanzze.Api.Users;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -23,6 +25,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public const string Email = "owner@finnanzze.example";
     public const string Password = "correct horse battery";
     public const string SetupCode = "TEST-SETUP-CODE";
+    public const string WebhookSecret = "whsec_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
     /// <summary>Id of the user that most tests sign in with.</summary>
     public static readonly Guid UserId = Guid.CreateVersion7();
@@ -38,6 +41,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeEmailSender Emails { get; } = new();
 
     public FakePushSender Pushes { get; } = new();
+
+    /// <summary>Answers in place of the Pluggy API (D-077).</summary>
+    public FakePluggy Pluggy { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -93,6 +99,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Setup:Code", SetupCode);
         builder.UseSetting("RateLimiting:AuthAttemptsPerMinute", "100000");
         builder.UseSetting("Jobs:Enabled", "false");
+        builder.UseSetting("Pluggy:ClientId", "test-client");
+        builder.UseSetting("Pluggy:ClientSecret", "test-secret");
+        builder.UseSetting("Pluggy:WebhookSecret", WebhookSecret);
         builder.ConfigureTestServices(services =>
         {
             services.AddScoped<ICurrentUser>(provider =>
@@ -102,6 +111,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<IPushSender>();
             services.AddSingleton<IEmailSender>(Emails);
             services.AddSingleton<IPushSender>(Pushes);
+            services.AddHttpClient<PluggyClient>().ConfigurePrimaryHttpMessageHandler(() => Pluggy);
 
             // The real cost of the hash would only make each test slower
             services.Configure<PasswordHasherOptions>(options => options.IterationCount = 1);

@@ -35,6 +35,16 @@ const CategoriesPage = lazy(() =>
     default: module.CategoriesPage,
   })),
 )
+const ReviewPage = lazy(() =>
+  import('./features/review/ReviewPage').then((module) => ({
+    default: module.ReviewPage,
+  })),
+)
+const RulesPage = lazy(() =>
+  import('./features/rules/RulesPage').then((module) => ({
+    default: module.RulesPage,
+  })),
+)
 const SettingsPage = lazy(() =>
   import('./features/settings/SettingsPage').then((module) => ({
     default: module.SettingsPage,
@@ -82,6 +92,8 @@ export function App() {
         <Route path="accounts" element={<AccountsPage />} />
         <Route path="cards" element={<CardsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
+        <Route path="review" element={<ReviewPage />} />
+        <Route path="rules" element={<RulesPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

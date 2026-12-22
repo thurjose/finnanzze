@@ -8,6 +8,8 @@ using Finnanzze.Domain.CreditCards;
 using Finnanzze.Domain.Installments;
 using Finnanzze.Domain.Notifications;
 using Finnanzze.Domain.Preferences;
+using Finnanzze.Domain.Rules;
+using Finnanzze.Domain.Sync;
 using Finnanzze.Domain.Transactions;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +45,20 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
 
     public DbSet<KnownDevice> KnownDevices => Set<KnownDevice>();
 
+    public DbSet<BankConnection> BankConnections => Set<BankConnection>();
+
+    public DbSet<ExternalAccount> ExternalAccounts => Set<ExternalAccount>();
+
+    public DbSet<SyncRun> SyncRuns => Set<SyncRun>();
+
+    public DbSet<PluggySettings> PluggySettings => Set<PluggySettings>();
+
+    public DbSet<DismissedTransfer> DismissedTransfers => Set<DismissedTransfer>();
+
+    public DbSet<CategoryRule> CategoryRules => Set<CategoryRule>();
+
+    public DbSet<CategoryMapping> CategoryMappings => Set<CategoryMapping>();
+
     // Read at each query, because the context is created before the user is needed
     private Guid CurrentUserId => currentUser.Id;
 
@@ -63,6 +79,13 @@ public sealed class FinnanzzeDbContext(DbContextOptions<FinnanzzeDbContext> opti
         FilterByOwner<NotificationSetting>(builder);
         FilterByOwner<PushSubscription>(builder);
         FilterByOwner<KnownDevice>(builder);
+        FilterByOwner<BankConnection>(builder);
+        FilterByOwner<ExternalAccount>(builder);
+        FilterByOwner<SyncRun>(builder);
+        FilterByOwner<PluggySettings>(builder);
+        FilterByOwner<DismissedTransfer>(builder);
+        FilterByOwner<CategoryRule>(builder);
+        FilterByOwner<CategoryMapping>(builder);
     }
 
     // Every decimal is money unless a column says otherwise

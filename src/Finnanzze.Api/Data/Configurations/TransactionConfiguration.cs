@@ -13,6 +13,9 @@ public sealed class TransactionConfiguration : EntityConfiguration<Transaction>
     protected override void ConfigureEntity(EntityTypeBuilder<Transaction> builder)
     {
         builder.Property(transaction => transaction.Description).HasMaxLength(Transaction.DescriptionMaxLength);
+        builder.Property(transaction => transaction.ExternalId).HasMaxLength(Transaction.ExternalIdMaxLength);
+        builder.Property(transaction => transaction.CounterpartDocument).HasMaxLength(Transaction.DocumentMaxLength);
+        builder.Property(transaction => transaction.ExternalCategoryId).HasMaxLength(Transaction.ExternalCategoryIdMaxLength);
 
         builder.HasOne<Account>().WithMany()
             .HasForeignKey(transaction => transaction.AccountId)
@@ -32,5 +35,11 @@ public sealed class TransactionConfiguration : EntityConfiguration<Transaction>
 
         // The most common query: the transactions of a user in a month
         builder.HasIndex(transaction => new { transaction.UserId, transaction.Date });
+
+        // The import finds a transaction by its Pluggy id (D-061). A deleted one keeps its row, so the next
+        // sync knows it and does not bring it back.
+        builder.HasIndex(transaction => new { transaction.AccountId, transaction.ExternalId })
+            .IsUnique()
+            .HasFilter("\"ExternalId\" IS NOT NULL");
     }
 }

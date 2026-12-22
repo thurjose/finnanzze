@@ -82,3 +82,39 @@ test('says when there is nothing to see', async () => {
 
   expect(screen.getByText('Nenhum aviso por enquanto.')).toBeInTheDocument()
 })
+
+test('names the connection in the sync notices and opens the settings', async () => {
+  mockApi({
+    '/api/notifications': [
+      200,
+      [
+        notice('stale', 'syncStale', false, {
+          topic: 'sync',
+          subject: 'Inter',
+          amount: null,
+          date: '2026-12-18',
+        }),
+        notice('secret', 'clientSecretExpiring', false, {
+          topic: 'authorization',
+          subject: '',
+          amount: null,
+          date: '2027-01-05',
+        }),
+      ],
+    ],
+  })
+  renderWithApi(<NoticesButton />)
+  await userEvent.click(await screen.findByRole('button', { name: /Avisos/ }))
+
+  const panel = screen.getByRole('dialog', { name: 'Avisos' })
+  expect(
+    within(panel).getByRole('link', {
+      name: /Inter: sem dados novos desde 18\/12/,
+    }),
+  ).toHaveAttribute('href', '/settings')
+  expect(
+    within(panel).getByRole('link', {
+      name: /Client Secret da Pluggy válido até 05\/01/,
+    }),
+  ).toHaveAttribute('href', '/settings')
+})

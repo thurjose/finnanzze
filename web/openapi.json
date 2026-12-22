@@ -284,6 +284,363 @@
         }
       }
     },
+    "/api/category-mappings": {
+      "get": {
+        "tags": [
+          "CategoryMappings"
+        ],
+        "summary": "Every category of Pluggy and the category of the user it becomes.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryMappingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/category-mappings/{pluggyCategoryId}": {
+      "put": {
+        "tags": [
+          "CategoryMappings"
+        ],
+        "summary": "Changes the category a Pluggy category becomes; none sends its transactions to the review.",
+        "parameters": [
+          {
+            "name": "pluggyCategoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryMappingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryMappingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryMappingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/category-rules": {
+      "get": {
+        "tags": [
+          "CategoryRules"
+        ],
+        "summary": "The rules in their order: the first that matches gives the category.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryRuleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "CategoryRules"
+        ],
+        "summary": "Adds a rule at the top of the list and applies it to the transactions without a category.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRuleRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCategoryRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/category-rules/{id}": {
+      "put": {
+        "tags": [
+          "CategoryRules"
+        ],
+        "summary": "Changes a rule and applies it to the transactions without a category.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRuleRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCategoryRuleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedCategoryRuleResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CategoryRules"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/category-rules/order": {
+      "put": {
+        "tags": [
+          "CategoryRules"
+        ],
+        "summary": "Puts the rules in a new order; the list must have every rule once.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderRulesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderRulesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryRuleResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review": {
+      "get": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "What waits for the user after the syncs (D-113), worked out now (D-114).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/review/merges": {
+      "post": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Merges a manual transaction with the imported one the user picked (D-068).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/review/transfers": {
+      "post": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Confirms a suggested transfer between own accounts (D-011).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferPairRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferPairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/review/transfers/dismiss": {
+      "post": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Stops suggesting a pair that is not a transfer.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferPairRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferPairRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/review/unmatched/{id}/keep": {
+      "post": {
+        "tags": [
+          "Review"
+        ],
+        "summary": "Stops asking about a manual transaction that has no pair at Pluggy.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/quick-text": {
       "post": {
         "tags": [
@@ -362,6 +719,400 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PreferencesDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bank-connections": {
+      "get": {
+        "tags": [
+          "BankConnections"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "BankConnections"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBankConnectionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBankConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bank-connections/{id}": {
+      "put": {
+        "tags": [
+          "BankConnections"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBankConnectionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBankConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "BankConnections"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/bank-connections/{id}/item": {
+      "put": {
+        "tags": [
+          "BankConnections"
+        ],
+        "summary": "After renewing the authorization, which can give the connection a new item id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeItemRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bank-connections/{id}/sync": {
+      "post": {
+        "tags": [
+          "BankConnections"
+        ],
+        "summary": "Reads Pluggy now. Pluggy itself refreshes from the bank once a day.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bank-connections/{id}/runs": {
+      "get": {
+        "tags": [
+          "BankConnections"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SyncRunResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bank-connections/{id}/accounts/{accountId}": {
+      "put": {
+        "tags": [
+          "BankConnections"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseExternalAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseExternalAccountRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BankConnectionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pluggy/settings": {
+      "get": {
+        "tags": [
+          "PluggySettings"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluggySettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "PluggySettings"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePluggySettingsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePluggySettingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PluggySettingsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pluggy/webhook": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1504,6 +2255,118 @@
           "creditCard"
         ]
       },
+      "AmbiguousMatch": {
+        "required": [
+          "imported",
+          "manual"
+        ],
+        "type": "object",
+        "properties": {
+          "imported": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewTransaction"
+            }
+          },
+          "manual": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewTransaction"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "A group of the same account and amount, close in date, where the pairs are not clear."
+      },
+      "BankConnectionResponse": {
+        "required": [
+          "id",
+          "name",
+          "itemId",
+          "consentExpiresOn",
+          "historyFrom",
+          "status",
+          "pluggyUpdatedAt",
+          "lastSyncedAt",
+          "lastError",
+          "accounts"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "consentExpiresOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "historyFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pluggyUpdatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastSyncedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "lastError": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalAccountResponse"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "BankConnectionsResponse": {
+        "required": [
+          "isConfigured",
+          "connections"
+        ],
+        "type": "object",
+        "properties": {
+          "isConfigured": {
+            "type": "boolean",
+            "description": "False while the Client ID and Secret are not set on the server."
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BankConnectionResponse"
+            },
+            "description": "The connections of the user, with their Pluggy accounts."
+          }
+        },
+        "additionalProperties": false
+      },
       "BillResponse": {
         "required": [
           "id",
@@ -1571,6 +2434,52 @@
           "income"
         ]
       },
+      "CategoryMappingResponse": {
+        "required": [
+          "pluggyCategoryId",
+          "namePortuguese",
+          "nameEnglish",
+          "parentId",
+          "categoryId",
+          "isSuggestion"
+        ],
+        "type": "object",
+        "properties": {
+          "pluggyCategoryId": {
+            "type": "string",
+            "description": "The id at Pluggy, such as 05010000."
+          },
+          "namePortuguese": {
+            "type": "string",
+            "description": "Pluggy's descriptionTranslated."
+          },
+          "nameEnglish": {
+            "type": "string",
+            "description": "Pluggy's description."
+          },
+          "parentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The id of the parent category at Pluggy, for grouping."
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The category of the user, or null to send the transactions to the review.",
+            "format": "uuid"
+          },
+          "isSuggestion": {
+            "type": "boolean",
+            "description": "True while the user has not changed it and the app's suggestion applies."
+          }
+        },
+        "additionalProperties": false,
+        "description": "One category of Pluggy and the category of the user it becomes (D-064)."
+      },
       "CategoryResponse": {
         "required": [
           "id",
@@ -1600,6 +2509,85 @@
         },
         "additionalProperties": false
       },
+      "CategoryRuleResponse": {
+        "required": [
+          "id",
+          "categoryId",
+          "position",
+          "descriptionContains",
+          "descriptionStartsWith",
+          "counterpartDocument",
+          "accountId",
+          "direction",
+          "minAmount",
+          "maxAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "descriptionContains": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descriptionStartsWith": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "counterpartDocument": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "direction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleDirection"
+              }
+            ]
+          },
+          "minAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "maxAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "CategorySpendingResponse": {
         "required": [
           "categoryId",
@@ -1621,6 +2609,26 @@
         },
         "additionalProperties": false
       },
+      "ChangeItemRequest": {
+        "required": [
+          "itemId",
+          "consentExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The new id copied from the Pluggy Passport."
+          },
+          "consentExpiresOn": {
+            "type": "string",
+            "description": "Last day of the new authorization.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A renewed authorization can come with another itemId (D-061)."
+      },
       "ChangePasswordRequest": {
         "required": [
           "currentPassword",
@@ -1633,6 +2641,27 @@
           },
           "newPassword": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChooseExternalAccountRequest": {
+        "required": [
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "description": "What the Pluggy account becomes.",
+            "$ref": "#/components/schemas/ExternalAccountAction"
+          },
+          "accountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The account to link to, only with the Link action.",
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -1670,6 +2699,39 @@
           "openingBalance": {
             "type": "number",
             "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateBankConnectionRequest": {
+        "required": [
+          "name",
+          "itemId",
+          "consentExpiresOn",
+          "historyMonths"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "A name the user chooses, such as the bank."
+          },
+          "itemId": {
+            "type": "string",
+            "description": "The id copied from the Pluggy Passport."
+          },
+          "consentExpiresOn": {
+            "type": "string",
+            "description": "Last day of the authorization, which the API does not tell (D-111).",
+            "format": "date"
+          },
+          "historyMonths": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "1, 3, 6 or 12 months back, or null for everything Pluggy has (D-113).",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -1873,6 +2935,69 @@
         },
         "additionalProperties": false
       },
+      "ExternalAccountAction": {
+        "enum": [
+          "create",
+          "link",
+          "ignore"
+        ]
+      },
+      "ExternalAccountChoice": {
+        "enum": [
+          "pending",
+          "linked",
+          "ignored"
+        ]
+      },
+      "ExternalAccountResponse": {
+        "required": [
+          "id",
+          "name",
+          "suggestedType",
+          "numberEnd",
+          "currencyCode",
+          "balance",
+          "choice",
+          "accountId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "suggestedType": {
+            "$ref": "#/components/schemas/AccountType"
+          },
+          "numberEnd": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "choice": {
+            "$ref": "#/components/schemas/ExternalAccountChoice"
+          },
+          "accountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "ForgotPasswordRequest": {
         "required": [
           "email"
@@ -1972,6 +3097,24 @@
           "signedIn",
           "twoFactorRequired"
         ]
+      },
+      "MergeRequest": {
+        "required": [
+          "manualId",
+          "importedId"
+        ],
+        "type": "object",
+        "properties": {
+          "manualId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "importedId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
       },
       "MonthSummaryResponse": {
         "required": [
@@ -2127,7 +3270,9 @@
           "authorizationExpired",
           "billClosing",
           "billDue",
-          "newDevice"
+          "newDevice",
+          "clientSecretExpiring",
+          "syncStale"
         ],
         "description": "What happened. Each type belongs to one topic, whose preferences decide where it goes."
       },
@@ -2158,6 +3303,23 @@
         },
         "additionalProperties": false
       },
+      "PluggySettingsResponse": {
+        "required": [
+          "clientSecretExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "clientSecretExpiresOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last day of the Client Secret, or null while unknown (D-113).",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
       "PreferencesDto": {
         "required": [
           "theme",
@@ -2178,6 +3340,43 @@
         },
         "additionalProperties": false,
         "description": "The same fields are read and saved, so one record serves both."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "QuickTextRequest": {
         "required": [
@@ -2237,6 +3436,23 @@
         "additionalProperties": false,
         "description": "Shown only once: the user stores them to enter without the authenticator app."
       },
+      "ReorderRulesRequest": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Every rule of the user, in the new order."
+          }
+        },
+        "additionalProperties": false
+      },
       "ResetPasswordRequest": {
         "required": [
           "userId",
@@ -2259,6 +3475,168 @@
         "additionalProperties": false,
         "description": "The user id and the token come from the link in the email."
       },
+      "ReviewResponse": {
+        "required": [
+          "uncategorized",
+          "transfers",
+          "ambiguous",
+          "unmatched",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "uncategorized": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewTransaction"
+            },
+            "description": "Imported transactions without a category and outside a transfer."
+          },
+          "transfers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferSuggestion"
+            },
+            "description": "Pairs that look like a transfer between own accounts (D-011, D-066)."
+          },
+          "ambiguous": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmbiguousMatch"
+            },
+            "description": "Manual and imported transactions that could be merged in more than one way (D-068)."
+          },
+          "unmatched": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewTransaction"
+            },
+            "description": "Manual transactions of synced accounts still without a pair after 5 days."
+          },
+          "count": {
+            "type": "integer",
+            "description": "How many items wait, for the card on the home screen.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "What needs the user after a sync (D-113), worked out from the transactions on each request (D-114)."
+      },
+      "ReviewTransaction": {
+        "required": [
+          "id",
+          "accountId",
+          "accountName",
+          "amount",
+          "currencyCode",
+          "date",
+          "description",
+          "isImported"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isImported": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A transaction in the review. IsImported is true when it came from Pluggy, false when the user typed it."
+      },
+      "RuleDirection": {
+        "enum": [
+          "income",
+          "expense",
+          null
+        ]
+      },
+      "SaveCategoryRuleRequest": {
+        "required": [
+          "categoryId"
+        ],
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "descriptionContains": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descriptionStartsWith": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "counterpartDocument": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "accountId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "direction": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RuleDirection"
+              }
+            ]
+          },
+          "minAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "maxAmount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Every condition left empty is ignored; at least one must be set. Amounts are absolute values."
+      },
       "SaveCreditCardRequest": {
         "required": [
           "limit",
@@ -2277,6 +3655,25 @@
           },
           "dueDay": {
             "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SavedCategoryRuleResponse": {
+        "required": [
+          "rule",
+          "categorized"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "description": "The rule as saved.",
+            "$ref": "#/components/schemas/CategoryRuleResponse"
+          },
+          "categorized": {
+            "type": "integer",
+            "description": "Transactions without a category that the rule categorized right away (D-114).",
             "format": "int32"
           }
         },
@@ -2364,6 +3761,62 @@
         },
         "additionalProperties": false,
         "description": "The language names the default categories: pt-BR, or anything else for English."
+      },
+      "SyncRunResponse": {
+        "required": [
+          "id",
+          "trigger",
+          "startedAt",
+          "finishedAt",
+          "imported",
+          "merged",
+          "errorCode"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trigger": {
+            "$ref": "#/components/schemas/SyncTrigger"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "imported": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "merged": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "One sync of a connection, for its history (D-088)."
+      },
+      "SyncTrigger": {
+        "enum": [
+          "job",
+          "manual",
+          "webhook"
+        ],
+        "description": "What started a sync, shown in the history of the connection."
       },
       "TestNotificationResponse": {
         "required": [
@@ -2515,6 +3968,24 @@
         },
         "additionalProperties": false
       },
+      "TransferPairRequest": {
+        "required": [
+          "outgoingId",
+          "incomingId"
+        ],
+        "type": "object",
+        "properties": {
+          "outgoingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incomingId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "TransferResponse": {
         "required": [
           "id",
@@ -2537,6 +4008,27 @@
           }
         },
         "additionalProperties": false
+      },
+      "TransferSuggestion": {
+        "required": [
+          "outgoing",
+          "incoming",
+          "samePerson"
+        ],
+        "type": "object",
+        "properties": {
+          "outgoing": {
+            "$ref": "#/components/schemas/ReviewTransaction"
+          },
+          "incoming": {
+            "$ref": "#/components/schemas/ReviewTransaction"
+          },
+          "samePerson": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A likely transfer. SamePerson means payer and receiver have the same document, the strongest sign."
       },
       "TwoFactorLoginRequest": {
         "required": [
@@ -2592,6 +4084,39 @@
         },
         "additionalProperties": false
       },
+      "UpdateBankConnectionRequest": {
+        "required": [
+          "name",
+          "consentExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "consentExpiresOn": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateCategoryMappingRequest": {
+        "required": [
+          "categoryId"
+        ],
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateCategoryRequest": {
         "required": [
           "name",
@@ -2608,6 +4133,23 @@
           },
           "color": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdatePluggySettingsRequest": {
+        "required": [
+          "clientSecretExpiresOn"
+        ],
+        "type": "object",
+        "properties": {
+          "clientSecretExpiresOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last day of the Client Secret, or null to stop the notices.",
+            "format": "date"
           }
         },
         "additionalProperties": false
@@ -2675,10 +4217,28 @@
       "name": "Summary"
     },
     {
+      "name": "CategoryMappings"
+    },
+    {
+      "name": "CategoryRules"
+    },
+    {
+      "name": "Review"
+    },
+    {
       "name": "QuickText"
     },
     {
       "name": "Preferences"
+    },
+    {
+      "name": "BankConnections"
+    },
+    {
+      "name": "PluggySettings"
+    },
+    {
+      "name": "Webhook"
     },
     {
       "name": "Notifications"
