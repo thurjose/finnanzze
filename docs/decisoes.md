@@ -146,6 +146,7 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
 - [D-113: Sincronização com a Pluggy](#d-113-sincronização-com-a-pluggy)
 - [D-114: Revisão, regras e histórico da sincronização](#d-114-revisão-regras-e-histórico-da-sincronização)
 - [D-115: Detalhes da revisão, do webhook e dos avisos da sincronização](#d-115-detalhes-da-revisão-do-webhook-e-dos-avisos-da-sincronização)
+- [D-116: Importação da fatura do cartão em PDF](#d-116-importação-da-fatura-do-cartão-em-pdf)
 
 ---
 
@@ -1516,3 +1517,20 @@ Registro das decisões de produto, arquitetura e forma de trabalho. As menções
   - Pagar faturas fora de ordem marca a fatura errada; o usuário corrige na tela de cartões.
   - Na troca do segredo do webhook, os avisos falham com 401 por alguns minutos; a sincronização a cada 6 horas cobre.
   - O cartão de crédito principal não vem pela Pluggy (D-112), então a regra da fatura vale para cartões que vierem.
+
+### D-116: Importação da fatura do cartão em PDF
+- **Data:** 2026-12-21
+- **Status:** decidida (o layout do PDF: decidir depois da prova)
+- **Decisão:**
+  - **Formato:** PDF, o que o Bradesco oferece para o cartão adicional (detalha a D-112).
+  - **Biblioteca:** PdfPig 0.1.16 (Apache-2.0), que lê o texto com a posição de cada palavra e abre PDF com senha.
+  - **Layout sem dados reais:** uma prova em `probe/` (fora do Git, como na etapa 2) lê o PDF e grava um relatório mascarado: dígitos viram 9 e toda palavra fora de uma lista de rótulos comuns de fatura vira X. O Claude lê só o relatório.
+  - **Senha do PDF:** pedida a cada importação, usada só em memória, nunca gravada nem levada aos logs.
+  - **Fluxo:** na fatura do cartão, "Importar PDF" mostra uma prévia (linhas lidas, quais casam com os lançamentos manuais, quais são novas e o total conferido com o da fatura) e só grava ao confirmar. O PDF nunca é guardado.
+- **Alternativas consideradas:** iText e PDFsharp (AGPL, não combinam com a licença MIT, D-092); Docnet.Core (parada desde 2023); o autor descrever o layout ou montar um PDF falso; guardar a senha cifrada ou tirar a senha antes; gravar direto e mandar o resto para a revisão.
+- **Motivo:** a PdfPig é a única opção permissiva e mantida que dá as posições, de que um leitor de colunas precisa. A prévia mostra um erro de leitura antes de ele entrar no banco, e a senha pedida a cada vez evita guardar um dado ligado ao CPF.
+- **Consequências:**
+  - A PdfPig ainda está na versão 0.x: uma atualização pode mudar a API.
+  - O leitor depende do layout do Bradesco; se o banco mudar o PDF, a importação falha com um erro claro, e os testes usam um PDF montado com o mesmo layout.
+  - Uma senha errada responde com um código de erro próprio, sem dizer nada do conteúdo.
+
