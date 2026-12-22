@@ -12,7 +12,12 @@ public static class ImportRules
     /// The sign of the app (D-103): money in is positive. Pluggy's sign is the opposite on credit cards, so the
     /// direction comes from the DEBIT or CREDIT type, which means the same on every kind of account.
     /// </summary>
-    public static decimal SignedAmount(decimal amount, bool isDebit) => isDebit ? -Math.Abs(amount) : Math.Abs(amount);
+    /// <remarks>Rounded to cents, the most the app keeps (D-043), so a value with more places is not left out.</remarks>
+    public static decimal SignedAmount(decimal amount, bool isDebit)
+    {
+        var cents = Math.Round(Math.Abs(amount), 2, MidpointRounding.AwayFromZero);
+        return isDebit ? -cents : cents;
+    }
 
     /// <summary>
     /// The day in São Paulo (D-044). Bank transactions carry the real time, so a Pix at 22:19 in São Paulo
@@ -38,10 +43,18 @@ public static class ImportRules
         return (counterpart, counterpart is not null && counterpart == OnlyDigits(own));
     }
 
+    /// <summary>Shown for a transaction that comes without a description, which the app does not accept empty.</summary>
+    public const string MissingDescription = "—";
+
     /// <summary>Pluggy descriptions are long and padded with spaces; the app keeps up to its own limit.</summary>
-    public static string Description(string description)
+    public static string Description(string? description)
     {
-        var single = string.Join(' ', description.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        var single = string.Join(' ', (description ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        if (single.Length == 0)
+        {
+            return MissingDescription;
+        }
+
         return single.Length > Transaction.DescriptionMaxLength ? single[..Transaction.DescriptionMaxLength] : single;
     }
 

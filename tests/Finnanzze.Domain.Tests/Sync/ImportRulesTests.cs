@@ -76,6 +76,17 @@ public class ImportRulesTests
     }
 
     [Fact]
+    public void Description_IsADash_WhenPluggySendsNone()
+    {
+        ImportRules.Description("   ").Should().Be(ImportRules.MissingDescription);
+        ImportRules.Description(null).Should().Be(ImportRules.MissingDescription);
+    }
+
+    [Fact]
+    public void SignedAmount_RoundsToCents() =>
+        ImportRules.SignedAmount(10.005m, isDebit: true).Should().Be(-10.01m);
+
+    [Fact]
     public void Description_CollapsesSpacesAndCutsAtTheLimit()
     {
         ImportRules.Description("  PIX   ENVIADO  FULANO ").Should().Be("PIX ENVIADO FULANO");

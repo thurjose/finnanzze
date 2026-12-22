@@ -33,7 +33,7 @@ public sealed record PluggyCreditData(
 
 public sealed record PluggyTransaction(
     string Id,
-    string Description,
+    string? Description,
     decimal Amount,
     string CurrencyCode,
     DateTimeOffset Date,

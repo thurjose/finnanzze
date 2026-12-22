@@ -91,8 +91,19 @@ public sealed partial class BankImporter(
             .Where(transaction => transaction.AccountId == accountId && transaction.ExternalId != null)
             .ToDictionaryAsync(transaction => transaction.ExternalId!, cancellationToken);
 
+        // A side of a transfer keeps its amount and date, or the two sides would differ (D-104)
+        var ofAccount = db.Transactions.Where(transaction => transaction.AccountId == accountId).Select(transaction => transaction.Id);
+        var inTransfer = (await db.Transfers
+                .Where(transfer => ofAccount.Contains(transfer.OutgoingTransactionId) || ofAccount.Contains(transfer.IncomingTransactionId))
+                .Select(transfer => new[] { transfer.OutgoingTransactionId, transfer.IncomingTransactionId })
+                .ToListAsync(cancellationToken))
+            .SelectMany(ids => ids)
+            .ToHashSet();
+
         var idsInThisImport = transactions.Select(transaction => transaction.Id).ToHashSet();
         var added = new List<Transaction>();
+        var moved = new List<Transaction>();
+        var skipped = 0;
         foreach (var data in transactions.Select(ToData))
         {
             // After a renewal the same transaction comes with a new id; the old row takes it instead of a copy (D-061)
@@ -107,21 +118,33 @@ public sealed partial class BankImporter(
 
             if (known.TryGetValue(data.ExternalId, out var existing))
             {
-                if (existing.DeletedAt is null)
+                var date = existing.Date;
+                if (existing.DeletedAt is null && !inTransfer.Contains(existing.Id) && existing.RefreshImported(data)
+                    && existing.Date != date)
                 {
-                    existing.RefreshImported(data);
+                    moved.Add(existing);
                 }
 
                 continue;
             }
 
-            // A zero amount, which the app does not accept, is left out
+            // A zero amount, which the app does not accept, is left out (and counted)
             var created = Transaction.CreateImported(connection.UserId, accountId, data);
             if (created.IsSuccess)
             {
                 added.Add(created.Value);
                 known[data.ExternalId] = created.Value;
             }
+            else
+            {
+                skipped++;
+            }
+        }
+
+        if (skipped > 0)
+        {
+            // Only how many, never which ones (D-090)
+            LogSkipped(logger, skipped);
         }
 
         // The rules first, then the Pluggy category (D-113); a merge below can still give the manual one's category
@@ -132,7 +155,7 @@ public sealed partial class BankImporter(
         }
 
         db.AddRange(added);
-        await bills.AssignByDateAsync(accountId, added, cancellationToken);
+        await bills.AssignByDateAsync(accountId, [.. added, .. moved], cancellationToken);
         var merged = await MergeManualAsync(accountId, added, cancellationToken);
         external.MarkImported(timeProvider.Today());
         return new ImportCounts(added.Count, merged);
@@ -236,6 +259,9 @@ public sealed partial class BankImporter(
             samePerson,
             transaction.CategoryId);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "{Count} Pluggy transactions with a zero amount were left out")]
+    private static partial void LogSkipped(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "A Pluggy sync failed with status {Status} and code {Code}")]
     private static partial void LogFailed(ILogger logger, int status, string? code);

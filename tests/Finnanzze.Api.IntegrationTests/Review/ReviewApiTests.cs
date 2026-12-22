@@ -159,6 +159,32 @@ public sealed class ReviewApiTests(ApiFactory factory) : IntegrationTest(factory
     }
 
     [Fact]
+    public async Task A_later_sync_keeps_a_transfer_side_and_brings_what_has_no_description()
+    {
+        var inter = NewAccount("Inter");
+        var nubank = NewAccount("Nubank");
+        await SaveAsync(inter, nubank);
+        await LinkThroughPluggyAsync(inter, PluggyTransaction("tx-pending", -50m, Today.AddDays(-1)).Replace("\"POSTED\"", "\"PENDING\"", StringComparison.Ordinal));
+        var incoming = Manual(nubank, 50m, daysAgo: 1);
+        await SaveAsync(incoming, Transfer.Create(await FindAsync("tx-pending"), incoming).Value);
+
+        var changed = PluggyTransaction("tx-pending", -55m, Today.AddDays(-1)).Replace("\"POSTED\"", "\"PENDING\"", StringComparison.Ordinal);
+        var blank = PluggyTransaction("tx-blank", -12.345m, Today).Replace("\"PIX\",", "\"   \",", StringComparison.Ordinal);
+        Factory.Pluggy.Reset();
+        Factory.Pluggy.OnAuth()
+            .On($"GET /items/{ItemId}", FakePluggy.Sample("item.json"))
+            .On($"GET /accounts?itemId={ItemId}&pageSize=500&page=1", FakePluggy.Sample("accounts.json"))
+            .On("GET /v2/transactions?accountId=acc-checking&dateFrom=*", $$"""{"results":[{{changed}},{{blank}}],"next":null}""");
+        var connectionId = await WithDbAsync(db => db.BankConnections.Select(item => item.Id).SingleAsync(CancellationToken));
+
+        using var sync = await Client.PostAsync(new Uri($"/api/bank-connections/{connectionId}/sync", UriKind.Relative), null, CancellationToken);
+
+        sync.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await FindAsync("tx-pending")).Amount.Should().Be(-50m, "the other side of the transfer still says 50");
+        (await FindAsync("tx-blank")).Should().BeEquivalentTo(new { Amount = -12.35m, Description = "—" });
+    }
+
+    [Fact]
     public async Task The_import_does_not_merge_installments()
     {
         var inter = NewAccount("Inter");
