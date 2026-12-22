@@ -15,7 +15,7 @@ namespace Finnanzze.Api.Features.Pluggy;
 /// transactions of the linked accounts. It runs as the owner of the connection, in a request or in the job.
 /// </summary>
 public sealed partial class BankImporter(
-    FinnanzzeDbContext db, PluggyClient pluggy, BillAssigner bills, TransactionMerger merger, TransactionCategorizer categorizer, TimeProvider timeProvider,
+    FinnanzzeDbContext db, PluggyClient pluggy, ConnectionSyncLock syncLock, BillAssigner bills, TransactionMerger merger, TransactionCategorizer categorizer, TimeProvider timeProvider,
     ILogger<BankImporter> logger)
 {
     private static readonly TimeZoneInfo SaoPaulo = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
@@ -23,6 +23,8 @@ public sealed partial class BankImporter(
     /// <summary>Syncs one connection, keeps the run in its history and saves. A failure at Pluggy is kept, not thrown.</summary>
     public async Task SyncAsync(BankConnection connection, SyncTrigger trigger, CancellationToken cancellationToken)
     {
+        // One sync of a connection at a time, so two of them never import the same transactions
+        using var held = await syncLock.AcquireAsync(connection.Id, cancellationToken);
         var run = SyncRun.Start(connection, trigger, timeProvider.GetUtcNow());
         db.Add(run);
         string? errorCode = null;
@@ -39,15 +41,10 @@ public sealed partial class BankImporter(
 
             connection.RecordSuccess(item.Status, item.LastUpdatedAt, timeProvider.GetUtcNow());
         }
-        catch (PluggyException exception)
+        catch (Exception exception) when (FailureCode(exception, cancellationToken) is { } code)
         {
-            errorCode = ErrorCode(exception);
-            LogFailed(logger, exception.Status, exception.Code);
-        }
-        catch (HttpRequestException)
-        {
-            errorCode = "UNREACHABLE";
-            LogFailed(logger, 0, errorCode);
+            errorCode = code;
+            LogFailed(logger, (exception as PluggyException)?.Status ?? 0, code);
         }
 
         if (errorCode is not null)
@@ -58,6 +55,20 @@ public sealed partial class BankImporter(
         run.Finish(timeProvider.GetUtcNow(), errorCode);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// The code kept for a failure of Pluggy or of the way to it, which the sync records instead of throwing; null for
+    /// any other exception, which is a bug and goes up.
+    /// </summary>
+    public static string? FailureCode(Exception exception, CancellationToken cancellationToken) => exception switch
+    {
+        PluggyException pluggyException => ErrorCode(pluggyException),
+        HttpRequestException => "UNREACHABLE",
+
+        // A slow answer, and not the app shutting down, which cancels the token given
+        OperationCanceledException when !cancellationToken.IsCancellationRequested => "TIMEOUT",
+        _ => null,
+    };
 
     /// <summary>The code kept on the connection and in the history, short enough for both columns.</summary>
     public static string ErrorCode(PluggyException exception)

@@ -282,6 +282,27 @@ public sealed class BankConnectionsApiTests(ApiFactory factory) : IntegrationTes
     }
 
     [Fact]
+    public async Task Two_syncs_of_the_same_connection_at_once_never_import_twice()
+    {
+        AnswerWithSamples();
+        var connection = await CreateConnectionAsync();
+        await ChooseAsync(connection, "Conta Corrente", new { action = "create" });
+        await WithDbAsync(async db =>
+        {
+            await db.Transactions.ExecuteDeleteAsync(CancellationToken);
+            return 0;
+        });
+
+        var syncs = await Task.WhenAll(
+            Client.PostAsync($"{Url}/{connection.Id}/sync", null, CancellationToken),
+            Client.PostAsync($"{Url}/{connection.Id}/sync", null, CancellationToken));
+
+        syncs.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.OK);
+        Array.ForEach(syncs, response => response.Dispose());
+        (await WithDbAsync(db => db.Transactions.CountAsync(CancellationToken))).Should().Be(2);
+    }
+
+    [Fact]
     public async Task The_job_syncs_as_the_owner_of_the_connection()
     {
         AnswerWithSamples();

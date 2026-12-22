@@ -6,12 +6,13 @@ public static class PluggyServiceCollectionExtensions
     {
         services.Configure<PluggyOptions>(configuration.GetSection("Pluggy"));
         services.AddSingleton<PluggyApiKeyStore>();
+        services.AddSingleton<ConnectionSyncLock>();
         services.AddTransient<PluggyRetryHandler>();
 
         services.AddHttpClient<PluggyClient>((provider, http) =>
             {
                 http.BaseAddress = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PluggyOptions>>().Value.BaseUrl;
-                http.Timeout = TimeSpan.FromSeconds(60);
+                http.Timeout = PluggyRetryHandler.TotalTimeout;
             })
             .AddHttpMessageHandler<PluggyRetryHandler>()
 

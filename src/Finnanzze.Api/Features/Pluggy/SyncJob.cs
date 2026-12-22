@@ -31,9 +31,9 @@ public sealed partial class SyncJob(
             {
                 await SyncAllAsync(stoppingToken);
             }
-            catch (Exception exception) when (exception is not OperationCanceledException)
+            catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
-                // One failed round must not stop the next ones
+                // One failed round must not stop the next ones, nor the app: an exception out of here stops the host
                 LogFailed(logger, exception.GetType().Name);
             }
         }
@@ -55,11 +55,19 @@ public sealed partial class SyncJob(
         // Each connection runs in its own scope, as its owner, so the owner filters protect the other users
         foreach (var (id, userId) in connections)
         {
-            await using var scope = scopeFactory.CreateAsyncScope();
-            scope.ServiceProvider.GetRequiredService<JobUser>().Id = userId;
-            var db = scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>();
-            var connection = await db.BankConnections.SingleAsync(item => item.Id == id, cancellationToken);
-            await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(connection, SyncTrigger.Job, cancellationToken);
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                scope.ServiceProvider.GetRequiredService<JobUser>().Id = userId;
+                var db = scope.ServiceProvider.GetRequiredService<FinnanzzeDbContext>();
+                var connection = await db.BankConnections.SingleAsync(item => item.Id == id, cancellationToken);
+                await scope.ServiceProvider.GetRequiredService<BankImporter>().SyncAsync(connection, SyncTrigger.Job, cancellationToken);
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                // A bug in one connection never keeps the others from syncing
+                LogFailed(logger, exception.GetType().Name);
+            }
         }
     }
 

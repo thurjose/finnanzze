@@ -12,7 +12,7 @@ namespace Finnanzze.Api.Features.Pluggy;
 
 /// <summary>The connections screen: add, rename, remove, sync now, and choose what each Pluggy account becomes.</summary>
 public sealed class BankConnectionService(
-    FinnanzzeDbContext db, ICurrentUser currentUser, BankImporter importer, TimeProvider timeProvider,
+    FinnanzzeDbContext db, ICurrentUser currentUser, BankImporter importer, ConnectionSyncLock syncLock, TimeProvider timeProvider,
     IOptions<PluggyOptions> options)
 {
     public async Task<BankConnectionsResponse> ListAsync(CancellationToken cancellationToken)
@@ -138,6 +138,8 @@ public sealed class BankConnectionService(
             return Result.Failure<BankConnectionResponse>(SyncErrors.ExternalAccountNotFound);
         }
 
+        // Creating or linking imports the history, so it waits for a sync of the same connection to end, up to the save
+        using var held = await syncLock.AcquireAsync(connectionId, cancellationToken);
         var error = request.Action switch
         {
             ExternalAccountAction.Ignore => Ignore(external),
@@ -225,10 +227,9 @@ public sealed class BankConnectionService(
             run.Finish(timeProvider.GetUtcNow(), errorCode: null);
             return null;
         }
-        catch (PluggyException exception)
+        catch (Exception exception) when (BankImporter.FailureCode(exception, cancellationToken) is { } code)
         {
             // Nothing of the choice is kept, not even a new account, so the user can try again; only the failure is
-            var code = BankImporter.ErrorCode(exception);
             db.ChangeTracker.Clear();
             var saved = await db.BankConnections.SingleAsync(item => item.Id == connection.Id, cancellationToken);
             saved.RecordFailure(code);

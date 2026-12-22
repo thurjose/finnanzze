@@ -70,4 +70,44 @@ public sealed class PluggyRetryHandlerTests : IDisposable
         (await SendAsync()).Should().Be(status);
         _pluggy.Requests.Should().HaveCount(1);
     }
+
+    [Fact]
+    public async Task A_slow_answer_ends_as_a_timeout_that_the_sync_records()
+    {
+        var handler = new PluggyRetryHandler((_, _) => Task.CompletedTask, TimeSpan.FromMilliseconds(50))
+        {
+            InnerHandler = new SlowHandler(),
+        };
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("https://api.pluggy.ai") };
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        var call = () => http.GetAsync(new Uri("/items/1", UriKind.Relative), cancellationToken);
+
+        var thrown = await call.Should().ThrowAsync<OperationCanceledException>();
+        BankImporter.FailureCode(thrown.Which, cancellationToken).Should().Be("TIMEOUT");
+    }
+
+    [Fact]
+    public void Shutting_down_is_not_a_failure_of_Pluggy()
+    {
+        using var stopping = new CancellationTokenSource();
+        stopping.Cancel();
+
+        BankImporter.FailureCode(new OperationCanceledException(stopping.Token), stopping.Token).Should().BeNull();
+    }
+
+    [Fact]
+    public void The_client_waits_for_every_attempt_and_every_wait() =>
+        PluggyRetryHandler.TotalTimeout.Should().BeGreaterThan(
+            (PluggyRetryHandler.AttemptTimeout * 4) + (TimeSpan.FromSeconds(60) * PluggyRetryHandler.MaxRetries));
+
+    /// <summary>Never answers, as a Pluggy that hangs.</summary>
+    private sealed class SlowHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
 }
